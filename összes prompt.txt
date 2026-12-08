@@ -81,3 +81,7 @@ Kérlek az összes képet nézd át hogy illeszkedjen a a részükhöz és amine
 Feltöltök sok fájlt ezeket mind nézd át hogyan működnek és alkalmazd azt amit használnak az app.js ben, ezzel a jelenlegi oldal kinézetét ne változtasd csak a működését!
 
 Igen, mehet
+
+Igen, töltsd le
+
+Igen, mehet

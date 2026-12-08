@@ -262,7 +262,17 @@ async function inditas() {
     const sql = fs.readFileSync(path.join(__dirname,'database','ruhaaruhaz.sql'),'utf8');
     // Az import és az alkalmazás ugyanazt a .env-ben megadott adatbázist használja.
     const nev = mysql.escapeId(env.WORNWELL_DB_NAME);
-    await kapcsolat.query(sql.replace('EXISTS ruhaaruhaz','EXISTS ' + nev).replace('USE ruhaaruhaz;', 'USE ' + nev + ';'));
+    const teljes = sql.replace('EXISTS ruhaaruhaz','EXISTS ' + nev).replace('USE ruhaaruhaz;', 'USE ' + nev + ';');
+    // A MySQL egy kérésben legfeljebb max_allowed_packet méretet fogad (XAMPP-ban 1 MB), ezért utasításhatáron
+    // (sor végi „;”) darabolva, sorban küldjük el; ugyanazon a kapcsolaton maradnak az ideiglenes táblák is.
+    const darabok = [];
+    let darab = '';
+    for (const sor of teljes.split('\n')) {
+      darab += sor + '\n';
+      if (darab.length > 512 * 1024 && sor.trimEnd().endsWith(';')) { darabok.push(darab); darab = ''; }
+    }
+    if (darab.trim()) darabok.push(darab);
+    for (const d of darabok) await kapcsolat.query(d);
   } finally { await kapcsolat.end(); }
 
   await db.query('SELECT FelhasznaloID FROM wornwell_adminok LIMIT 1');
