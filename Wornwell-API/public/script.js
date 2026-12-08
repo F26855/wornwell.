@@ -90,6 +90,10 @@ async function oldal(indit) {
     accountMenuFrissit();
     await indit();
   } catch (err) { uzenet(err.message, true); }
+  finally {
+    // Az oldal tartalma csak akkor úszik be, amikor már minden adat a helyén van (lásd tema.js).
+    requestAnimationFrame(() => document.documentElement.classList.remove('toltes'));
+  }
 }
 
 function belepesKell() {

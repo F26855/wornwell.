@@ -749,3 +749,8 @@ details.panel[open] summary::after { content:' ▴'; }
   .bag::before { content:''; width:18px; height:18px; background:currentColor; -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linejoin='round'%3E%3Cpath d='M5 8h14l-1.2 12H6.2L5 8Z'/%3E%3Cpath d='M9 8V6.5a3 3 0 0 1 6 0V8' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat; mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linejoin='round'%3E%3Cpath d='M5 8h14l-1.2 12H6.2L5 8Z'/%3E%3Cpath d='M9 8V6.5a3 3 0 0 1 6 0V8' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat; }
   .bag b { font-size:12px; margin-left:0; }
 }
+
+/* Betöltés: a tartalom egyben, simán úszik be, amikor az adatok megérkeztek (tema.js + script.js) */
+main, body > footer { transition:opacity .35s ease, translate .35s cubic-bezier(.2,.7,.3,1); }
+:root.toltes :is(main, body > footer) { opacity:0; translate:0 10px; transition:none; }
+@media (prefers-reduced-motion:reduce) { :root.toltes :is(main, body > footer) { opacity:1; translate:none; } }
