@@ -386,10 +386,13 @@ h1 em, h2 em, .brand span { background:var(--grad); -webkit-background-clip:text
 
 /* Panelek: sötétben üveges, lila szegélyfény; világosban lila árnyék */
 :is(form,.order,.look,.filters-side,.panel) { box-shadow:0 1px 0 var(--edge), 0 22px 44px -32px var(--accent); }
-[data-theme=dark] :is(form,.order,.look,.filters-side,.panel,.cartDrop,#accountMenu) {
+[data-theme=dark] :is(form,.order,.look,.filters-side,.panel) {
   background:color-mix(in srgb, var(--surface) 82%, transparent); backdrop-filter:blur(10px);
   box-shadow:0 0 0 1px color-mix(in srgb, var(--accent) 28%, var(--edge)), 0 24px 60px -34px #000, inset 0 1px 0 #ffffff0d;
 }
+/* A lenyíló panelek (kosár, fiókmenü, értesítések) mindig teljesen fedők, hogy ne üssön át rajtuk az oldal. */
+:is(.cartDrop,#accountMenu,.ertesites-drop) { background:var(--surface); backdrop-filter:none; box-shadow:0 0 0 1px var(--edge), 0 24px 60px -28px var(--shadow); }
+[data-theme=dark] :is(.cartDrop,#accountMenu,.ertesites-drop) { background:var(--surface); box-shadow:0 0 0 1px color-mix(in srgb, var(--accent) 30%, var(--edge)), 0 28px 70px -24px #000; }
 .item:hover { box-shadow:0 30px 50px -28px var(--accent); }
 [data-theme=dark] .item { background:color-mix(in srgb, var(--surface) 88%, transparent); }
 .item::after { border-color:var(--orchid); }
@@ -617,12 +620,16 @@ details.panel[open] summary::after { content:' ▴'; }
 ::view-transition-old(fejlec), ::view-transition-new(fejlec) { animation:none; }
 ::view-transition-group(aktiv-menu) { z-index:3; animation-duration:.42s; animation-timing-function:cubic-bezier(.3,.9,.3,1); }
 ::view-transition-old(aktiv-menu), ::view-transition-new(aktiv-menu) { height:100%; animation-duration:.42s; }
-:root:active-view-transition-type(oldal)::view-transition-old(root) { animation:oldal-ki .3s cubic-bezier(.4,0,1,1) both; }
-:root:active-view-transition-type(oldal)::view-transition-new(root) { animation:oldal-be .42s cubic-bezier(0,0,.2,1) both; }
-:root:active-view-transition-type(vissza)::view-transition-old(root) { --irany:-1; }
-:root:active-view-transition-type(vissza)::view-transition-new(root) { --irany:-1; }
-@keyframes oldal-ki { to { opacity:0; transform:translateX(calc(var(--irany,1) * -40px)); } }
-@keyframes oldal-be { from { opacity:0; transform:translateX(calc(var(--irany,1) * 40px)); } }
+/* Csak a tartalom mozog: a régi kiúszik, az új pedig ugyanabból az irányból úszik be, amikor az adatai megjöttek
+   (a betöltés-átmenet lent, a :root.toltes résznél). A háttér és a fejléc közben áll. */
+:root:active-view-transition-type(oldal) main { view-transition-name:tartalom; }
+:root:active-view-transition-type(oldal)::view-transition-old(root),
+:root:active-view-transition-type(oldal)::view-transition-new(root) { animation-duration:.22s; }
+::view-transition-group(tartalom) { animation:none; }
+::view-transition-new(tartalom) { animation:none; }
+:root:active-view-transition-type(oldal)::view-transition-old(tartalom) { animation:oldal-ki .22s cubic-bezier(.4,0,1,1) both; }
+:root:active-view-transition-type(vissza)::view-transition-old(tartalom) { --irany:-1; }
+@keyframes oldal-ki { to { opacity:0; transform:translateX(calc(var(--irany,1) * -36px)); } }
 @media (prefers-reduced-motion:reduce) { @view-transition { navigation:none; } }
 :root.tema-valtas::view-transition-old(root) { animation:none; }
 :root.tema-valtas::view-transition-new(root) { animation:tema-kor .65s cubic-bezier(.6,0,.2,1); }
@@ -752,5 +759,5 @@ details.panel[open] summary::after { content:' ▴'; }
 
 /* Betöltés: a tartalom egyben, simán úszik be, amikor az adatok megérkeztek (tema.js + script.js) */
 main, body > footer { transition:opacity .35s ease, translate .35s cubic-bezier(.2,.7,.3,1); }
-:root.toltes :is(main, body > footer) { opacity:0; translate:0 10px; transition:none; }
+:root.toltes :is(main, body > footer) { opacity:0; translate:calc(var(--be-irany,0) * 36px) calc((1 - var(--be-irany,0) * var(--be-irany,0)) * 10px); transition:none; }
 @media (prefers-reduced-motion:reduce) { :root.toltes :is(main, body > footer) { opacity:1; translate:none; } }

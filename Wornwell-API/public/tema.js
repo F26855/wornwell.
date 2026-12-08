@@ -12,7 +12,9 @@ temaBetolt();
 // Amíg az oldal adatai töltődnek, a tartalom rejtve marad, így nem ugrálnak be darabonként az elemek.
 // A script.js oldal() függvénye veszi le; biztonsági okból legkésőbb 2,5 mp után magától is eltűnik.
 document.documentElement.classList.add('toltes');
-setTimeout(() => document.documentElement.classList.remove('toltes'), 2500);
+const toltesVege = setTimeout(() => document.documentElement.classList.remove('toltes'), 2500);
+// Ha közben elnavigálunk, ne változzon a stílus a régi oldalon: az megszakítaná az oldalváltás animációját.
+window.addEventListener('pageswap', () => clearTimeout(toltesVege));
 rendszerTema.addEventListener('change',temaBetolt);
 window.addEventListener('pageshow',temaBetolt);
 window.addEventListener('storage',e=>{if(e.key==='ww-theme')temaBetolt();});
@@ -37,6 +39,9 @@ window.addEventListener('storage',e=>{if(e.key==='ww-theme')temaBetolt();});
     const elozo=window.navigation?.activation?.from?.url;
     if(!elozo)return;
     jelol();
-    for(const t of tipusok(elozo,location.href))e.viewTransition.types.add(t);
+    const t=tipusok(elozo,location.href);
+    for(const x of t)e.viewTransition.types.add(x);
+    // Az új tartalom a menü irányából úszik be (a :root.toltes stílus használja).
+    document.documentElement.style.setProperty('--be-irany',t.includes('vissza')?-1:1);
   });
 }

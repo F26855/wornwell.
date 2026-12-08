@@ -85,7 +85,8 @@ app.post('/api/auth/register', async (req, res) => {
   if (!jelszoJo(req.body.jelszo)) hiba(400, 'A jelszó legalább 6 karakter és legfeljebb 72 bájt legyen.');
   const gender = nemErtek(req.body.nem);
   const hash = await bcrypt.hash(req.body.jelszo, 10);
-  await db.execute('INSERT INTO felhasznalok (Felhasznalonev, Emailcim, Telefonszam, Jelszo, Nem) VALUES (?, ?, ?, ?, ?)', [...adatok, hash, gender]);
+  const [uj] = await db.execute('INSERT INTO felhasznalok (Felhasznalonev, Emailcim, Telefonszam, Jelszo, Nem) VALUES (?, ?, ?, ?, ?)', [...adatok, hash, gender]);
+  await app.locals.ertesit(uj.insertId, 'udv', 'Üdv a Wornwellen! Jelöld meg a saját ruháidat a boltban, és állítsd össze az első szetted.', '/bolt.html', 'udv');
   res.status(201).json({ message: 'A fiók elkészült. Most már beléphetsz.' });
 });
 

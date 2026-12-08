@@ -59,7 +59,7 @@ oldal(async () => {
   profilKep();
   elem('foto').onchange = vedett(async () => { try { await kepFeltoltes(elem('foto').files[0]); } finally { elem('foto').value = ''; } });
   for (const nev of ['nev','email','telefon','nem']) elem('profil').elements[nev].value = fiok[nev] || '';
-  elem('kilepes').onclick = vedett(async () => { await api('auth/logout','POST'); sessionStorage.removeItem('wornwell-kosar'); location.replace('/'); });
+  elem('kilepes').onclick = vedett(async () => { await api('auth/logout','POST'); kosarTorles(); location.replace('/'); });
 
   const nyelvValaszto = elem('nyelvValaszto');
   ['Magyar','English','Deutsch','Français','Español'].forEach((name,i) => nyelvValaszto.add(new Option(name,nyelvek[i])));

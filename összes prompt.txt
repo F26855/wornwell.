@@ -66,3 +66,18 @@ Miután végeztél, töltsd fel GitHubra azzal a címmel, hogy változtattál so
 azokat a promptokat, amiket most megadtam, azokat mind írd bele a txt fájlba, amit megtalálsz ott, ami az összes prompt.txt. És azt is nyilván küld fel.
 
 asszett összerakó próbababával ne szórakozz, az maradjon, most nagyon jól működik.
+
+szedd le a legujabb verziót githubrol hogy dolgozzunk vele
+
+de ebbe nincs benne az értesítés ezek mind rakd bele
+
+de most az a lényeg hogy ide:C:\projekt\git edit\wornwell\Wornwell-API, hozd le mindig a legujabb verziót
+
+najo mind1, akkor még mindig nincs ott de csináld meg akkor:ha valaki bejelöl barátnak arról kapj értesítést, csinálj egy értesítés gombot ahol mindenről kapsz dolgokat, pl mikér érkeznek meg a ruháid stb Átnézzük az összes oldalt, javítjuk a UI hibákat a kosár panellel együtt, és simává tesszük a navbar oldalváltását. Commit vagy push előtt rákérdezünk.
+Innentől az összes promptomat írjad a a txt file ba,
+
+@"C:\projekt\alapok\app.js" @"C:\projekt\alapok\index.html" @"C:\projekt\alapok\style.css" @"C:\projekt\alapok\04 kepekkel\app.js" @"C:\projekt\alapok\04 kepekkel\index.html" @"C:\projekt\alapok\04 kepekkel\style.css" @"C:\projekt\alapok\03 rendezes\app.js" @"C:\projekt\alapok\03 rendezes\index.html" @"C:\projekt\alapok\03 rendezes\style.css"
+Kérlek az összes képet nézd át hogy illeszkedjen a a részükhöz és aminek nincs több szine akkor keress neki vagy találj másik ruhát!
+Feltöltök sok fájlt ezeket mind nézd át hogyan működnek és alkalmazd azt amit használnak az app.js ben, ezzel a jelenlegi oldal kinézetét ne változtasd csak a működését!
+
+Igen, mehet

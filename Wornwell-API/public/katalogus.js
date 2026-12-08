@@ -59,13 +59,24 @@ function kirajzol() {
   }
   const groups = [...models.values()];
   for (const g of groups) g.sort((a,b) => offerFor(a,shop).Ar-offerFor(b,shop).Ar);
-  const sort = elem('sort').value;
-  if (sort==='id') groups.sort((a,b) => Math.min(5,new Set(b.map(v=>v.Szin)).size)-Math.min(5,new Set(a.map(v=>v.Szin)).size));
-  else groups.sort((a,b) => (offerFor(a[0],shop).Ar-offerFor(b[0],shop).Ar)*(sort==='up' ? 1 : -1));
+  rendez(groups,elem('sort').value,shop);
   for (const g of groups.slice(0,limit)) cards.append(kartya(g,fav,shop));
   if (!groups.length) cards.append(uj('p',tr(kedvencek ? 'Még nincs kedvenced – a csillaggal jelölheted meg őket.' : 'Nincs találat.'),'ures'));
   if (groups.length>limit) { const tobb = gomb(tr('További termékek'),() => { limit+=24; kirajzol(); }); tobb.className='secondary tobb'; cards.append(tobb); }
   aktivRajz(groups.length);
+}
+
+// Rendezés a lista másolatán (az eredeti sorrend érintetlen marad): kiemelt, ár vagy név szerint.
+function rendez(groups,mod,shop) {
+  const ar = g => Number(offerFor(g[0],shop).Ar), nev = g => g[0].Cim || '';
+  const abc = (a,b) => nev(a).localeCompare(nev(b),document.documentElement.lang || 'hu',{sensitivity:'base',numeric:true});
+  switch (mod) {
+    case 'up': return groups.sort((a,b) => ar(a)-ar(b) || abc(a,b));
+    case 'down': return groups.sort((a,b) => ar(b)-ar(a) || abc(a,b));
+    case 'nev-az': return groups.sort(abc);
+    case 'nev-za': return groups.sort((a,b) => abc(b,a));
+    default: return groups.sort((a,b) => Math.min(5,new Set(b.map(v=>v.Szin)).size)-Math.min(5,new Set(a.map(v=>v.Szin)).size));
+  }
 }
 
 // Aktív szűrők pirulákként, egyenként vagy egyszerre törölhetők.
@@ -78,7 +89,7 @@ function aktivRajz(db) {
   for (const m of szuro.markak) pirula(m,() => szuro.markak.delete(m));
   for (const s of szuro.szinek) pirula(tr(s),() => szuro.szinek.delete(s));
   if (elem('max').value) pirula('≤ '+forint(elem('max').value),() => elem('max').value='');
-  if (box.children.length>2) { const b = gomb(tr('Szűrők törlése'),() => { elem('search').value=''; elem('max').value=''; Object.assign(szuro,{csoport:'',kollekcio:''}); szuro.markak.clear(); szuro.szinek.clear(); frissit(); }); b.className='link-gomb'; box.append(b); }
+  if (box.children.length>2 || elem('sort').value!=='id') { const b = gomb(tr('Szűrők törlése'),() => { elem('search').value=''; elem('max').value=''; elem('sort').value='id'; Object.assign(szuro,{csoport:'',kollekcio:''}); szuro.markak.clear(); szuro.szinek.clear(); frissit(); }); b.className='link-gomb'; box.append(b); }
 }
 
 // A gombok állapota a szűrőkből, utána új lista.
@@ -92,9 +103,17 @@ function frissit() {
   simaValtas(kirajzol);
 }
 
+// Amíg a termékek töltődnek, a szűrők nem használhatók (így nem fut a szűrés üres listán).
+function szurokTiltasa(tilt) {
+  for (const e of document.querySelectorAll('#search, #sort, #max, .szurosav button, .szurosav input, .szurosav summary')) {
+    if ('disabled' in e && e.tagName!=='SUMMARY') e.disabled = tilt; else e.toggleAttribute('inert',tilt);
+  }
+}
+
 oldal(async () => {
   if (kedvencek && !belepesKell()) return;
-  await adatok();
+  szurokTiltasa(true);
+  try { await adatok(); } finally { szurokTiltasa(false); }
   const shop = shopPage(), kinalat = termekek.filter(t => offerFor(t,shop) && (kedvencek || ajanlhato(t)));
   if (shop) elem('cim').textContent = shop;
   const chip = (dob,ertek,szoveg,kulcs) => {

@@ -34,7 +34,7 @@ oldal(async()=>{
     const fej=uj('div',undefined,'ajanlat-fej');
     fej.append(uj('h3',tr('Bolti ajánlatok')),uj('small',ajanlatok.length?ajanlatok.length+' '+tr('bolt kínálja'):tr('Jelenleg nincs ajánlat.')));
     const lista=uj('div',undefined,'ajanlatok');lista.setAttribute('role','radiogroup');lista.setAttribute('aria-label',tr('Bolti ajánlatok'));
-    const add=gomb('',vedett(async()=>{addLine(t,chosen);kosarMentes();await kosarNyit();}));
+    const add=gomb('',vedett(async()=>{addLine(t,chosen);kosarMentes();await kosarNyit();uzenet(t.Cim+' '+tr('a kosárba került.'));}));
     const gombFelirat=()=>{add.textContent=chosen?tr('Kosárba')+' · '+forint(chosen.Ar):tr('Kosárba');add.disabled=!chosen||t.Keszleten<1;};
     for(const a of ajanlatok){
       const row=uj('label',undefined,'ajanlat'),r=uj('input');r.type='radio';r.name='seller';r.checked=a===chosen;
