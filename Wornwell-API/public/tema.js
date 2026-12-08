@@ -9,6 +9,10 @@ function temaBetolt(){
   temaAlkalmaz(saved==='dark'||(saved!=='light'&&rendszerTema.matches));
 }
 temaBetolt();
+// Amíg az oldal adatai töltődnek, a tartalom rejtve marad, így nem ugrálnak be darabonként az elemek.
+// A script.js oldal() függvénye veszi le; biztonsági okból legkésőbb 2,5 mp után magától is eltűnik.
+document.documentElement.classList.add('toltes');
+setTimeout(() => document.documentElement.classList.remove('toltes'), 2500);
 rendszerTema.addEventListener('change',temaBetolt);
 window.addEventListener('pageshow',temaBetolt);
 window.addEventListener('storage',e=>{if(e.key==='ww-theme')temaBetolt();});
