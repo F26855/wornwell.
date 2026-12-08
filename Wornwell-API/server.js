@@ -1,0 +1,271 @@
+const dotenv = require('dotenv');
+const fs = require('fs');
+const express = require('express');
+const mysql = require('mysql2/promise');
+const bcrypt = require('bcrypt');
+const session = require('express-session');
+const path = require('path');
+const crypto = require('crypto');
+
+const app = express();
+const envPath = path.join(__dirname, '.env');
+if (!fs.existsSync(envPath)) {
+  throw new Error('Hiányzik a projekt .env fájlja. Másold le a .env.example fájlt .env néven.');
+}
+const env = dotenv.parse(fs.readFileSync(envPath));
+for (const key of ['WORNWELL_DB_HOST', 'WORNWELL_DB_PORT', 'WORNWELL_DB_USER', 'WORNWELL_DB_NAME']) {
+  if (!env[key]) throw new Error('Hiányzó .env beállítás: ' + key);
+}
+if (env.WORNWELL_DB_PASSWORD === undefined) {
+  throw new Error('Hiányzik a WORNWELL_DB_PASSWORD sor a .env fájlból. Üres jelszónál hagyd üresen az értékét.');
+}
+const db = mysql.createPool({
+  host: env.WORNWELL_DB_HOST,
+  port: Number(env.WORNWELL_DB_PORT),
+  user: env.WORNWELL_DB_USER,
+  password: env.WORNWELL_DB_PASSWORD,
+  database: env.WORNWELL_DB_NAME,
+  connectionLimit: 10
+});
+
+app.use(express.json());
+app.use(session({
+  secret: env.SESSION_SECRET || crypto.randomBytes(32).toString('hex'),
+  resave: false,
+  saveUninitialized: false,
+  cookie: { httpOnly: true, sameSite: 'lax', maxAge: 8 * 60 * 60 * 1000 }
+}));
+app.use('/private', admin, express.static(path.join(__dirname, 'private')));
+app.use(express.static(path.join(__dirname, 'public')));
+
+function hiba(status, message) {
+  const err = new Error(message);
+  err.status = status;
+  throw err;
+}
+
+function szoveg(value, max) {
+  return typeof value === 'string' && value.trim().length > 0 && value.trim().length <= max;
+}
+
+function jelszoJo(value) {
+  return typeof value === 'string' && value.length >= 6 && Buffer.byteLength(value) <= 72;
+}
+
+function fiokAdatok(body) {
+  if (!szoveg(body.nev, 50) || !szoveg(body.telefon, 20) ||
+      !szoveg(body.email, 100) || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(body.email.trim())) {
+    hiba(400, 'Adj meg nevet, érvényes e-mail-címet és telefonszámot.');
+  }
+  return [body.nev.trim(), body.email.trim().toLowerCase(), body.telefon.trim()];
+}
+
+function belepve(req, res, next) {
+  if (!req.session.user) hiba(401, 'Ehhez jelentkezz be.');
+  next();
+}
+
+function admin(req, res, next) {
+  if (!req.session.user || !req.session.user.admin) hiba(403, 'Adminisztrátori jogosultság szükséges.');
+  next();
+}
+
+app.post('/api/auth/register', async (req, res) => {
+  const adatok = fiokAdatok(req.body);
+  if (!jelszoJo(req.body.jelszo)) hiba(400, 'A jelszó legalább 6 karakter és legfeljebb 72 bájt legyen.');
+  const gender=req.body.nem || null;
+  if(gender!==null && !['1','2','3'].includes(gender))hiba(400,'Érvénytelen választás.');
+  const hash = await bcrypt.hash(req.body.jelszo, 10);
+  await db.execute('INSERT INTO felhasznalok (Felhasznalonev, Emailcim, Telefonszam, Jelszo, Nem) VALUES (?, ?, ?, ?, ?)', [...adatok, hash, gender]);
+  res.status(201).json({ message: 'A fiók elkészült. Most már beléphetsz.' });
+});
+
+app.post('/api/auth/login', async (req, res, next) => {
+  if (!szoveg(req.body.email, 100) || typeof req.body.jelszo !== 'string') hiba(400, 'Add meg a belépési adatokat.');
+  const [rows] = await db.execute(
+    `SELECT f.FelhasznaloID AS id, Felhasznalonev AS nev, Emailcim AS email, Telefonszam AS telefon,
+            Jelszo, a.FelhasznaloID AS adminId FROM felhasznalok f
+     LEFT JOIN wornwell_adminok a ON a.FelhasznaloID = f.FelhasznaloID WHERE Emailcim = ?`, [req.body.email.trim()]
+  );
+  const fiok = rows[0];
+  if (!fiok || !await bcrypt.compare(req.body.jelszo, fiok.Jelszo)) hiba(401, 'Hibás e-mail-cím vagy jelszó.');
+  req.session.regenerate(err => {
+    if (err) return next(err);
+    req.session.user = { id: fiok.id, nev: fiok.nev, email: fiok.email, telefon: fiok.telefon, admin: Boolean(fiok.adminId) };
+    res.json(req.session.user);
+  });
+});
+
+app.get('/api/auth/me', (req, res) => res.json(req.session.user || null));
+app.post('/api/auth/logout', (req, res, next) => {
+  req.session.destroy(err => {
+    if (err) return next(err);
+    res.clearCookie('connect.sid').json({ message: 'Kijelentkeztél.' });
+  });
+});
+
+app.patch('/api/auth/profile', belepve, async (req, res) => {
+  const [nev, email, telefon] = fiokAdatok(req.body);
+  await db.execute('UPDATE felhasznalok SET Felhasznalonev=?, Emailcim=?, Telefonszam=? WHERE FelhasznaloID=?', [nev,email,telefon,req.session.user.id]);
+  Object.assign(req.session.user, { nev, email, telefon });
+  res.json(req.session.user);
+});
+
+app.patch('/api/auth/password', belepve, async (req, res) => {
+  const { jelenlegiJelszo, ujJelszo } = req.body;
+  if (!jelszoJo(ujJelszo) || typeof jelenlegiJelszo !== 'string') hiba(400, 'Ellenőrizd a jelszó hosszát (legalább 6 karakter, legfeljebb 72 bájt).');
+  const id = req.session.user.id;
+  const [rows] = await db.execute('SELECT Jelszo FROM felhasznalok WHERE FelhasznaloID=?', [id]);
+  if (!rows.length || !await bcrypt.compare(jelenlegiJelszo, rows[0].Jelszo)) hiba(403, 'Hibás jelenlegi jelszó.');
+  await db.execute('UPDATE felhasznalok SET Jelszo=? WHERE FelhasznaloID=?', [await bcrypt.hash(ujJelszo, 10), id]);
+  res.json({ message: 'Jelszó módosítva.' });
+});
+
+app.get('/api/kategoriak', async (req, res) => {
+  const [rows] = await db.query('SELECT KategoriaID, Nev FROM kategoriak ORDER BY Nev');
+  res.json(rows);
+});
+
+app.get('/api/termekek', async (req, res) => {
+  const [rows] = await db.query(`SELECT t.*, k.Nev AS Kategoria FROM termekek t
+    JOIN kategoriak k ON t.KategoriaID = k.KategoriaID WHERE t.Aktiv=1 ORDER BY t.TermekID`);
+  res.json(rows);
+});
+
+function egesz(n, min, max) {
+  return Number.isInteger(n) && n >= min && n <= max;
+}
+
+app.post('/api/termekek', admin, async (req, res) => {
+  const t = req.body;
+  if (!szoveg(t.cim,100) || !szoveg(t.szin,30) || !szoveg(t.meret,10) ||
+      !szoveg(t.tipus,50) || !egesz(t.ar,1,99999999) || !egesz(t.keszlet,0,99999) ||
+      !egesz(t.kategoria,1,2147483647)) hiba(400, 'Ellenőrizd a termék adatait.');
+  if (t.kep && (!szoveg(t.kep,255) || !/^https:\/\//i.test(t.kep))) hiba(400,'HTTPS képlinket adj meg.');
+  const [row] = await db.execute(`INSERT INTO termekek (Cim,Szin,Meret,Tipus,Ar,Keszleten,KategoriaID,Kep)
+    VALUES (?,?,?,?,?,?,?,?)`, [t.cim,t.szin,t.meret,t.tipus,t.ar,t.keszlet,t.kategoria,t.kep || null]);
+  res.status(201).json({ id: row.insertId });
+});
+
+app.patch('/api/termekek/:id', admin, async (req, res) => {
+  const { ar, keszlet } = req.body;
+  if (!egesz(ar,1,99999999) || !egesz(keszlet,0,99999)) hiba(400, 'Érvénytelen ár vagy készlet.');
+  const [row] = await db.execute('UPDATE termekek SET Ar=?, AkciosAr=NULL, Keszleten=? WHERE TermekID=? AND Aktiv=1', [ar,keszlet,req.params.id]);
+  if (!row.affectedRows) hiba(404, 'A termék nem található.');
+  res.json({ message: 'Termék mentve.' });
+});
+
+app.delete('/api/termekek/:id', admin, async (req, res) => {
+  const [row] = await db.execute('UPDATE termekek SET Aktiv=0 WHERE TermekID=? AND Aktiv=1', [req.params.id]);
+  if (!row.affectedRows) hiba(404, 'A termék nem található.');
+  res.json({ message: 'Termék levéve a kínálatból.' });
+});
+
+app.get('/api/rendelesek', belepve, async (req, res) => {
+  const [rows] = await db.execute(`SELECT r.RendelesID, Datum, Vegosszeg, Statusz, Cim, Meret, Mennyiseg, Egysegar, v.Bolt, v.Erkezes
+    FROM rendelesek r JOIN rendelestetelek rt ON r.RendelesID=rt.RendelesID
+    JOIN termekek t ON t.TermekID=rt.TermekID LEFT JOIN ww_vetel v ON v.TetelID=rt.TetelID WHERE r.FelhasznaloID=? ORDER BY r.RendelesID DESC, rt.TetelID`, [req.session.user.id]);
+  res.json(rows);
+});
+
+app.get('/api/admin/rendelesek', admin, async (req, res) => {
+  const [rows] = await db.query(`SELECT r.RendelesID, r.Statusz, r.Vegosszeg, f.Felhasznalonev, f.Telefonszam,
+    t.Cim, t.Meret, rt.Mennyiseg FROM rendelesek r JOIN felhasznalok f ON f.FelhasznaloID=r.FelhasznaloID
+    JOIN rendelestetelek rt ON rt.RendelesID=r.RendelesID JOIN termekek t ON t.TermekID=rt.TermekID
+    ORDER BY r.RendelesID DESC, rt.TetelID`);
+  res.json(rows);
+});
+
+app.patch('/api/admin/rendelesek/:id', admin, async (req, res) => {
+  const statusz = req.body.statusz;
+  if (!['Feldolgozás alatt','Átvehető','Átvéve'].includes(statusz)) hiba(400, 'Érvénytelen rendelési állapot.');
+  const [row] = await db.execute('UPDATE rendelesek SET Statusz=? WHERE RendelesID=? AND Statusz NOT IN (\'Fizetésre vár\',\'Fizetés lejárt\')', [statusz,req.params.id]);
+  if (!row.affectedRows) hiba(404, 'Nincs ilyen rendelés.');
+  res.json({ message: 'Rendelés frissítve.' });
+});
+
+app.get('/api/admin/felhasznalok', admin, async (req, res) => {
+  const keres = '%' + String(req.query.q || '').trim() + '%';
+  const [rows] = await db.execute(`SELECT f.FelhasznaloID, Felhasznalonev, Emailcim,
+    a.FelhasznaloID IS NOT NULL AS Admin FROM felhasznalok f
+    LEFT JOIN wornwell_adminok a ON a.FelhasznaloID=f.FelhasznaloID
+    WHERE Felhasznalonev LIKE ? OR Emailcim LIKE ? ORDER BY Felhasznalonev`, [keres,keres]);
+  res.json(rows);
+});
+
+app.get('/api/gardrob', belepve, async (req, res) => {
+  const id = req.session.user.id;
+  const [rows] = await db.execute(`SELECT Lista, TermekID FROM gardrob WHERE FelhasznaloID=? AND Mentve=1
+    UNION ALL SELECT m.Lista, m.TermekID FROM gardrob_mintak m WHERE m.Lista='sajat' AND NOT EXISTS
+    (SELECT 1 FROM gardrob g WHERE g.FelhasznaloID=? AND g.Lista=m.Lista AND g.TermekID=m.TermekID)`, [id,id]);
+  res.json(rows);
+});
+
+app.post('/api/gardrob', belepve, async (req, res) => {
+  const { lista, id, mentve } = req.body;
+  if (!['kedvenc','sajat'].includes(lista) || !egesz(id,1,2147483647) ||
+      typeof mentve !== 'boolean') hiba(400,'Érvénytelen gardróbadat.');
+  const [termek] = await db.execute('SELECT TermekID FROM termekek WHERE TermekID=? AND Aktiv=1',[id]);
+  if (!termek.length) hiba(404,'A termék nem elérhető.');
+  await db.execute(`INSERT INTO gardrob (FelhasznaloID,Lista,TermekID,Mentve) VALUES (?,?,?,?)
+    ON DUPLICATE KEY UPDATE Mentve=VALUES(Mentve)`, [req.session.user.id,lista,id,mentve]);
+  res.json({ message: 'Gardrób mentve.' });
+});
+
+require('./studio')(app, db, env, belepve, hiba, admin);
+
+app.use((req, res) => res.status(404).json({ error: 'Nem található.' }));
+app.use((err, req, res, next) => {
+  if (err.code === 'ER_DUP_ENTRY') return res.status(409).json({ error: 'Ez a név vagy e-mail-cím már foglalt.' });
+  if (err.status && err.status < 500) return res.status(err.status).json({ error: err.message });
+  console.error(err.code || err.message);
+  res.status(500).json({ error: 'Adatbázishiba. Ellenőrizd a kapcsolatot és az SQL importját.' });
+});
+
+async function inditas() {
+  const kapcsolat = await mysql.createConnection({
+    host: env.WORNWELL_DB_HOST, port: Number(env.WORNWELL_DB_PORT),
+    user: env.WORNWELL_DB_USER, password: env.WORNWELL_DB_PASSWORD,
+    multipleStatements: true
+  });
+  try {
+    const sql = fs.readFileSync(path.join(__dirname,'database','ruhaaruhaz.sql'),'utf8');
+    // Az import és az alkalmazás ugyanazt a .env-ben megadott adatbázist használja.
+    const nev = mysql.escapeId(env.WORNWELL_DB_NAME);
+    await kapcsolat.query(sql.replace('EXISTS ruhaaruhaz','EXISTS ' + nev).replace('USE ruhaaruhaz;', 'USE ' + nev + ';'));
+  } finally { await kapcsolat.end(); }
+
+  await db.query('SELECT FelhasznaloID FROM wornwell_adminok LIMIT 1');
+  if (env.ADMIN_EMAIL && jelszoJo(env.ADMIN_JELSZO)) {
+    const conn = await db.getConnection();
+    try {
+      await conn.beginTransaction();
+      const [rows] = await conn.execute('SELECT FelhasznaloID FROM felhasznalok WHERE Emailcim=?', [env.ADMIN_EMAIL]);
+      if (!rows.length) {
+        const hash = await bcrypt.hash(env.ADMIN_JELSZO,10);
+        const [result] = await conn.execute('INSERT INTO felhasznalok (Felhasznalonev,Emailcim,Telefonszam,Jelszo) VALUES (?,?,?,?)', [env.ADMIN_NEV || 'Admin',env.ADMIN_EMAIL,'',hash]);
+        await conn.execute('INSERT INTO wornwell_adminok VALUES (?)',[result.insertId]);
+      }
+      await conn.commit();
+    } catch (err) {
+      await conn.rollback();
+      throw err;
+    } finally {
+      conn.release();
+    }
+  }
+  app.listen(env.PORT || 3000, () => console.log('Wornwell: http://localhost:' + (env.PORT || 3000)));
+}
+
+if (require.main === module) inditas().catch(async err => {
+  if (err.code === 'ER_ACCESS_DENIED_ERROR') {
+    console.error('A MySQL elutasította a belépést (' + env.WORNWELL_DB_USER + ' @ ' + env.WORNWELL_DB_HOST + ':' + env.WORNWELL_DB_PORT + '). Ellenőrizd a projekt .env fájljában a WORNWELL_DB_USER és WORNWELL_DB_PASSWORD értékét.');
+  } else if (err.code === 'ER_BAD_DB_ERROR' || err.code === 'ER_NO_SUCH_TABLE') {
+    console.error('Hiányzik az adatbázis vagy egy tábla. Importáld a database/ruhaaruhaz.sql fájlt.');
+  } else {
+    console.error('MySQL indítási hiba:', err.code || err.message);
+  }
+  await db.end();
+  process.exitCode = 1;
+});
+module.exports = app;

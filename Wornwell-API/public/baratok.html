@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="hu">
+<head>
+  <meta charset="utf-8">
+  <script src="/tema.js"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Barátok | Wornwell</title>
+  <link rel="stylesheet" href="/style.css">
+  <script defer src="/script.js"></script>
+  <script defer src="/locale.js"></script><script defer src="/szabas.js"></script><script defer src="/felvetel.js"></script><script defer src="/atelier.js"></script><script defer src="/ui.js"></script>
+<link rel="stylesheet" href="/eredeti.css"><link rel="stylesheet" href="/studio.css"><link rel="stylesheet" href="/atelier.css"></head>
+<body class="inbox-page">
+  <header><nav aria-label="Főmenü"><a class="brand" href="/">wornwell<span>.</span></a><a href="/#kollekcio">Kollekció</a><a href="/deck.html">Set Deck</a><a href="/szettek.html">Mentett szettek</a><a href="/kedvencek.html">Kedvencek</a><a href="/baratok.html">Barátok</a><button type="button" class="bag" id="cartOpen">Kosár <b id="darab">0</b></button><div class="account"><a id="fiokLink" href="/belepes.html">Belépés</a><div id="accountMenu" hidden><a href="/profil.html#rendelesLista">Rendeléseim</a><a href="/beallitasok.html">Profilbeállítások</a><a href="/profil.html">Fiókom</a><a id="adminNav" href="/private/admin/" hidden>Rendszerkezelés</a><button id="kilepNav">Kijelentkezés</button></div></div></nav></header>
+  <main class="inbox-frame">
+<p id="uzenet" role="status" hidden></p>
+<div class="inbox" id="inbox">
+<aside class="threads"><div class="thread-head"><h1 id="me">Barátok</h1><button id="compose" class="iconbtn" aria-label="Barát hozzáadása" title="Barát hozzáadása">+</button></div>
+<label class="thread-search"><span aria-hidden="true">⌕</span><input id="friendSearch" type="search" placeholder="Keresés" aria-label="Keresés"></label>
+<div class="thread-tabs"><button id="tabInbox" aria-pressed="true">Üzenetek</button><button id="tabRequests" aria-pressed="false">Kérések</button></div>
+<form id="invite" hidden><label>Felhasználónév<input name="nev" required maxlength="50"></label><button>Jelölés küldése</button></form>
+<div id="friends" class="thread-list"></div></aside>
+<section class="conversation"><header class="conversation-head"><button id="backList" class="iconbtn" aria-label="Vissza">‹</button><span id="peerAvatar"></span><h2 id="partner">Üzenetek</h2></header>
+<div id="messages" class="message-stream" aria-live="polite"></div>
+<div class="composer-area" id="chatTools" hidden><form id="send" class="composer"><button type="button" class="iconbtn" id="attach" title="Szett megosztása" aria-label="Szett megosztása">＋</button><input name="szoveg" placeholder="Üzenetet írhatsz…" maxlength="5000" required aria-label="Üzenet"><button class="send-icon" aria-label="Küldés">➤</button></form>
+<div id="attachPanel" hidden><label>Szett megosztása<select id="shared"></select></label><button id="sharelook">Küldés</button></div></div></section></div></main><footer><a class="brand" href="/">wornwell.</a><a href="/stab.html">Stáblista</a></footer><script defer src="/baratok.js"></script></body></html>

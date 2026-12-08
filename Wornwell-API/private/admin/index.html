@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="hu">
+<head>
+  <meta charset="utf-8">
+  <script src="/tema.js"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rendszerkezelés | Wornwell</title>
+  <link rel="stylesheet" href="/style.css">
+  <script defer src="/script.js"></script>
+<script defer src="/locale.js"></script><script defer src="/szabas.js"></script><script defer src="/atelier.js"></script><script defer src="/ui.js"></script>
+  <script defer src="/private/admin/admin.js"></script>
+<link rel="stylesheet" href="/eredeti.css"><link rel="stylesheet" href="/studio.css"><link rel="stylesheet" href="/atelier.css"></head>
+<body>
+  <header><nav aria-label="Főmenü"><a class="brand" href="/">wornwell<span>.</span></a><a href="/#kollekcio">Kollekció</a><a href="/deck.html">Set Deck</a><a href="/szettek.html">Mentett szettek</a><a href="/kedvencek.html">Kedvencek</a><a href="/baratok.html">Barátok</a><button type="button" class="bag" id="cartOpen">Kosár <b id="darab">0</b></button><div class="account"><a id="fiokLink" href="/belepes.html">Belépés</a><div id="accountMenu" hidden><a href="/profil.html#rendelesLista">Rendeléseim</a><a href="/beallitasok.html">Profilbeállítások</a><a href="/profil.html">Fiókom</a><a id="adminNav" href="/private/admin/" hidden>Rendszerkezelés</a><button id="kilepNav">Kijelentkezés</button></div></div></nav></header>
+  <main>
+    <p id="uzenet" role="status" hidden></p>
+    <a href="/profil.html">← Profilom</a><h1>Rendszerkezelés</h1>
+<h2>Felhasználók</h2><form id="kereso"><label>Név vagy e-mail-cím<input name="q" type="search"></label><button>Keresés</button></form><div id="userek"></div>
+<h2>Beérkezett rendelések</h2><div id="adminRendelesek"></div>
+<h2>Webshopajánlat</h2><form id="offerForm"><label>Termék<select id="offerProduct" name="id" required></select></label><label>Webshop neve<input name="bolt" maxlength="80" required></label><label>Aktuális ár (Ft)<input name="ar" type="number" min="1" required></label><label>Webshop terméklinkje<input name="url" type="url" required></label><button>Ajánlat mentése</button></form><h2>Termékkezelés</h2><div class="columns"><form id="ujTermek">
+                <h3>Új termék</h3>
+                <label>
+                  Terméknév
+                  <input name="cim" type="text" maxlength="100" required>
+                </label>
+                <label>
+                  Szín
+                  <input name="szin" type="text" maxlength="30" required>
+                </label>
+                <label>
+                  Méret
+                  <input name="meret" type="text" maxlength="10" required>
+                </label>
+                <label>
+                  Típus
+                  <input name="tipus" type="text" maxlength="50" required>
+                </label>
+                <label>
+                  Kategória
+                  <select name="kategoria" id="adminKategoria" required></select>
+                </label>
+                <label>
+                  Ár (Ft)
+                  <input name="ar" type="number" min="1" max="99999999" required>
+                </label>
+                <label>
+                  Készlet (db)
+                  <input name="keszlet" type="number" min="0" max="99999" required>
+                </label>
+                <label>Online képlink<input name="kep" type="url" maxlength="255" placeholder="https://…"></label><button>Hozzáadás</button>
+              </form><form id="modosit">
+                <h3>Meglévő termék</h3>
+                <label>
+                  Termék
+                  <select id="adminTermek" required></select>
+                </label>
+                <label>
+                  Új eladási ár (Ft)
+                  <input name="ar" type="number" min="1" max="99999999" required>
+                </label>
+                <label>
+                  Készlet (db)
+                  <input name="keszlet" type="number" min="0" max="99999" required>
+                </label>
+                <button>Mentés</button>
+                <button type="button" id="levetel" class="secondary">Levétel a kínálatból</button>
+              </form></div>
+  </main>
+  <footer><a class="brand" href="/">wornwell<span>.</span></a><a href="/stab.html">Stáblista</a></footer>
+</body>
+</html>
