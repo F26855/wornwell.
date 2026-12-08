@@ -27,6 +27,10 @@ module.exports = function fizetes(app, db, env, belepve, hiba) {
         await conn.execute('UPDATE rendelesek SET Statusz=? WHERE RendelesID=?',[paid?'Feldolgozás alatt':'Fizetés lejárt',p.RendelesID]);
       }
       await conn.commit();
+      if (p.Allapot==='pending') {
+        const [[r]]=await db.execute('SELECT FelhasznaloID FROM rendelesek WHERE RendelesID=?',[p.RendelesID]);
+        await app.locals.ertesit(r.FelhasznaloID,'rendeles',paid?'Sikeres fizetés! A #'+p.RendelesID+' rendelésed feldolgozás alatt van.':'A #'+p.RendelesID+' rendelés fizetése lejárt.','/profil.html#rendelesek','rendeles:'+p.RendelesID);
+      }
       return paid?'paid':'expired';
     } catch (e) { await conn.rollback(); throw e; } finally { conn.release(); }
   }

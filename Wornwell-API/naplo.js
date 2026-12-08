@@ -73,11 +73,12 @@ module.exports = function naplo(app, db, belepve, hiba) {
   app.post('/api/naplo/:id/pont', belepve, async (req, res) => {
     const pont = req.body.pont, id = req.session.user.id;
     if (!Number.isInteger(pont) || pont < 1 || pont > 5) hiba(400, 'Válassz 1–5 csillagot.');
-    const [n] = await rows(`SELECT n.ID FROM ww_naplo n
+    const [n] = await rows(`SELECT n.ID, n.FelhasznaloID, DATE_FORMAT(n.Nap,'%Y-%m-%d') AS Nap FROM ww_naplo n
       JOIN ww_barat b ON b.Elfogadva=1 AND ((b.Elso=? AND b.Masodik=n.FelhasznaloID) OR (b.Masodik=? AND b.Elso=n.FelhasznaloID))
       WHERE n.ID=? AND n.Nap<=CURRENT_DATE`, [id, id, Number(req.params.id)]);
     if (!n) hiba(403, 'Csak a barátaid mai vagy korábbi szettjét értékelheted.');
     await rows('INSERT INTO ww_naplo_pont VALUES (?,?,?) ON DUPLICATE KEY UPDATE Pont=VALUES(Pont)', [n.ID, id, pont]);
+    await app.locals.ertesit(n.FelhasznaloID, 'ertekeles', req.session.user.nev + ' ' + '★'.repeat(pont) + ' értékelést adott a ' + n.Nap.replaceAll('-', '. ') + '. napi szettedre.', '/naptar.html', 'naplopont:' + n.ID + ':' + id);
     res.json({ ok: true });
   });
 };

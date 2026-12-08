@@ -8259,4 +8259,12 @@ CREATE TABLE IF NOT EXISTS ww_naplo_pont (
 );
 -- A méretek ruhacsoportonként tárolódnak (a régi, típusonkénti beállítások törlődnek).
 DELETE FROM ww_meretek WHERE Tipus NOT IN ('felso','also','ruha','kabat','cipo','fehernemu');
+-- Értesítések: barátjelölés, üzenet, értékelés, rendelés állapota, a ruhák érkezése.
+CREATE TABLE IF NOT EXISTS ww_ertesites (
+ ID INT AUTO_INCREMENT PRIMARY KEY, FelhasznaloID INT NOT NULL, Tipus VARCHAR(20) NOT NULL,
+ Szoveg VARCHAR(255) NOT NULL, Link VARCHAR(255) NOT NULL DEFAULT '', Kulcs VARCHAR(80) NULL,
+ Olvasva TINYINT NOT NULL DEFAULT 0, Datum TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ UNIQUE KEY (FelhasznaloID,Kulcs), INDEX (FelhasznaloID,Datum),
+ FOREIGN KEY (FelhasznaloID) REFERENCES felhasznalok(FelhasznaloID) ON DELETE CASCADE
+);
 COMMIT;
