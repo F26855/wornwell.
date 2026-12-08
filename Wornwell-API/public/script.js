@@ -28,7 +28,7 @@ async function api(url, method = 'GET', adat) {
     options.body = JSON.stringify(adat);
   }
   const valasz = await fetch('/api/' + url, options);
-  const json = await valasz.json();
+  const json = await valasz.json().catch(() => ({}));
   if (!valasz.ok) throw new Error(json.error || 'A művelet nem sikerült.');
   return json;
 }
@@ -49,16 +49,22 @@ function gomb(szoveg, muvelet) {
 
 function kosarMentes() {
   sessionStorage.setItem('wornwell-kosar', JSON.stringify(kosar));
-  elem('darab').textContent = kosar.reduce((db,t) => db + t.db, 0);
+  const szamlalo = elem('darab');
+  const db = String(kosar.reduce((n,t) => n + t.db, 0));
+  if (szamlalo.textContent !== db) {
+    szamlalo.textContent = db;
+    // Az animáció újraindítása: osztály le, újrarajzolás, osztály vissza.
+    szamlalo.classList.remove('bump');
+    void szamlalo.offsetWidth;
+    szamlalo.classList.add('bump');
+  }
 }
 
-function hozzaad(termek) {
-  const sor = kosar.find(t => t.id === termek.TermekID);
-  if (sor && sor.db >= Math.min(termek.Keszleten,99)) return uzenet('Ebből a termékből nem adhatsz hozzá többet.', true);
-  if (sor) sor.db++;
-  else kosar.push({ id: termek.TermekID, db: 1 });
-  kosarMentes();
-  uzenet(termek.Cim + ' a kosárba került.');
+// Az aktuális oldal menüpontja kiemelve (a Set Deck a szettekhez, a termék és a kedvencek a bolthoz tartozik).
+{
+  const csoport = { '/index.html':'/', '/deck.html':'/szettek.html', '/termek.html':'/bolt.html', '/kedvencek.html':'/bolt.html' };
+  const most = csoport[location.pathname] || location.pathname;
+  for (const a of document.querySelectorAll('nav .menu a')) if (a.pathname === most) a.setAttribute('aria-current', 'page');
 }
 
 function urlap(id, muvelet) {

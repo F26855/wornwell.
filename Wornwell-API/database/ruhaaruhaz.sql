@@ -188,10 +188,10 @@ CREATE TABLE IF NOT EXISTS ww_uzenet (
  Datum TIMESTAMP DEFAULT CURRENT_TIMESTAMP, INDEX (Kitol,Kinek,ID),
  FOREIGN KEY (Kitol) REFERENCES felhasznalok(FelhasznaloID), FOREIGN KEY (Kinek) REFERENCES felhasznalok(FelhasznaloID)
 );
-CREATE TABLE IF NOT EXISTS ww_fizetes (
- RendelesID INT PRIMARY KEY, Kulcs VARCHAR(255) UNIQUE, Allapot VARCHAR(16) NOT NULL,
- FOREIGN KEY (RendelesID) REFERENCES rendelesek(RendelesID)
-);
+-- A projektben nincs fizetés: a régi fizetési tábla és állapotok eltávolítása.
+DROP TABLE IF EXISTS ww_fizetes;
+UPDATE rendelesek SET Statusz='Feldolgozás alatt' WHERE Statusz='Fizetésre vár';
+UPDATE rendelesek SET Statusz='Lemondva' WHERE Statusz='Fizetés lejárt';
 CREATE TABLE IF NOT EXISTS ww_vetel (
  TetelID INT PRIMARY KEY, Bolt VARCHAR(80) NOT NULL, Szin VARCHAR(30) NOT NULL,
  FOREIGN KEY (TetelID) REFERENCES rendelestetelek(TetelID)
@@ -8244,4 +8244,19 @@ SELECT t.TermekID,b.Bolt,ROUND(COALESCE(t.AkciosAr,t.Ar)*(0.91+MOD(CRC32(CONCAT(
  AND (MOD(FIELD(b.Jel,'ST','SM','NA','TG','AS','FH','ME','OS','LT','AO')+CRC32(COALESCE(t.Stilus,t.Cim)),10) >= MOD(CRC32(COALESCE(t.Stilus,t.Cim)),3));
 INSERT IGNORE INTO gardrob_mintak (Lista,TermekID)
 SELECT 'sajat',MIN(TermekID) FROM termekek WHERE Stilus IS NOT NULL AND Tipus IN ('Trousers','Sweater','Necklace','Watch','Dress') GROUP BY Tipus;
+
+-- Szettnapló: mit viseltél / mit tervezel egy adott napra, és a barátok értékelései.
+CREATE TABLE IF NOT EXISTS ww_naplo (
+ ID INT AUTO_INCREMENT PRIMARY KEY, FelhasznaloID INT NOT NULL, Nap DATE NOT NULL,
+ Darabok TEXT NOT NULL, Alkalom VARCHAR(20) NOT NULL DEFAULT '', Megjegyzes VARCHAR(200) NOT NULL DEFAULT '',
+ UNIQUE KEY (FelhasznaloID,Nap),
+ FOREIGN KEY (FelhasznaloID) REFERENCES felhasznalok(FelhasznaloID) ON DELETE CASCADE
+);
+CREATE TABLE IF NOT EXISTS ww_naplo_pont (
+ Naplo INT NOT NULL, Ki INT NOT NULL, Pont TINYINT NOT NULL, PRIMARY KEY (Naplo,Ki),
+ FOREIGN KEY (Naplo) REFERENCES ww_naplo(ID) ON DELETE CASCADE,
+ FOREIGN KEY (Ki) REFERENCES felhasznalok(FelhasznaloID) ON DELETE CASCADE
+);
+-- A méretek ruhacsoportonként tárolódnak (a régi, típusonkénti beállítások törlődnek).
+DELETE FROM ww_meretek WHERE Tipus NOT IN ('felso','also','ruha','kabat','cipo','fehernemu');
 COMMIT;

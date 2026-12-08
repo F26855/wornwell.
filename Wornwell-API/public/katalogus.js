@@ -1,79 +1,131 @@
-const kedvencek=location.pathname.endsWith('/kedvencek.html');
-const brands=new Set(), colors=new Set();
-let limit=24;
-function colorFamily(name){
-  const n=name.toLowerCase();
-  const groups=[['Black',/black|fekete/],['White',/white|fehér/],['Grey',/grey|gray|grafit|silver|ezüst/],['Blue',/blue|navy|kék|indig/],['Green',/green|khaki|zöld|olíva|turquoise/],['Pink',/pink|rózsa/],['Red',/red|piros|bordó/],['Yellow',/yellow|gold|sárga/],['Orange',/orange|narancs/],['Purple',/purple|lila/],['Brown',/brown|beige|barna|homok|copper/]];
-  return groups.find(([,re])=>re.test(n))?.[0]||'Multicolor';
+// Bolt és Kedvencek: szűrősáv felül, a kártyákon azonnali színváltás.
+const kedvencek = location.pathname.endsWith('/kedvencek.html');
+const szuro = { csoport:'', markak:new Set(), szinek:new Set(), kollekcio:'', sajatMeret:false };
+let limit = 24;
+
+function colorFamily(name) {
+  const n = name.toLowerCase();
+  const groups = [['Black',/black|fekete/],['White',/white|fehér/],['Grey',/grey|gray|grafit|silver|ezüst/],['Blue',/blue|navy|kék|indig/],['Green',/green|khaki|zöld|olíva|turquoise/],['Pink',/pink|rózsa/],['Red',/red|piros|bordó/],['Yellow',/yellow|gold|sárga/],['Orange',/orange|narancs/],['Purple',/purple|lila/],['Brown',/brown|beige|barna|homok|copper/]];
+  return groups.find(([,re]) => re.test(n))?.[0] || 'Multicolor';
 }
-function kirajzol(){
-  const cards=elem('cards');cards.replaceChildren();
-  const fav=new Set(listaim.filter(x=>x.Lista==='kedvenc').map(x=>x.TermekID));
-  const models=new Map();
-  const query=elem('search').value.trim().toLowerCase(), shop=shopPage();
-  for(const t of termekek){
-    const a=offerFor(t,shop);
-    if(!a || !matchesSize(t) || !t.Keszleten || (kedvencek&&!fav.has(t.TermekID)))continue;
-    if(elem('genre').value && t.StilusCsoport!==elem('genre').value)continue;
-    if((brands.size&&!brands.has(t.Marka))||(colors.size&&!colors.has(colorFamily(t.Szin))))continue;
-    if((elem('cat').value&&t.Kategoria!==elem('cat').value)||!t.Cim.toLowerCase().includes(query))continue;
-    if(elem('max').value && Number(a.Ar)>Number(elem('max').value))continue;
-    const k=modelKey(t);if(!models.has(k))models.set(k,[]);models.get(k).push(t);
-  }
-  const groups=[...models.values()];
-  const colorCounts=new Map(groups.map(g=>[modelKey(g[0]),new Set(g.map(v=>v.Szin)).size]));
-  for(const group of groups)group.sort((a,b)=>offerFor(a,shop).Ar-offerFor(b,shop).Ar);
-  const sort=elem('sort').value;
-  if(sort==='id')groups.sort((a,b)=>Math.min(5,colorCounts.get(modelKey(b[0])))-Math.min(5,colorCounts.get(modelKey(a[0]))));
-  if(sort!=='id')groups.sort((a,b)=>(offerFor(a[0],shop).Ar-offerFor(b[0],shop).Ar)*(sort==='up'?1:-1));
-  for(const group of groups.slice(0,limit)){
-    const t=group[0],c=uj('article',undefined,'item');
-    const a=link('','/termek.html?id='+t.TermekID+(shop?'&shop='+encodeURIComponent(shop):''));
-    const dots=uj('div',undefined,'dots');
-    for(const v of new Set(group.map(x=>x.Szin)))dots.append(swatch(v));
-    a.append(safeImage(t),uj('small',t.Marka||t.Kategoria),uj('h3',t.Cim),dots,uj('p',forint(offerFor(t,shop).Ar)));
-    c.append(a,listaGomb(group.find(x=>fav.has(x.TermekID))||t,'kedvenc'));cards.append(c);
-  }
-  if(!groups.length)cards.append(uj('p',tr('Nincs találat.')));
-  if(groups.length>limit)cards.append(gomb(tr('További termékek'),()=>{limit+=24;kirajzol();}));
+// Egyszerű ruhacsoportok a chipekhez (a méretcsoportok mellé a kiegészítők).
+function ruhaCsoport(t) { return meretCsoport(t.Tipus) || 'kieg'; }
+const CSOPORT_NEVEK = { felso:'Felsők', also:'Nadrágok és szoknyák', ruha:'Ruhák és overálok', kabat:'Kabátok és zakók', cipo:'Cipők', fehernemu:'Fehérnemű és fürdőruha', kieg:'Kiegészítők' };
+
+function talal(t, kerdes) {
+  if (!kerdes) return true;
+  return [t.Cim, t.Marka, t.Tipus, tr(t.Tipus), t.Szin, tr(t.Szin)].some(v => v && v.toLowerCase().includes(kerdes));
 }
-oldal(async()=>{
-  if(kedvencek&&!belepesKell())return;
-  await adatok();elem('cim').textContent=shopPage()||tr(kedvencek?'Kedvenceim':'Kollekció');
-  const refresh=()=>{limit=24;kirajzol();};
-  elem('cat').add(new Option(tr('Mindegyik'),''));
-  for(const c of new Set(termekek.map(t=>t.Kategoria)))elem('cat').add(new Option(tr(c),c));
-  const side=document.querySelector('.filters-side');
-  elem('color').parentElement.remove();elem('search').placeholder=tr('Terméknév');
-  const genre=uj('select');genre.id='genre';genre.add(new Option(tr('Mindegyik'),''));
-  for(const name of [...new Set(termekek.map(t=>t.StilusCsoport).filter(Boolean))].sort())genre.add(new Option(tr(name),name));
-  const genreLabel=uj('label',tr('Kollekció'));genreLabel.append(genre);side.append(genreLabel);genre.onchange=refresh;
-  const brandFilter=uj('div'),bs=uj('input');bs.type='search';bs.placeholder=tr('Márka keresése');bs.setAttribute('aria-label',bs.placeholder);brandFilter.className='brand-picker';brandFilter.append(uj('h3',tr('Márka')),bs);
-  const boxes=uj('div',undefined,'brand-checks');brandFilter.append(boxes);boxes.hidden=true;boxes.id='brand-options';
-  bs.setAttribute('aria-controls',boxes.id);
-  function openBrands(open){boxes.hidden=!open;bs.setAttribute('aria-expanded',String(open));}
-  openBrands(false);bs.onfocus=bs.onclick=()=>openBrands(true);
-  brandFilter.onfocusout=e=>{if(!brandFilter.contains(e.relatedTarget))openBrands(false);};
-  brandFilter.onkeydown=e=>{if(e.key==='Escape'){bs.focus();openBrands(false);}if(e.key==='ArrowDown'&&e.target===bs){e.preventDefault();openBrands(true);boxes.querySelector('label:not([hidden]) input')?.focus();}};
-  document.addEventListener('pointerdown',e=>{if(!brandFilter.contains(e.target))openBrands(false);});
-  const shop=shopPage();const shopscope=termekek.filter(t=>offerFor(t,shop));
-  for(const b of [...new Set(shopscope.map(t=>t.Marka).filter(Boolean))].sort()){
-    const l=uj('label');const i=uj('input');i.type='checkbox';i.onchange=()=>{i.checked?brands.add(b):brands.delete(b);refresh();};l.append(i,uj('span',b));boxes.append(l);
+
+// Egy termékcsalád kártyája; a színpöttyök helyben, újratöltés nélkül váltják a változatot.
+function kartya(csalad, fav, shop) {
+  const c = uj('article',undefined,'item');
+  const szinek = [...new Map(csalad.map(v => [v.Szin, v])).values()];
+  let most = csalad.find(v => fav.has(v.TermekID)) || csalad[0];
+  const a = link('',''), kep = uj('div',undefined,'kartya-kep'), ar = uj('p'), dots = uj('div',undefined,'dots');
+  const csillagHely = uj('span');
+  function mutat() {
+    a.href = '/termek.html?id='+most.TermekID+(shop ? '&shop='+encodeURIComponent(shop) : '');
+    kep.replaceChildren(safeImage(most)); ar.textContent = forint(offerFor(most,shop).Ar);
+    for (const b of dots.children) b.setAttribute('aria-pressed',String(b.dataset.szin===most.Szin));
+    csillagHely.replaceChildren(listaGomb(most,'kedvenc'));
   }
-  bs.oninput=()=>{openBrands(true);for(const l of boxes.children)l.hidden=!l.textContent.toLowerCase().includes(bs.value.toLowerCase());};
-  const dots=uj('div',undefined,'dots');
-  for(const c of new Set(shopscope.map(t=>colorFamily(t.Szin)))){
-    const b=gomb('',()=>{colors.has(c)?colors.delete(c):colors.add(c);b.setAttribute('aria-pressed',String(colors.has(c)));refresh();});
-    b.className='dot-button';b.title=tr(c);b.setAttribute('aria-label',tr(c));b.setAttribute('aria-pressed','false');b.append(swatch(c));dots.append(b);
+  for (const v of szinek.slice(0,8)) {
+    const b = gomb('',() => { if (most.Szin===v.Szin) return; kep.style.viewTransitionName = 'kartya-kep'; simaValtas(() => { most = v; mutat(); }).finally(() => kep.style.viewTransitionName = ''); });
+    b.className = 'dot-button'; b.dataset.szin = v.Szin; b.title = tr(v.Szin); b.setAttribute('aria-label',tr(v.Szin));
+    b.append(swatch(v.Szin)); dots.append(b);
   }
-  const sizes=uj('div');side.append(brandFilter,uj('h3',tr('Szín')),dots,uj('h3',tr('Méret')),sizes);sizePanel(sizes,refresh);
-  for(const id of ['cat','max','search','sort'])elem(id).oninput=refresh;
-  if(!kedvencek&&!fiok&&!shopPage()){
-    elem('eredeti').hidden=false;
-    const set=['felso','also','cipo'].map(h=>termekek.find(t=>hely(t)===h)).filter(Boolean);
-    const pins=document.querySelectorAll('.pin-photo');
-    set.forEach((t,i)=>{pins[i].src=t.Kep;pins[i].alt=t.Cim;});
-    elem('heroBaba').append(baba(set.map(t=>({hely:hely(t),nev:t.Cim,tipus:t.Tipus,szin:t.Szin,kep:t.Kep}))));
+  if (szinek.length>8) dots.append(uj('small','+'+(szinek.length-8)));
+  a.append(kep, uj('small',most.Marka || tr(most.Kategoria)), uj('h3',most.Cim));
+  c.append(a, dots, ar, csillagHely);
+  mutat();
+  return c;
+}
+
+function kirajzol() {
+  const cards = elem('cards'); cards.replaceChildren();
+  const fav = new Set(listaim.filter(x => x.Lista==='kedvenc').map(x => x.TermekID));
+  const kerdes = elem('search').value.trim().toLowerCase(), shop = shopPage(), max = Number(elem('max').value);
+  const models = new Map();
+  for (const t of termekek) {
+    const a = offerFor(t,shop);
+    if (!a || !t.Keszleten || (kedvencek ? !fav.has(t.TermekID) : !ajanlhato(t))) continue;
+    if (szuro.sajatMeret && !matchesSize(t)) continue;
+    if (szuro.csoport && ruhaCsoport(t)!==szuro.csoport) continue;
+    if (szuro.kollekcio && t.StilusCsoport!==szuro.kollekcio) continue;
+    if ((szuro.markak.size && !szuro.markak.has(t.Marka)) || (szuro.szinek.size && !szuro.szinek.has(colorFamily(t.Szin)))) continue;
+    if (!talal(t,kerdes) || (max && Number(a.Ar)>max)) continue;
+    const k = modelKey(t); if (!models.has(k)) models.set(k,[]); models.get(k).push(t);
   }
-  kirajzol();
+  const groups = [...models.values()];
+  for (const g of groups) g.sort((a,b) => offerFor(a,shop).Ar-offerFor(b,shop).Ar);
+  const sort = elem('sort').value;
+  if (sort==='id') groups.sort((a,b) => Math.min(5,new Set(b.map(v=>v.Szin)).size)-Math.min(5,new Set(a.map(v=>v.Szin)).size));
+  else groups.sort((a,b) => (offerFor(a[0],shop).Ar-offerFor(b[0],shop).Ar)*(sort==='up' ? 1 : -1));
+  for (const g of groups.slice(0,limit)) cards.append(kartya(g,fav,shop));
+  if (!groups.length) cards.append(uj('p',tr(kedvencek ? 'Még nincs kedvenced – a csillaggal jelölheted meg őket.' : 'Nincs találat.'),'ures'));
+  if (groups.length>limit) { const tobb = gomb(tr('További termékek'),() => { limit+=24; kirajzol(); }); tobb.className='secondary tobb'; cards.append(tobb); }
+  aktivRajz(groups.length);
+}
+
+// Aktív szűrők pirulákként, egyenként vagy egyszerre törölhetők.
+function aktivRajz(db) {
+  const box = elem('aktiv'); box.replaceChildren(uj('small',db+' '+tr('termék')));
+  const pirula = (szoveg,torol) => { const b = gomb(szoveg+' ×',() => { torol(); frissit(); }); b.className='chip on'; box.append(b); };
+  if (elem('search').value) pirula('„'+elem('search').value+'”',() => elem('search').value='');
+  if (szuro.csoport) pirula(tr(CSOPORT_NEVEK[szuro.csoport]),() => szuro.csoport='');
+  if (szuro.kollekcio) pirula(tr(szuro.kollekcio),() => szuro.kollekcio='');
+  for (const m of szuro.markak) pirula(m,() => szuro.markak.delete(m));
+  for (const s of szuro.szinek) pirula(tr(s),() => szuro.szinek.delete(s));
+  if (elem('max').value) pirula('≤ '+forint(elem('max').value),() => elem('max').value='');
+  if (box.children.length>2) { const b = gomb(tr('Szűrők törlése'),() => { elem('search').value=''; elem('max').value=''; Object.assign(szuro,{csoport:'',kollekcio:''}); szuro.markak.clear(); szuro.szinek.clear(); frissit(); }); b.className='link-gomb'; box.append(b); }
+}
+
+// A gombok állapota a szűrőkből, utána új lista.
+function frissit() {
+  limit = 24;
+  for (const b of elem('csoportok').children) b.setAttribute('aria-pressed',String(b.dataset.ertek===szuro.csoport));
+  for (const b of elem('kollekciok').children) b.setAttribute('aria-pressed',String(b.dataset.ertek===szuro.kollekcio));
+  for (const b of elem('szinek').children) b.setAttribute('aria-pressed',String(szuro.szinek.has(b.dataset.ertek)));
+  for (const i of elem('markak').querySelectorAll('input')) i.checked = szuro.markak.has(i.value);
+  elem('sajatMeret').setAttribute('aria-pressed',String(szuro.sajatMeret));
+  simaValtas(kirajzol);
+}
+
+oldal(async () => {
+  if (kedvencek && !belepesKell()) return;
+  await adatok();
+  const shop = shopPage(), kinalat = termekek.filter(t => offerFor(t,shop) && (kedvencek || ajanlhato(t)));
+  if (shop) elem('cim').textContent = shop;
+  const chip = (dob,ertek,szoveg,kulcs) => {
+    const b = gomb(szoveg,() => { szuro[kulcs] = szuro[kulcs]===ertek ? '' : ertek; frissit(); });
+    b.className='chip'; b.dataset.ertek=ertek; dob.append(b);
+  };
+  const csoportok = new Set(kinalat.map(ruhaCsoport));
+  for (const [k,nev] of Object.entries(CSOPORT_NEVEK)) if (csoportok.has(k)) chip(elem('csoportok'),k,tr(nev),'csoport');
+  for (const k of [...new Set(kinalat.map(t => t.StilusCsoport).filter(Boolean))].sort()) chip(elem('kollekciok'),k,tr(k),'kollekcio');
+  for (const c of new Set(kinalat.map(t => colorFamily(t.Szin)))) {
+    const b = gomb('',() => { szuro.szinek.has(c) ? szuro.szinek.delete(c) : szuro.szinek.add(c); frissit(); });
+    b.className='dot-button'; b.dataset.ertek=c; b.title=tr(c); b.setAttribute('aria-label',tr(c)); b.append(swatch(c)); elem('szinek').append(b);
+  }
+  for (const m of [...new Set(kinalat.map(t => t.Marka).filter(Boolean))].sort()) {
+    const l = uj('label'), i = uj('input'); i.type='checkbox'; i.value=m;
+    i.onchange = () => { i.checked ? szuro.markak.add(m) : szuro.markak.delete(m); frissit(); };
+    l.append(i,uj('span',m)); elem('markak').append(l);
+  }
+  elem('markaKereso').oninput = () => { const q = elem('markaKereso').value.toLowerCase(); for (const l of elem('markak').children) l.hidden = !l.textContent.toLowerCase().includes(q); };
+  // Az „én méreteim” alapból be van kapcsolva, ha már megadtál méreteket.
+  szuro.sajatMeret = vanMeretem();
+  elem('sajatMeret').onclick = () => { szuro.sajatMeret = !szuro.sajatMeret; frissit(); };
+  sizePanel(elem('meretek'),() => { szuro.sajatMeret = vanMeretem(); frissit(); });
+  // Egyszerre csak egy lenyíló szűrő legyen nyitva; kívülre kattintva bezárul.
+  const lenyilok = document.querySelectorAll('.szuro');
+  for (const d of lenyilok) d.ontoggle = () => { if (d.open) for (const x of lenyilok) if (x!==d) x.open=false; };
+  document.addEventListener('pointerdown',e => { if (!e.target.closest('.szuro')) for (const x of lenyilok) x.open=false; });
+  let varakozas;
+  elem('search').oninput = () => { clearTimeout(varakozas); varakozas = setTimeout(frissit,150); };
+  elem('max').oninput = elem('search').oninput;
+  elem('sort').onchange = frissit;
+  const q = new URLSearchParams(location.search).get('q'); if (q) elem('search').value = q;
+  frissit();
 });

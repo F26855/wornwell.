@@ -2,6 +2,8 @@
 <html lang="hu">
 <head>
   <meta charset="utf-8">
+  <link rel="preload" href="/fonts/586e5da7-7dc7-4214-8e71-f4bb0ca84693.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/9a81f326-07c4-45dc-932a-f6a3928a7534.woff2" as="font" type="font/woff2" crossorigin>
   <script src="/tema.js"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Kosár | Wornwell</title>
@@ -9,9 +11,9 @@
   <script defer src="/script.js"></script>
 <script defer src="/locale.js"></script><script defer src="/szabas.js"></script><script defer src="/felvetel.js"></script><script defer src="/atelier.js"></script><script defer src="/ui.js"></script>
   <script defer src="/kosar.js"></script>
-<link rel="stylesheet" href="/eredeti.css"><link rel="stylesheet" href="/studio.css"><link rel="stylesheet" href="/atelier.css"></head>
+<link rel="stylesheet" href="/eredeti.css"></head>
 <body>
-  <header><nav aria-label="Főmenü"><a class="brand" href="/">wornwell<span>.</span></a><a href="/#kollekcio">Kollekció</a><a href="/deck.html">Set Deck</a><a href="/szettek.html">Mentett szettek</a><a href="/kedvencek.html">Kedvencek</a><a href="/baratok.html">Barátok</a><button type="button" class="bag" id="cartOpen">Kosár <b id="darab">0</b></button><div class="account"><a id="fiokLink" href="/belepes.html">Belépés</a><div id="accountMenu" hidden><a href="/profil.html#rendelesLista">Rendeléseim</a><a href="/beallitasok.html">Profilbeállítások</a><a href="/profil.html">Fiókom</a><a id="adminNav" href="/private/admin/" hidden>Rendszerkezelés</a><button id="kilepNav">Kijelentkezés</button></div></div></nav></header>
+  <header><nav aria-label="Főmenü"><a class="brand" href="/">wornwell<span>.</span></a><div class="menu"><a href="/">Ma</a><a href="/naptar.html">Naptár</a><a href="/szettek.html">Szettjeim</a><a href="/baratok.html">Barátok</a><a href="/bolt.html">Bolt</a></div><button type="button" class="icon-btn" id="keresoNyit" aria-label="Keresés" title="Keresés (Ctrl+K)"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button><button type="button" class="bag" id="cartOpen">Kosár <b id="darab">0</b></button><div class="account"><a id="fiokLink" href="/belepes.html">Belépés</a><div id="accountMenu" hidden><a href="/profil.html">Profilom</a><a href="/kedvencek.html">Kedvencek</a><a href="/profil.html#rendelesek">Rendeléseim</a><a id="adminNav" href="/private/admin/" hidden>Rendszerkezelés</a><button id="kilepNav">Kijelentkezés</button></div></div></nav></header>
   <main><p id="uzenet" role="status" hidden></p><a href="/">← Kollekció</a></main>
   <footer><a class="brand" href="/">wornwell<span>.</span></a><a href="/stab.html">Stáblista</a></footer>
 </body>

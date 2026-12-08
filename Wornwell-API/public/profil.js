@@ -1,41 +1,87 @@
+// Profil: kattintható profilkép, statisztika, méretek, beállítások, adatok és rendelések egy helyen.
 async function rendeleseim() {
   const lista = elem('rendelesLista');
   lista.replaceChildren();
   const rows = await api('rendelesek');
-  if (!rows.length) lista.append(uj('p','Még nincs rendelésed.'));
-  let id;
-  let kartya;
+  if (!rows.length) lista.append(uj('p',tr('Még nincs rendelésed.'),'ures'));
+  let id, kartya;
   for (const sor of rows) {
     if (sor.RendelesID !== id) {
       id = sor.RendelesID;
       kartya = uj('article',undefined,'order');
-      kartya.append(uj('h3','#' + id + ' · ' + forint(sor.Vegosszeg)), uj('small',new Date(sor.Datum).toLocaleDateString(document.documentElement.lang) + ' · ' + sor.Statusz));
+      kartya.append(uj('h3','#'+id+' · '+forint(sor.Vegosszeg)), uj('small',new Date(sor.Datum).toLocaleDateString(document.documentElement.lang)+' · '+tr(sor.Statusz)));
       lista.append(kartya);
     }
-    kartya.append(uj('p',sor.Cim + ' (' + sor.Meret + ') · ' + sor.Mennyiseg + ' × ' + forint(sor.Egysegar) + (sor.Bolt ? ' · ' + sor.Bolt : '') + (sor.Erkezes ? ' · '+tr('Várható szállítás')+' '+new Date(sor.Erkezes).toLocaleDateString(document.documentElement.lang) : '')));
+    kartya.append(uj('p',sor.Cim+' ('+sor.Meret+') · '+sor.Mennyiseg+' × '+forint(sor.Egysegar)+(sor.Bolt ? ' · '+sor.Bolt : '')+(sor.Erkezes ? ' · '+tr('Várható szállítás')+' '+new Date(sor.Erkezes).toLocaleDateString(document.documentElement.lang) : '')));
   }
+  return rows;
 }
+
+function profilKep(frissites) {
+  const img = elem('profilKep');
+  img.onload = () => { img.hidden = false; elem('monogram').hidden = true; };
+  img.onerror = () => { img.hidden = true; elem('monogram').hidden = false; };
+  img.src = '/api/profilkep/'+fiok.id+(frissites ? '?v='+Date.now() : '');
+}
+
+// A kiválasztott képet 160×160-as JPEG-re vágjuk, és rögtön feltöltjük.
+async function kepFeltoltes(file) {
+  if (!file || !['image/jpeg','image/png','image/webp'].includes(file.type)) throw new Error(tr('Válassz JPG, PNG vagy WebP képet.'));
+  const bitmap = await createImageBitmap(file);
+  const c = document.createElement('canvas'); c.width = c.height = 160;
+  const side = Math.min(bitmap.width,bitmap.height);
+  c.getContext('2d').drawImage(bitmap,(bitmap.width-side)/2,(bitmap.height-side)/2,side,side,0,0,160,160); bitmap.close();
+  await api('profilkep','PUT',{adat:c.toDataURL('image/jpeg',0.85).split(',')[1]});
+  profilKep(true);
+  const fejlec = elem('fiokLink');
+  fejlec.querySelector('img')?.remove();
+  const kicsi = foto('/api/profilkep/'+fiok.id+'?v='+Date.now(),''); kicsi.onerror = () => kicsi.remove(); fejlec.append(kicsi);
+  uzenet(tr('Profilkép mentve.'));
+}
+
+urlap('profil', async data => {
+  fiok = await api('auth/profile','PATCH',data);
+  elem('nev').textContent = fiok.nev;
+  uzenet(tr('Adataidat mentettük.'));
+});
+urlap('jelszocsere', async data => {
+  const valasz = await api('auth/password','PATCH',data);
+  elem('jelszocsere').reset();
+  uzenet(valasz.message);
+});
 
 oldal(async () => {
   if (!belepesKell()) return;
   elem('profilOldal').hidden = false;
   elem('nev').textContent = fiok.nev;
+  elem('monogram').textContent = fiok.nev.slice(0,1).toUpperCase();
   elem('adminLink').hidden = !fiok.admin;
-  elem('kilepes').onclick = async () => {
-    try {
-      await api('auth/logout','POST');
-      sessionStorage.removeItem('wornwell-kosar');
-      location.replace('/');
-    } catch (err) { uzenet(err.message,true); }
-  };
-  await rendeleseim();
-  const id = new URLSearchParams(location.search).get('rendeles');
-  if (id) uzenet('Rendelés rögzítve: #' + id);
-});
+  profilKep();
+  elem('foto').onchange = vedett(async () => { try { await kepFeltoltes(elem('foto').files[0]); } finally { elem('foto').value = ''; } });
+  for (const nev of ['nev','email','telefon','nem']) elem('profil').elements[nev].value = fiok[nev] || '';
+  elem('kilepes').onclick = vedett(async () => { await api('auth/logout','POST'); sessionStorage.removeItem('wornwell-kosar'); location.replace('/'); });
 
-const fizetesiKulcs=new URLSearchParams(location.search).get('fizetes');
-if(fizetesiKulcs) vedett(async()=>{
-  const r=await api('fizetes/'+encodeURIComponent(fizetesiKulcs));
-  if(r.allapot==='paid'){kosar=[];kosarMentes();uzenet('Sikeres fizetés. A rendelésedet rögzítettük.');await rendeleseim();}
-  else uzenet('Fizetési állapot: '+r.allapot);
-})();
+  const nyelvValaszto = elem('nyelvValaszto');
+  ['Magyar','English','Deutsch','Français','Español'].forEach((name,i) => nyelvValaszto.add(new Option(name,nyelvek[i])));
+  nyelvValaszto.value = nyelv;
+  nyelvValaszto.onchange = () => { localStorage.setItem('ww-lang',nyelvValaszto.value); location.reload(); };
+  const temaValaszto = elem('temaValaszto');
+  temaValaszto.value = localStorage.getItem('ww-theme') || '';
+  temaValaszto.onchange = () => { temaValaszto.value ? localStorage.setItem('ww-theme',temaValaszto.value) : localStorage.removeItem('ww-theme'); simaValtas(temaBetolt); };
+
+  // A #rendelesek horgony (fiókmenü) kinyitja a rendeléseket.
+  const nyit = () => { if (location.hash === '#rendelesek') { elem('rendelesek').open = true; elem('rendelesek').scrollIntoView(); } };
+  addEventListener('hashchange',nyit);
+
+  await adatok();
+  sizePanel(elem('meretPanel'));
+  const honapElso = MA.slice(0,8)+'01';
+  const [rendelesek,szettek,naplo,baratok] = await Promise.all([rendeleseim(),api('szettek'),api('naplo?tol='+honapElso+'&ig='+MA),api('baratok')]);
+  const statok = elem('statok');
+  for (const [szam,nev] of [[sajatRuhak().length,'saját ruha'],[szettek.length,'mentett szett'],[naplo.length,'nap feljegyezve a hónapban'],[baratok.filter(b=>b.Elfogadva).length,'barát'],[new Set(rendelesek.map(r=>r.RendelesID)).size,'rendelés']]) {
+    const s = uj('div'); s.append(uj('strong',String(szam)),uj('span',tr(nev))); statok.append(s);
+  }
+  nyit();
+  const ujRendeles = new URLSearchParams(location.search).get('rendeles');
+  if (ujRendeles) { elem('rendelesek').open = true; uzenet(tr('A rendelésedet rögzítettük.')+' #'+ujRendeles); }
+});

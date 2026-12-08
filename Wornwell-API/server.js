@@ -1,4 +1,3 @@
-const dotenv = require('dotenv');
 const fs = require('fs');
 const express = require('express');
 const mysql = require('mysql2/promise');
@@ -12,7 +11,9 @@ const envPath = path.join(__dirname, '.env');
 if (!fs.existsSync(envPath)) {
   throw new Error('Hiányzik a projekt .env fájlja. Másold le a .env.example fájlt .env néven.');
 }
-const env = dotenv.parse(fs.readFileSync(envPath));
+// A Node.js beépített .env-olvasója (külön csomag nélkül).
+process.loadEnvFile(envPath);
+const env = process.env;
 for (const key of ['WORNWELL_DB_HOST', 'WORNWELL_DB_PORT', 'WORNWELL_DB_USER', 'WORNWELL_DB_NAME']) {
   if (!env[key]) throw new Error('Hiányzó .env beállítás: ' + key);
 }
@@ -36,6 +37,8 @@ app.use(session({
   cookie: { httpOnly: true, sameSite: 'lax', maxAge: 8 * 60 * 60 * 1000 }
 }));
 app.use('/private', admin, express.static(path.join(__dirname, 'private')));
+// A betűkészletek nem változnak: a böngésző tartsa meg őket, így újratöltéskor nem ugrál a szöveg.
+app.use('/fonts', express.static(path.join(__dirname, 'public', 'fonts'), { maxAge: '365d', immutable: true }));
 app.use(express.static(path.join(__dirname, 'public')));
 
 function hiba(status, message) {
@@ -60,6 +63,13 @@ function fiokAdatok(body) {
   return [body.nev.trim(), body.email.trim().toLowerCase(), body.telefon.trim()];
 }
 
+// A nem: '1' = nő, '2' = férfi, '3' = egyéb, '' = nincs megadva.
+function nemErtek(value) {
+  if (value === undefined || value === null || value === '') return null;
+  if (!['1','2','3'].includes(String(value))) hiba(400, 'Érvénytelen választás.');
+  return String(value);
+}
+
 function belepve(req, res, next) {
   if (!req.session.user) hiba(401, 'Ehhez jelentkezz be.');
   next();
@@ -73,8 +83,7 @@ function admin(req, res, next) {
 app.post('/api/auth/register', async (req, res) => {
   const adatok = fiokAdatok(req.body);
   if (!jelszoJo(req.body.jelszo)) hiba(400, 'A jelszó legalább 6 karakter és legfeljebb 72 bájt legyen.');
-  const gender=req.body.nem || null;
-  if(gender!==null && !['1','2','3'].includes(gender))hiba(400,'Érvénytelen választás.');
+  const gender = nemErtek(req.body.nem);
   const hash = await bcrypt.hash(req.body.jelszo, 10);
   await db.execute('INSERT INTO felhasznalok (Felhasznalonev, Emailcim, Telefonszam, Jelszo, Nem) VALUES (?, ?, ?, ?, ?)', [...adatok, hash, gender]);
   res.status(201).json({ message: 'A fiók elkészült. Most már beléphetsz.' });
@@ -84,19 +93,27 @@ app.post('/api/auth/login', async (req, res, next) => {
   if (!szoveg(req.body.email, 100) || typeof req.body.jelszo !== 'string') hiba(400, 'Add meg a belépési adatokat.');
   const [rows] = await db.execute(
     `SELECT f.FelhasznaloID AS id, Felhasznalonev AS nev, Emailcim AS email, Telefonszam AS telefon,
-            Jelszo, a.FelhasznaloID AS adminId FROM felhasznalok f
-     LEFT JOIN wornwell_adminok a ON a.FelhasznaloID = f.FelhasznaloID WHERE Emailcim = ?`, [req.body.email.trim()]
+            Nem AS nem, Jelszo, a.FelhasznaloID AS adminId FROM felhasznalok f
+     LEFT JOIN wornwell_adminok a ON a.FelhasznaloID = f.FelhasznaloID WHERE Emailcim = ?`, [req.body.email.trim().toLowerCase()]
   );
   const fiok = rows[0];
   if (!fiok || !await bcrypt.compare(req.body.jelszo, fiok.Jelszo)) hiba(401, 'Hibás e-mail-cím vagy jelszó.');
   req.session.regenerate(err => {
     if (err) return next(err);
-    req.session.user = { id: fiok.id, nev: fiok.nev, email: fiok.email, telefon: fiok.telefon, admin: Boolean(fiok.adminId) };
+    req.session.user = { id: fiok.id, nev: fiok.nev, email: fiok.email, telefon: fiok.telefon, nem: fiok.nem ? String(fiok.nem) : '', admin: Boolean(fiok.adminId) };
     res.json(req.session.user);
   });
 });
 
-app.get('/api/auth/me', (req, res) => res.json(req.session.user || null));
+app.get('/api/auth/me', async (req, res) => {
+  const user = req.session.user;
+  if (user && user.nem === undefined) {
+    // Régebbi munkamenet: a nemet utólag töltjük be.
+    const [[f]] = await db.execute('SELECT Nem FROM felhasznalok WHERE FelhasznaloID=?', [user.id]);
+    user.nem = f && f.Nem ? String(f.Nem) : '';
+  }
+  res.json(user || null);
+});
 app.post('/api/auth/logout', (req, res, next) => {
   req.session.destroy(err => {
     if (err) return next(err);
@@ -106,8 +123,9 @@ app.post('/api/auth/logout', (req, res, next) => {
 
 app.patch('/api/auth/profile', belepve, async (req, res) => {
   const [nev, email, telefon] = fiokAdatok(req.body);
-  await db.execute('UPDATE felhasznalok SET Felhasznalonev=?, Emailcim=?, Telefonszam=? WHERE FelhasznaloID=?', [nev,email,telefon,req.session.user.id]);
-  Object.assign(req.session.user, { nev, email, telefon });
+  const nem = nemErtek(req.body.nem);
+  await db.execute('UPDATE felhasznalok SET Felhasznalonev=?, Emailcim=?, Telefonszam=?, Nem=? WHERE FelhasznaloID=?', [nev,email,telefon,nem,req.session.user.id]);
+  Object.assign(req.session.user, { nev, email, telefon, nem: nem || '' });
   res.json(req.session.user);
 });
 
@@ -213,6 +231,7 @@ app.post('/api/gardrob', belepve, async (req, res) => {
 });
 
 require('./studio')(app, db, env, belepve, hiba, admin);
+require('./naplo')(app, db, belepve, hiba);
 
 app.use((req, res) => res.status(404).json({ error: 'Nem található.' }));
 app.use((err, req, res, next) => {
@@ -237,13 +256,14 @@ async function inditas() {
 
   await db.query('SELECT FelhasznaloID FROM wornwell_adminok LIMIT 1');
   if (env.ADMIN_EMAIL && jelszoJo(env.ADMIN_JELSZO)) {
+    const adminEmail = env.ADMIN_EMAIL.trim().toLowerCase();
     const conn = await db.getConnection();
     try {
       await conn.beginTransaction();
-      const [rows] = await conn.execute('SELECT FelhasznaloID FROM felhasznalok WHERE Emailcim=?', [env.ADMIN_EMAIL]);
+      const [rows] = await conn.execute('SELECT FelhasznaloID FROM felhasznalok WHERE Emailcim=?', [adminEmail]);
       if (!rows.length) {
         const hash = await bcrypt.hash(env.ADMIN_JELSZO,10);
-        const [result] = await conn.execute('INSERT INTO felhasznalok (Felhasznalonev,Emailcim,Telefonszam,Jelszo) VALUES (?,?,?,?)', [env.ADMIN_NEV || 'Admin',env.ADMIN_EMAIL,'',hash]);
+        const [result] = await conn.execute('INSERT INTO felhasznalok (Felhasznalonev,Emailcim,Telefonszam,Jelszo) VALUES (?,?,?,?)', [env.ADMIN_NEV || 'Admin',adminEmail,'',hash]);
         await conn.execute('INSERT INTO wornwell_adminok VALUES (?)',[result.insertId]);
       }
       await conn.commit();
