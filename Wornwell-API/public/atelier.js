@@ -74,7 +74,9 @@ function ajanlhato(t) {
 
 // Sima átmenet: ahol a böngésző tudja, View Transitions API-val, máshol azonnal.
 function simaValtas(fn) {
-  if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return Promise.resolve().then(fn);
+  // Betöltés közben nem indítunk saját átmenetet: az megszakítaná a menüből érkező oldalváltás animációját.
+  const betoltes = document.documentElement.classList.contains('toltes') || document.activeViewTransition;
+  if (betoltes || !document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return Promise.resolve().then(fn);
   const atmenet = document.startViewTransition(fn);
   atmenet.finished.catch(()=>{});
   return atmenet.updateCallbackDone;

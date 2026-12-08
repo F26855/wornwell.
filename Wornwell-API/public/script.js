@@ -7,10 +7,17 @@ let kosar = [];
 let uzenetId;
 
 
-try {
-  const mentett = JSON.parse(sessionStorage.getItem('wornwell-kosar') || '[]');
-  if (Array.isArray(mentett)) kosar = mentett.filter(t => t && Number.isInteger(t.id) && t.db > 0 && t.db <= 99 && Number.isInteger(t.db));
-} catch { kosar = []; }
+// A kosár a böngészőben marad (localStorage), így bezárás után is megvan. Betöltéskor csak az ép tételek maradnak meg.
+const KOSAR_KULCS = 'wornwell-kosar';
+function kosarBetoltes() {
+  try {
+    const mentett = JSON.parse(localStorage.getItem(KOSAR_KULCS) ?? sessionStorage.getItem(KOSAR_KULCS) ?? '[]');
+    if (!Array.isArray(mentett)) return [];
+    return mentett.filter(t => t && Number.isInteger(t.id) && Number.isInteger(t.db) && t.db > 0 && t.db <= 99 && (t.bolt === undefined || typeof t.bolt === 'string'));
+  } catch { return []; }
+}
+kosar = kosarBetoltes();
+function kosarTorles() { try { localStorage.removeItem(KOSAR_KULCS); sessionStorage.removeItem(KOSAR_KULCS); } catch {} }
 
 function uzenet(szoveg, hiba = false) {
   const p = elem('uzenet');
@@ -48,7 +55,7 @@ function gomb(szoveg, muvelet) {
 }
 
 function kosarMentes() {
-  sessionStorage.setItem('wornwell-kosar', JSON.stringify(kosar));
+  try { localStorage.setItem(KOSAR_KULCS, JSON.stringify(kosar)); sessionStorage.removeItem(KOSAR_KULCS); } catch {}
   const szamlalo = elem('darab');
   const db = String(kosar.reduce((n,t) => n + t.db, 0));
   if (szamlalo.textContent !== db) {

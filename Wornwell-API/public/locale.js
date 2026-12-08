@@ -318,7 +318,14 @@ Mintaajánlat csak tesztfizetéssel használható.|Sample offers support test pa
 Sikeres fizetés. A rendelésedet rögzítettük.|Payment received. Your order is confirmed.|Zahlung erhalten. Bestellung bestätigt.|Paiement reçu. Commande enregistrée.|Pago recibido. Pedido confirmado.
 Fizetésre vár|Awaiting payment|Zahlung ausstehend|En attente de paiement|Pago pendiente
 Tovább a kártyás fizetéshez|Pay by card|Mit Karte bezahlen|Payer par carte|Pagar con tarjeta
-Belépés a fizetéshez|Sign in to pay|Zum Bezahlen anmelden|Se connecter pour payer|Inicia sesión para pagar`.split('\n')){const cols=line.split('|');nyelviTabla.set(cols[0],cols);}
+Belépés a fizetéshez|Sign in to pay|Zum Bezahlen anmelden|Se connecter pour payer|Inicia sesión para pagar
+Törölve a kosárból|Removed from cart|Aus dem Warenkorb entfernt|Retiré du panier|Eliminado del carrito
+Kosár ürítése|Empty cart|Warenkorb leeren|Vider le panier|Vaciar carrito
+Biztosan üríted a kosarat?|Do you really want to empty the cart?|Warenkorb wirklich leeren?|Voulez-vous vraiment vider le panier ?|¿Seguro que quieres vaciar el carrito?
+Kosár ürítve.|Cart emptied.|Warenkorb geleert.|Panier vidé.|Carrito vaciado.
+a kosárba került.|was added to the cart.|wurde in den Warenkorb gelegt.|a été ajouté au panier.|se añadió al carrito.
+Név szerint (A–Z)|Name (A–Z)|Name (A–Z)|Nom (A–Z)|Nombre (A–Z)
+Név szerint (Z–A)|Name (Z–A)|Name (Z–A)|Nom (Z–A)|Nombre (Z–A)`.split('\n')){const cols=line.split('|');nyelviTabla.set(cols[0],cols);}
 for(const line of `Vest top|Ujjatlan felső|Trägertop|Débardeur|Camiseta de tirantes
 Bra|Melltartó|BH|Soutien-gorge|Sujetador
 Underwear Tights|Harisnyanadrág|Strumpfhose|Collants|Medias

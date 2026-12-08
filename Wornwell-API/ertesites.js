@@ -28,9 +28,21 @@ module.exports = function ertesites(app, db, belepve, hiba) {
     }
   }
 
+  // Napi emlékeztető a szettnaplóhoz: naponta legfeljebb egy, és csak ha van mit mondani.
+  async function napiSzett(id) {
+    const [[ma]] = await db.execute(`SELECT DATE_FORMAT(CURRENT_DATE,'%Y-%m-%d') AS Nap,
+      (SELECT Alkalom FROM ww_naplo WHERE FelhasznaloID=? AND Nap=CURRENT_DATE) AS Alkalom,
+      (SELECT COUNT(*) FROM ww_naplo WHERE FelhasznaloID=? AND Nap=CURRENT_DATE) AS Van,
+      (SELECT DATE(Letrehozva) < CURRENT_DATE FROM ww_naplo WHERE FelhasznaloID=? AND Nap=CURRENT_DATE) AS Elore,
+      (SELECT COUNT(*) FROM ww_naplo WHERE FelhasznaloID=?) AS Osszes`, [id, id, id, id]);
+    if (Number(ma.Van)) { if (Number(ma.Elore)) await ertesit(id, 'naplo', 'Ma erre készültél' + (ma.Alkalom ? ` (${ma.Alkalom})` : '') + ' – nézd meg a mai szetted!', '/', 'napi:' + ma.Nap, true); }
+    else if (Number(ma.Osszes)) await ertesit(id, 'naplo', 'Mit viselsz ma? Jegyezd fel a mai szetted!', '/', 'napi:' + ma.Nap, true);
+  }
+
   app.get('/api/ertesitesek', belepve, async (req, res) => {
     const id = req.session.user.id;
     await erkezesek(id).catch(e => console.error('Érkezések:', e.code || e.message));
+    await napiSzett(id).catch(e => console.error('Napi szett:', e.code || e.message));
     const [lista] = await db.execute(`SELECT ID, Tipus, Szoveg, Link, Olvasva, Datum FROM ww_ertesites
       WHERE FelhasznaloID=? ORDER BY Datum DESC, ID DESC LIMIT 40`, [id]);
     const [[{ n }]] = await db.execute('SELECT COUNT(*) AS n FROM ww_ertesites WHERE FelhasznaloID=? AND Olvasva=0', [id]);

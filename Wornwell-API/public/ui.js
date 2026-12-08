@@ -45,7 +45,7 @@ function accountMenuFrissit() {
   document.addEventListener('keydown',e=>{if(e.key==='Escape')zar();});
   elem('adminNav').hidden=!fiok.admin;
   ertesitesekIndit();
-  elem('kilepNav').onclick=vedett(async()=>{await api('auth/logout','POST');sessionStorage.removeItem('wornwell-kosar');location.href='/';});
+  elem('kilepNav').onclick=vedett(async()=>{await api('auth/logout','POST');kosarTorles();location.href='/';});
 }
 
 function listaGomb(t,lista) {
@@ -80,7 +80,7 @@ function kosarRajz(){
   for(const sor of [...kosar].sort((a,b)=>(a.bolt||'').localeCompare(b.bolt||''))){
     const t=termekek.find(t=>t.TermekID===sor.id);
     const row=uj('article',undefined,'cartrow');
-    const remove=gomb('Törlés',()=>{kosar=kosar.filter(x=>x!==sor);kosarMentes();kosarRajz();});
+    const remove=gomb('Törlés',()=>{kosar=kosar.filter(x=>x!==sor);kosarMentes();kosarRajz();uzenet(tr('Törölve a kosárból')+(t?': '+t.Cim:'.'));});
     if(!t||!offerFor(t,sor.bolt)){row.append('Már nem elérhető',remove);ervenyes=false;}
     else {
       const offer=offerFor(t,sor.bolt),ar=Number(offer.Ar);if(!dialog.querySelectorAll('.shipment').length || [...dialog.querySelectorAll('.shipment')].at(-1).dataset.shop!==offer.Bolt){const group=uj('h4',undefined,'shipment');group.dataset.shop=offer.Bolt;group.append(sellerLink(offer),uj('small',delivery(offer)));dialog.append(group);}
@@ -101,8 +101,10 @@ function kosarRajz(){
     try{const r=await api('fizetes','POST',{tetelek});location.assign(r.url);}
     catch(e){err.textContent=e.message;pay.disabled=false;}
   });pay.disabled=!ervenyes;
-  dialog.append(uj('h3',tr('Összesen')+' '+forint(total)),pay,err);
+  const urit=gomb(tr('Kosár ürítése'),()=>{if(!confirm(tr('Biztosan üríted a kosarat?')))return;kosar=[];kosarMentes();kosarRajz();uzenet(tr('Kosár ürítve.'));});urit.className='secondary';
+  dialog.append(uj('h3',tr('Összesen')+' '+forint(total)),pay,urit,err);
 }
+window.addEventListener('storage',e=>{if(e.key!==KOSAR_KULCS)return;kosar=kosarBetoltes();kosarMentes();if(!dialog.hidden)kosarRajz();});
 trigger.onclick=vedett(async()=>{if(dialog.hidden)await kosarNyit();else dialog.close();});document.addEventListener('pointerdown',e=>{if(!e.composedPath().includes(wrap))dialog.close();});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!dialog.hidden){dialog.close();trigger.focus();}});
 if(location.pathname==='/stab.html')oldal(()=>{});
 
@@ -172,7 +174,7 @@ document.addEventListener('keydown',e=>{
 // Értesítések: harang a fejlécben, olvasatlan-számláló és lenyíló lista. Félpercenként frissül.
 function ertesitesekIndit(){
   if(elem('ertesitesNyit'))return;
-  const IKON={barat:'👋',uzenet:'💬',ertekeles:'★',rendeles:'📦'};
+  const IKON={barat:'👋',uzenet:'💬',ertekeles:'★',rendeles:'📦',naplo:'📅',udv:'✨'};
   const tarto=uj('div',undefined,'ertesites-wrap');
   const harang=uj('button',undefined,'icon-btn ertesites-gomb');harang.type='button';harang.id='ertesitesNyit';
   harang.setAttribute('aria-label',tr('Értesítések'));harang.title=tr('Értesítések');harang.setAttribute('aria-expanded','false');

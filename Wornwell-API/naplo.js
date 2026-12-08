@@ -49,6 +49,13 @@ module.exports = function naplo(app, db, belepve, hiba) {
     await rows(`INSERT INTO ww_naplo (FelhasznaloID,Nap,Darabok,Alkalom,Megjegyzes) VALUES (?,?,?,?,?)
       ON DUPLICATE KEY UPDATE Darabok=VALUES(Darabok), Alkalom=VALUES(Alkalom), Megjegyzes=VALUES(Megjegyzes)`,
       [req.session.user.id, nap, JSON.stringify(darabok), alkalom, megjegyzes.trim()]);
+    // A mai szettről a barátok is kapnak értesítést (naponta egyszer), hogy értékelhessék.
+    const [[ma]] = await db.execute("SELECT DATE_FORMAT(CURRENT_DATE,'%Y-%m-%d') AS Nap");
+    if (nap === ma.Nap) {
+      const id = req.session.user.id;
+      const baratok = await rows('SELECT IF(Elso=?,Masodik,Elso) AS Ki FROM ww_barat WHERE Elfogadva=1 AND (Elso=? OR Masodik=?)', [id, id, id]);
+      for (const b of baratok) await app.locals.ertesit(b.Ki, 'naplo', req.session.user.nev + ' feljegyezte a mai szettjét – nézd meg és értékeld!', '/', 'baratnap:' + id + ':' + nap, true);
+    }
     res.json({ ok: true });
   });
 
