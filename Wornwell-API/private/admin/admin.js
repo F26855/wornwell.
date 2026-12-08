@@ -1,3 +1,25 @@
+const allapotok = ['Feldolgozás alatt','Átvehető','Átvéve'];
+
+function allapotValaszto(sor) {
+  // Lemondott (régi) rendelés állapota nem módosítható.
+  if (!allapotok.includes(sor.Statusz)) return uj('p',sor.Statusz);
+  const label = uj('label','Rendelés állapota');
+  const select = uj('select');
+  for (const statusz of allapotok) select.add(new Option(statusz,statusz));
+  select.value = sor.Statusz;
+  select.onchange = async () => {
+    select.disabled = true;
+    try {
+      await api('admin/rendelesek/' + sor.RendelesID,'PATCH',{ statusz: select.value });
+      sor.Statusz = select.value;
+      uzenet('Állapot mentve.');
+    } catch (err) { select.value = sor.Statusz; uzenet(err.message,true); }
+    finally { select.disabled = false; }
+  };
+  label.append(select);
+  return label;
+}
+
 async function adminRendelesek() {
   const hely = elem('adminRendelesek');
   hely.replaceChildren();
@@ -9,22 +31,7 @@ async function adminRendelesek() {
     if (id !== sor.RendelesID) {
       id = sor.RendelesID;
       card = uj('article',undefined,'order');
-      card.append(uj('h3','#' + id + ' · ' + sor.Felhasznalonev), uj('p',sor.Telefonszam + ' · ' + forint(sor.Vegosszeg)));
-      const label = uj('label','Rendelés állapota');
-      const select = uj('select');
-      for (const statusz of ['Feldolgozás alatt','Átvehető','Átvéve']) select.add(new Option(statusz,statusz));
-      select.value = sor.Statusz;
-      select.onchange = async () => {
-        select.disabled = true;
-        try {
-          await api('admin/rendelesek/' + sor.RendelesID,'PATCH',{ statusz: select.value });
-          sor.Statusz = select.value;
-          uzenet('Állapot mentve.');
-        } catch (err) { select.value = sor.Statusz; uzenet(err.message,true); }
-        finally { select.disabled = false; }
-      };
-      label.append(select);
-      card.append(label);
+      card.append(uj('h3','#' + id + ' · ' + sor.Felhasznalonev), uj('p',sor.Telefonszam + ' · ' + forint(sor.Vegosszeg)), allapotValaszto(sor));
       hely.append(card);
     }
     card.append(uj('p',sor.Cim + ' · ' + sor.Meret + ' · ' + sor.Mennyiseg + ' db'));
@@ -55,7 +62,6 @@ elem('levetel').onclick = async () => {
   try { await api('termekek/' + id,'DELETE'); await termekFrissites(); uzenet('Termék levéve.'); }
   catch (err) { uzenet(err.message,true); }
 };
-
 
 async function termekFrissites() {
   termekek = await api('termekek');

@@ -2,51 +2,82 @@ let meretek = {};
 let offersById = new Map();
 const modelKey = t => t.Stilus || (t.Marka || '') + '|' + t.Cim;
 function offersFor(t) { return offersById.get(t.TermekID) || []; }
-function matchesSize(t) { return !Object.hasOwn(meretek,t.Tipus) || meretek[t.Tipus].includes(t.Meret); }
 function variantsOf(t) { return termekek.filter(v=>modelKey(v)===modelKey(t)); }
-function sizesOf(type) {
-  return [...new Set(termekek.filter(t=>t.Tipus===type).map(t=>t.Meret))].sort(sizeOrder);
+
+// Méretek ruhacsoportonként: elég egyszer megadni, pl. „Nadrágok és szoknyák: M, L”.
+const MERET_CSOPORTOK = {
+  felso: { nev:'Felsők', tipusok:['T-shirt','Top','Vest top','Shirt','Blouse','Polo shirt','Sweater','Hoodie','Cardigan','Ingek','Pólók','Tailored Waistcoat','Kids Underwear top'] },
+  also: { nev:'Nadrágok és szoknyák', tipusok:['Trousers','Shorts','Skirt','Leggings/Tights','Pyjama bottom'] },
+  ruha: { nev:'Ruhák és overálok', tipusok:['Dress','Jumpsuit/Playsuit','Pyjama jumpsuit/playsuit','Garment Set','Pyjama set','Night gown','Robe','Bodysuit'] },
+  kabat: { nev:'Kabátok és zakók', tipusok:['Jacket','Coat','Blazer'] },
+  cipo: { nev:'Cipők', tipusok:['Sneakers','Boots','Bootie','Ballerinas','Cipők'] },
+  fehernemu: { nev:'Fehérnemű és fürdőruha', tipusok:['Bra','Underwear bottom','Underwear Tights','Bikini top','Swimwear bottom','Swimsuit','Socks'] }
+};
+function meretCsoport(tipus) { return Object.keys(MERET_CSOPORTOK).find(k=>MERET_CSOPORTOK[k].tipusok.includes(tipus)) || ''; }
+function matchesSize(t) {
+  const valasztott = meretek[meretCsoport(t.Tipus)];
+  return !valasztott || !valasztott.length || valasztott.includes(t.Meret);
 }
+function vanMeretem() { return Object.values(meretek).some(m=>m && m.length); }
 function sizeOrder(a,b) {
   const scale=['XXS','XS','S','M','L','XL','XXL','3XL'];
   if(scale.includes(a) && scale.includes(b))return scale.indexOf(a)-scale.indexOf(b);
+  if(scale.includes(a)!==scale.includes(b))return scale.includes(a)?-1:1;
   return a.localeCompare(b,document.documentElement.lang,{numeric:true});
 }
 async function loadSizes(){
   if(fiok)meretek=await api('meretek');
-  else {try {meretek=JSON.parse(localStorage.getItem('ww-guest-sizes')||'{}');}catch{meretek={};}}
+  else {try {meretek=JSON.parse(localStorage.getItem('ww-meretek')||'{}');}catch{meretek={};}}
 }
-async function saveSizes(type,values){
-  if(fiok)await api('meretek','PUT',{tipus:type,meretek:values});
-  meretek[type]=values;
-  if(!fiok)localStorage.setItem('ww-guest-sizes',JSON.stringify(meretek));
+async function saveSizes(csoport,values){
+  if(fiok)await api('meretek','PUT',{tipus:csoport,meretek:values});
+  meretek[csoport]=values;
+  if(!fiok)localStorage.setItem('ww-meretek',JSON.stringify(meretek));
 }
-function sizePanel(container,onChange,typeHint=''){
+// Csoportonként egy sor méretgomb; ha semmi nincs kiválasztva, minden méret látszik.
+function sizePanel(container,onChange){
   container.replaceChildren();
-  const select=uj('select');
-  const label=uj('label',tr('Ruhatípus'));label.append(select);
-  const checks=uj('div',undefined,'checks');
-  const types=[...new Set(termekek.map(t=>t.Tipus))].sort();
-  for(const type of types)select.add(new Option(tr(type),type));
-  if(types.includes(typeHint))select.value=typeHint;
-  function paint(){
-    const type=select.value;
-    const all=sizesOf(type);
-    const chosen=meretek[type] || all;
-    checks.replaceChildren();
-    for(const size of all){
-      const item=uj('label',undefined,'check-pill');
-      const box=uj('input');box.type='checkbox';box.value=size;box.checked=chosen.includes(size);
-      box.onchange=vedett(async()=>{
-        const values=[...checks.querySelectorAll('input:checked')].map(b=>b.value);
-        const inputs=[select,...checks.querySelectorAll('input')];inputs.forEach(i=>i.disabled=true);
-        try{await saveSizes(type,values);if(onChange)onChange();}
-        finally{inputs.forEach(i=>i.disabled=false);paint();}
-      });
-      item.append(box,uj('span',size));checks.append(item);
+  container.classList.add('meret-panel');
+  for(const [kulcs,csoport] of Object.entries(MERET_CSOPORTOK)){
+    const meretLista=[...new Set(termekek.filter(t=>csoport.tipusok.includes(t.Tipus) && ajanlhato(t) && !/Children|Baby/.test(t.StilusCsoport||'')).map(t=>t.Meret))].sort(sizeOrder);
+    if(!meretLista.length)continue;
+    const sor=uj('fieldset',undefined,'meret-sor');
+    sor.append(uj('legend',tr(csoport.nev)));
+    const pillek=uj('div',undefined,'pillek');
+    for(const meret of meretLista){
+      const b=gomb(meret,vedett(async()=>{
+        const regi=meretek[kulcs]||[];
+        const uj_=regi.includes(meret)?regi.filter(m=>m!==meret):[...regi,meret];
+        b.setAttribute('aria-pressed',String(uj_.includes(meret)));
+        await saveSizes(kulcs,uj_);
+        if(onChange)onChange();
+      }));
+      b.className='pill';b.setAttribute('aria-pressed',String((meretek[kulcs]||[]).includes(meret)));
+      pillek.append(b);
     }
+    sor.append(pillek);container.append(sor);
   }
-  select.onchange=paint;container.append(label,checks);paint();
+}
+
+// Nem szerinti ajánlás: férfinak nem dobunk fel női darabot, nőnek férfit.
+function termekNeme(t) {
+  if (t.StilusCsoport==='Menswear' || /\/mens-/.test(t.Kep||'')) return 'ferfi';
+  if (/Ladies|Lingeries|Divided/.test(t.StilusCsoport||'')) return 'noi';
+  return '';
+}
+function ajanlhato(t) {
+  const nem = fiok && fiok.nem;
+  if (nem==='1') return termekNeme(t)!=='ferfi';
+  if (nem==='2') return termekNeme(t)!=='noi';
+  return true;
+}
+
+// Sima átmenet: ahol a böngésző tudja, View Transitions API-val, máshol azonnal.
+function simaValtas(fn) {
+  if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return Promise.resolve().then(fn);
+  const atmenet = document.startViewTransition(fn);
+  atmenet.finished.catch(()=>{});
+  return atmenet.updateCallbackDone;
 }
 
 const colourValues={
@@ -75,7 +106,7 @@ function badge(a) {
   b.style.setProperty('--badge-hue',String(hue));return b;
 }
 function sellerLink(a) {
-  const x=link('', '/?shop='+encodeURIComponent(a.Bolt)+'#kollekcio');
+  const x=link('', '/bolt.html?shop='+encodeURIComponent(a.Bolt));
   x.className='seller-link';x.append(badge(a),uj('strong',a.Bolt));return x;
 }
 function delivery(a){return a.Nap?tr('Várható szállítás')+' · '+a.Nap+' '+tr('nap'):tr('Egyeztetés a bolttal');}

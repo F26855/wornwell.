@@ -2,6 +2,8 @@
 <html lang="hu">
 <head>
   <meta charset="utf-8">
+  <link rel="preload" href="/fonts/586e5da7-7dc7-4214-8e71-f4bb0ca84693.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/9a81f326-07c4-45dc-932a-f6a3928a7534.woff2" as="font" type="font/woff2" crossorigin>
   <script src="/tema.js"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Profil | Wornwell</title>
@@ -9,14 +11,36 @@
   <script defer src="/script.js"></script>
 <script defer src="/locale.js"></script><script defer src="/szabas.js"></script><script defer src="/felvetel.js"></script><script defer src="/atelier.js"></script><script defer src="/ui.js"></script>
   <script defer src="/profil.js"></script>
-<link rel="stylesheet" href="/eredeti.css"><link rel="stylesheet" href="/studio.css"><link rel="stylesheet" href="/atelier.css"></head>
+<link rel="stylesheet" href="/eredeti.css"></head>
 <body>
-  <header><nav aria-label="Főmenü"><a class="brand" href="/">wornwell<span>.</span></a><a href="/#kollekcio">Kollekció</a><a href="/deck.html">Set Deck</a><a href="/szettek.html">Mentett szettek</a><a href="/kedvencek.html">Kedvencek</a><a href="/baratok.html">Barátok</a><button type="button" class="bag" id="cartOpen">Kosár <b id="darab">0</b></button><div class="account"><a id="fiokLink" href="/belepes.html">Belépés</a><div id="accountMenu" hidden><a href="/profil.html#rendelesLista">Rendeléseim</a><a href="/beallitasok.html">Profilbeállítások</a><a href="/profil.html">Fiókom</a><a id="adminNav" href="/private/admin/" hidden>Rendszerkezelés</a><button id="kilepNav">Kijelentkezés</button></div></div></nav></header>
+  <header><nav aria-label="Főmenü"><a class="brand" href="/">wornwell<span>.</span></a><div class="menu"><a href="/">Ma</a><a href="/naptar.html">Naptár</a><a href="/szettek.html">Szettjeim</a><a href="/baratok.html">Barátok</a><a href="/bolt.html">Bolt</a></div><button type="button" class="icon-btn" id="keresoNyit" aria-label="Keresés" title="Keresés (Ctrl+K)"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button><button type="button" class="bag" id="cartOpen">Kosár <b id="darab">0</b></button><div class="account"><a id="fiokLink" href="/belepes.html">Belépés</a><div id="accountMenu" hidden><a href="/profil.html">Profilom</a><a href="/kedvencek.html">Kedvencek</a><a href="/profil.html#rendelesek">Rendeléseim</a><a id="adminNav" href="/private/admin/" hidden>Rendszerkezelés</a><button id="kilepNav">Kijelentkezés</button></div></div></nav></header>
   <main>
     <p id="uzenet" role="status" hidden></p>
-    <section id="profilOldal" hidden><div class="heading"><h1 id="nev">Profilom</h1><button id="kilepes" class="secondary">Kijelentkezés</button></div>
-<div class="profilmenu"><a href="/deck.html">Set Deck →</a><a href="/beallitasok.html">Profilbeállítások →</a><a id="adminLink" href="/private/admin/" hidden>Rendszerkezelés →</a></div>
-<h2>Rendeléseim</h2><div id="rendelesLista"></div></section>
+    <section id="profilOldal" hidden>
+      <div class="profil-fej">
+        <label class="profil-kep" title="Profilkép módosítása"><span id="monogram"></span><img id="profilKep" alt="" hidden><input id="foto" type="file" accept="image/png,image/jpeg,image/webp" aria-label="Profilkép módosítása"><i aria-hidden="true">📷</i></label>
+        <div><p class="kicker"><span aria-hidden="true"></span>Profilom</p><h1 id="nev">Profilom</h1><div class="statok" id="statok"></div></div>
+      </div>
+      <div class="profil-racs">
+        <section class="panel"><h2>Méreteim</h2><p>Csoportonként elég egyszer megadni. A bolt ezek alapján szűr, ha bekapcsolod „Az én méreteim” szűrőt.</p><div id="meretPanel"></div></section>
+        <section class="panel"><h2>Beállítások</h2><div class="beallitas-sor"><label>Nyelv<select id="nyelvValaszto"></select></label><label>Téma<select id="temaValaszto"><option value="">Rendszer szerint</option><option value="light">Világos</option><option value="dark">Sötét</option></select></label></div><p class="halvany">A nemed alapján a bolt nem ajánl a másik nemnek szánt ruhákat. Az „Egyéb” mindent mutat.</p></section>
+      </div>
+      <div class="columns"><form id="profil">
+          <h2>Adataim</h2>
+          <label>Felhasználónév<input name="nev" type="text" maxlength="50" autocomplete="username" required></label>
+          <label>E-mail-cím<input name="email" type="email" maxlength="100" autocomplete="email" required></label>
+          <label>Telefonszám<input name="telefon" type="tel" maxlength="20" autocomplete="tel" required></label>
+          <label>Nem<select name="nem"><option value="">Nem adom meg</option><option value="1">Nő</option><option value="2">Férfi</option><option value="3">Egyéb</option></select></label>
+          <button>Mentés</button>
+        </form><form id="jelszocsere">
+          <h2>Jelszócsere</h2>
+          <label>Jelenlegi jelszó<input name="jelenlegiJelszo" type="password" autocomplete="current-password" required></label>
+          <label>Új jelszó<input name="ujJelszo" type="password" minlength="6" autocomplete="new-password" required></label>
+          <button>Jelszó módosítása</button>
+        </form></div>
+      <details class="panel" id="rendelesek"><summary><h2>Rendeléseim</h2></summary><div id="rendelesLista"></div></details>
+      <div class="gombsor"><a id="adminLink" class="gomb-link" href="/private/admin/" hidden>Rendszerkezelés →</a><button type="button" id="kilepes" class="secondary">Kijelentkezés</button></div>
+    </section>
   </main>
   <footer><a class="brand" href="/">wornwell<span>.</span></a><a href="/stab.html">Stáblista</a></footer>
 </body>

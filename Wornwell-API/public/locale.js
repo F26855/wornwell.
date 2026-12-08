@@ -50,11 +50,8 @@ Hibás e-mail-cím vagy jelszó.|Incorrect email or password.|E-Mail oder Passwo
 Hibás jelenlegi jelszó.|Incorrect current password.|Aktuelles Passwort falsch.|Mot de passe actuel incorrect.|Contraseña actual incorrecta.
 Jelszó módosítva.|Password updated.|Passwort geändert.|Mot de passe modifié.|Contraseña actualizada.
 Ez a név vagy e-mail-cím már foglalt.|Name or email already in use.|Name oder E-Mail bereits vergeben.|Nom ou e-mail déjà utilisé.|El nombre o correo ya está en uso.
-A fizetési szolgáltató jelenleg nem elérhető.|Payment provider unavailable.|Zahlungsdienst nicht erreichbar.|Service de paiement indisponible.|Servicio de pago no disponible.
-A bankkártyás fizetéshez az üzemeltető Stripe-kulcsa szükséges.|The shop must configure Stripe to enable card payments.|Der Shop muss Stripe für Kartenzahlungen einrichten.|La boutique doit configurer Stripe pour les paiements par carte.|La tienda debe configurar Stripe para los pagos con tarjeta.
 Az ajánlat már nem elérhető.|Offer no longer available.|Angebot nicht mehr verfügbar.|Offre indisponible.|Oferta no disponible.
 Az ajánlat változott. Nyisd meg újra a kosarat.|The offer changed. Reopen your cart.|Das Angebot hat sich geändert. Öffne den Warenkorb erneut.|L’offre a changé. Rouvrez votre panier.|La oferta cambió. Vuelve a abrir la cesta.
-Mintaajánlat csak tesztfizetéssel használható.|Sample offers support test payments only.|Beispielangebote erlauben nur Testzahlungen.|Les offres fictives nécessitent un paiement test.|Las ofertas de ejemplo solo admiten pagos de prueba.
 Megváltozott a készlet.|Stock has changed.|Der Bestand hat sich geändert.|Le stock a changé.|Han cambiado las existencias.
 Érvénytelen méret.|Invalid size.|Ungültige Größe.|Taille incorrecte.|Talla no válida.
 Válassz kisebb JPEG-képet.|Choose a smaller JPEG.|Wähle ein kleineres JPEG.|Choisissez une image JPEG plus petite.|Elige un JPEG más pequeño.
@@ -64,9 +61,14 @@ Válassz 1–5 csillagot.|Choose 1–5 stars.|Wähle 1–5 Sterne.|Choisissez de
 Adj meg egy másik, regisztrált felhasználónevet.|Enter another registered username.|Gib einen anderen registrierten Benutzernamen ein.|Indiquez un autre utilisateur inscrit.|Escribe el nombre de otro usuario registrado.
 Előbb fogadjátok el a barátjelölést.|Accept the friend request first.|Nimm zuerst die Freundschaftsanfrage an.|Acceptez d’abord l’invitation.|Acepta primero la solicitud de amistad.
 Nincs több készleten.|No more stock available.|Kein weiterer Bestand.|Stock épuisé.|No quedan más unidades.
-Sikeres fizetés. A rendelésedet rögzítettük.|Payment received. Your order is confirmed.|Zahlung erhalten. Bestellung bestätigt.|Paiement reçu. Commande enregistrée.|Pago recibido. Pedido confirmado.
+A rendelésedet rögzítettük.|Your order has been placed.|Deine Bestellung wurde aufgegeben.|Votre commande est enregistrée.|Tu pedido se ha registrado.
+Rendelés leadása|Place order|Bestellung aufgeben|Passer la commande|Realizar pedido
+Belépés a rendeléshez|Sign in to order|Zum Bestellen anmelden|Se connecter pour commander|Inicia sesión para pedir
+Lemondva|Cancelled|Storniert|Annulée|Cancelado
+Feldolgozás alatt|Processing|In Bearbeitung|En préparation|En proceso
+Átvehető|Ready for pickup|Abholbereit|Prête à retirer|Lista para recoger
+Átvéve|Collected|Abgeholt|Retirée|Recogido
 Már nem elérhető|No longer available|Nicht mehr verfügbar|Indisponible|Ya no disponible
-Fizetésre vár|Awaiting payment|Zahlung ausstehend|En attente de paiement|Pago pendiente
 Ladieswear|Womenswear|Damenmode|Femme|Mujer
 Menswear|Menswear|Herrenmode|Homme|Hombre
 Children Accessories, Swimwear|Children’s accessories and swimwear|Kinderaccessoires und Bademode|Accessoires et maillots enfant|Accesorios y baño infantil
@@ -118,8 +120,6 @@ Ez megvan nekem|I own this|Das besitze ich|Je possède cet article|Tengo esta pr
 Bezárás ×|Close ×|Schließen ×|Fermer ×|Cerrar ×
 Törlés|Remove|Entfernen|Retirer|Eliminar
 A kosarad üres.|Your cart is empty.|Dein Warenkorb ist leer.|Votre panier est vide.|Tu cesta está vacía.
-Tovább a kártyás fizetéshez|Pay by card|Mit Karte bezahlen|Payer par carte|Pagar con tarjeta
-Belépés a fizetéshez|Sign in to pay|Zum Bezahlen anmelden|Se connecter pour payer|Inicia sesión para pagar
 Összesen|Total|Gesamt|Total|Total
 Név|Name|Name|Nom|Nombre
 Felhasználónév|Username|Benutzername|Identifiant|Usuario
@@ -158,6 +158,8 @@ Saját ruháim|My clothes|Meine Kleidung|Mes vêtements|Mi ropa
 Típus|Type|Typ|Type|Tipo
 Felsők|Tops|Oberteile|Hauts|Partes de arriba
 Nadrágok|Trousers|Hosen|Pantalons|Pantalones
+Ingek|Shirts|Hemden|Chemises|Camisas
+Pólók|T-shirts|T-Shirts|T-shirts|Camisetas
 Cipők|Shoes|Schuhe|Chaussures|Zapatos
 Kabátok|Coats|Mäntel|Manteaux|Abrigos
 Kiegészítők|Accessories|Accessoires|Accessoires|Accesorios
@@ -176,7 +178,143 @@ Nyelv:|Language:|Sprache:|Langue :|Idioma:
 Téma|Theme|Design|Thème|Tema
 Világos|Light|Hell|Clair|Claro
 Sötét|Dark|Dunkel|Sombre|Oscuro
-Még nincs rendelésed.|No orders yet.|Noch keine Bestellungen.|Aucune commande.|Aún no hay pedidos.`.split('\n')){const cols=line.split('|');nyelviTabla.set(cols[0],cols);}
+Ma|Today|Heute|Aujourd’hui|Hoy
+Naptár|Calendar|Kalender|Calendrier|Calendario
+Szettjeim|My outfits|Meine Outfits|Mes tenues|Mis conjuntos
+Bolt|Shop|Shop|Boutique|Tienda
+Keresés|Search|Suche|Recherche|Buscar
+Keresés (Ctrl+K)|Search (Ctrl+K)|Suche (Strg+K)|Recherche (Ctrl+K)|Buscar (Ctrl+K)
+Oldal, szett, barát vagy termék…|Page, outfit, friend or product…|Seite, Outfit, Freund oder Produkt…|Page, tenue, ami ou produit…|Página, conjunto, amigo o producto…
+Oldalak|Pages|Seiten|Pages|Páginas
+Jó reggelt|Good morning|Guten Morgen|Bonjour|Buenos días
+Szia|Hi|Hallo|Salut|Hola
+Jó estét|Good evening|Guten Abend|Bonsoir|Buenas noches
+napos sorozat|day streak|Tage in Folge|jours d’affilée|días seguidos
+Kiválasztom a mai szettem|Pick today’s outfit|Heutiges Outfit wählen|Choisir ma tenue du jour|Elegir el conjunto de hoy
+Dobj egy szettet|Roll an outfit|Outfit würfeln|Tirer une tenue au sort|Sortear un conjunto
+Jelölj meg néhány saját ruhát a boltban!|Mark some of your own clothes in the shop first!|Markiere zuerst ein paar eigene Teile im Shop!|Marque d’abord quelques vêtements à toi dans la boutique !|¡Marca primero algunas prendas tuyas en la tienda!
+Mit viselsz ma?|What are you wearing today?|Was trägst du heute?|Que portes-tu aujourd’hui ?|¿Qué llevas hoy?
+Jegyezd fel, hogy később lásd, mit mikor hordtál – a barátaid pedig értékelhetik.|Log it to see later what you wore when – and let your friends rate it.|Halte es fest, um später zu sehen, was du wann getragen hast – deine Freunde können es bewerten.|Note-la pour retrouver ce que tu as porté et quand – tes amis pourront la noter.|Apúntalo para ver luego qué llevaste y cuándo; tus amigos podrán valorarlo.
+Ma ezt viselem|I’m wearing this today|Heute trage ich das|Je porte ça aujourd’hui|Hoy llevo esto
+Mai szett|Today’s outfit|Heutiges Outfit|Tenue du jour|Conjunto de hoy
+értékelés a barátaidtól|ratings from friends|Bewertungen von Freunden|notes de tes amis|valoraciones de tus amigos
+A barátaid még nem értékelték.|Your friends haven’t rated it yet.|Deine Freunde haben es noch nicht bewertet.|Tes amis ne l’ont pas encore notée.|Tus amigos aún no lo han valorado.
+Ezt a szettet már viselted:|You already wore this outfit on:|Dieses Outfit hast du schon getragen am:|Tu as déjà porté cette tenue le :|Ya llevaste este conjunto el:
+Módosítás|Edit|Ändern|Modifier|Editar
+Tervezés|Plan|Planen|Planifier|Planificar
+Ma még egyik barátod sem jegyezte fel a szettjét.|None of your friends has logged an outfit today.|Heute hat noch keiner deiner Freunde ein Outfit eingetragen.|Aucun de tes amis n’a encore noté sa tenue aujourd’hui.|Ninguno de tus amigos ha anotado su conjunto hoy.
+A héten még senki nem tervezett előre.|No one has planned ahead this week yet.|Diese Woche hat noch niemand vorausgeplant.|Personne n’a encore planifié cette semaine.|Nadie ha planificado esta semana todavía.
+Első szettem összeállítása|Create my first outfit|Mein erstes Outfit erstellen|Créer ma première tenue|Crear mi primer conjunto
+Mindent hordtál az elmúlt hónapban. Szép!|You wore everything last month. Nice!|Du hast letzten Monat alles getragen. Super!|Tu as tout porté le mois dernier. Bravo !|Lo has llevado todo el último mes. ¡Genial!
+Jelöld meg a boltban, mi van meg neked, és itt ötleteket kapsz.|Mark what you own in the shop to get ideas here.|Markiere im Shop, was du besitzt, dann bekommst du hier Ideen.|Indique dans la boutique ce que tu possèdes pour avoir des idées ici.|Marca en la tienda lo que tienes y aquí verás ideas.
+Még nincs elég adat.|Not enough data yet.|Noch nicht genug Daten.|Pas encore assez de données.|Aún no hay suficientes datos.
+A heted|Your week|Deine Woche|Ta semaine|Tu semana
+Barátaid ma|Your friends today|Deine Freunde heute|Tes amis aujourd’hui|Tus amigos hoy
+Ezt tervezik a héten|Their plans this week|Ihre Pläne diese Woche|Leurs projets cette semaine|Sus planes esta semana
+Szettjeid|Your outfits|Deine Outfits|Tes tenues|Tus conjuntos
++ Új szett|+ New outfit|+ Neues Outfit|+ Nouvelle tenue|+ Nuevo conjunto
++ Új szett a Set Deckben|+ New outfit in Set Deck|+ Neues Outfit im Set Deck|+ Nouvelle tenue dans Set Deck|+ Nuevo conjunto en Set Deck
+Ötletek a gardróbodból|Ideas from your wardrobe|Ideen aus deinem Kleiderschrank|Idées de ta garde-robe|Ideas de tu armario
+Rég nem hordtad|Not worn lately|Lange nicht getragen|Pas porté depuis longtemps|Hace tiempo que no lo llevas
+A legtöbbet hordott darabjaid|Your most-worn pieces|Deine meistgetragenen Teile|Tes pièces les plus portées|Tus prendas más usadas
+Wornwell · Szettnapló|Wornwell · Outfit diary|Wornwell · Outfit-Tagebuch|Wornwell · Journal de tenues|Wornwell · Diario de conjuntos
+Jegyezd fel, mit viselsz ma, tervezd meg a heted, és nézd meg, mit hordanak a barátaid.|Log what you wear today, plan your week and see what your friends wear.|Halte fest, was du heute trägst, plane deine Woche und sieh, was deine Freunde tragen.|Note ce que tu portes, planifie ta semaine et vois ce que portent tes amis.|Apunta lo que llevas hoy, planifica tu semana y mira qué llevan tus amigos.
+Kezdjük|Let’s start|Los geht’s|C’est parti|Empecemos
+A bolt csak a hiányzó darabokhoz kell.|The shop is only for the missing pieces.|Der Shop ist nur für die fehlenden Teile.|La boutique, c’est seulement pour les pièces manquantes.|La tienda es solo para las prendas que faltan.
+Előző hónap|Previous month|Vorheriger Monat|Mois précédent|Mes anterior
+Következő hónap|Next month|Nächster Monat|Mois suivant|Mes siguiente
+Kattints egy napra: jegyezd fel, mit viseltél, vagy tervezd meg előre. A kis arcok a barátaid szettjei.|Click a day to log what you wore or plan ahead. The small faces are your friends’ outfits.|Klicke auf einen Tag, um dein Outfit einzutragen oder vorauszuplanen. Die kleinen Gesichter sind Outfits deiner Freunde.|Clique sur un jour pour noter ta tenue ou planifier. Les petits visages sont les tenues de tes amis.|Haz clic en un día para anotar tu conjunto o planificar. Las caritas son los conjuntos de tus amigos.
+van szett|outfit logged|Outfit eingetragen|tenue notée|conjunto anotado
+Elmentve a naptáradba.|Saved to your calendar.|In deinem Kalender gespeichert.|Enregistré dans ton calendrier.|Guardado en tu calendario.
+Bezárás|Close|Schließen|Fermer|Cerrar
+Betervezem|Plan it|Einplanen|Planifier|Planificar
+Válassz egy szettet, vagy dobj egyet!|Pick an outfit or roll one!|Wähle ein Outfit oder würfle eins!|Choisis une tenue ou tire-en une !|¡Elige un conjunto o sortea uno!
+Még nincs mentett szetted.|No saved outfits yet.|Noch keine gespeicherten Outfits.|Aucune tenue enregistrée.|Aún no tienes conjuntos guardados.
+Összerakom a Set Deckben|Build it in Set Deck|Im Set Deck zusammenstellen|Composer dans Set Deck|Montarlo en Set Deck
+Mentett szettjeid|Your saved outfits|Deine gespeicherten Outfits|Tes tenues enregistrées|Tus conjuntos guardados
+Alkalom|Occasion|Anlass|Occasion|Ocasión
+Megjegyzés (pl. hova mész)|Note (e.g. where you’re going)|Notiz (z. B. wohin du gehst)|Note (ex. où tu vas)|Nota (p. ej. adónde vas)
+Ezt tervezik a barátaid|Your friends are planning this|Das planen deine Freunde|Tes amis prévoient ceci|Esto planean tus amigos
+A barátaid szettjei|Your friends’ outfits|Outfits deiner Freunde|Tenues de tes amis|Conjuntos de tus amigos
+értékelés|ratings|Bewertungen|notes|valoraciones
+Suli|School|Schule|École|Escuela
+Munka|Work|Arbeit|Travail|Trabajo
+Lazulós|Chill|Chillen|Détente|Relax
+Buli|Party|Party|Soirée|Fiesta
+Sport|Sport|Sport|Sport|Deporte
+Randi|Date|Date|Rendez-vous|Cita
+Utazás|Travel|Reise|Voyage|Viaje
+Mit keresel? Név, márka vagy típus|What are you looking for? Name, brand or type|Was suchst du? Name, Marke oder Typ|Que cherches-tu ? Nom, marque ou type|¿Qué buscas? Nombre, marca o tipo
+Keresés a boltban|Search the shop|Im Shop suchen|Rechercher dans la boutique|Buscar en la tienda
+Az én méreteim|My sizes|Meine Größen|Mes tailles|Mis tallas
+Méreteim|My sizes|Meine Größen|Mes tailles|Mis tallas
+Márka|Brand|Marke|Marque|Marca
+Ár|Price|Preis|Prix|Precio
+Felsők|Tops|Oberteile|Hauts|Partes de arriba
+Nadrágok és szoknyák|Trousers & skirts|Hosen & Röcke|Pantalons et jupes|Pantalones y faldas
+Ruhák és overálok|Dresses & jumpsuits|Kleider & Overalls|Robes et combinaisons|Vestidos y monos
+Kabátok és zakók|Coats & jackets|Mäntel & Jacken|Manteaux et vestes|Abrigos y chaquetas
+Fehérnemű és fürdőruha|Underwear & swimwear|Unterwäsche & Bademode|Lingerie et maillots|Ropa interior y baño
+Kiegészítők|Accessories|Accessoires|Accessoires|Accesorios
+termék|products|Produkte|produits|productos
+Szűrők törlése|Clear filters|Filter löschen|Effacer les filtres|Borrar filtros
+Még nincs kedvenced – a csillaggal jelölheted meg őket.|No favourites yet – mark them with the star.|Noch keine Favoriten – markiere sie mit dem Stern.|Pas encore de favoris – marque-les avec l’étoile.|Aún no hay favoritos: márcalos con la estrella.
+Nem a te méreted|Not your size|Nicht deine Größe|Pas ta taille|No es tu talla
+Csoportonként elég egyszer megadni. A bolt ezek alapján szűr, ha bekapcsolod „Az én méreteim” szűrőt.|Set them once per group. The shop filters by them when “My sizes” is on.|Einmal pro Gruppe angeben. Der Shop filtert danach, wenn „Meine Größen“ aktiv ist.|Une fois par groupe suffit. La boutique filtre avec quand « Mes tailles » est activé.|Basta una vez por grupo. La tienda filtra con ellas si activas «Mis tallas».
+Beállítások|Settings|Einstellungen|Paramètres|Ajustes
+Nyelv|Language|Sprache|Langue|Idioma
+Téma|Theme|Design|Thème|Tema
+Rendszer szerint|System|System|Système|Sistema
+Világos|Light|Hell|Clair|Claro
+A nemed alapján a bolt nem ajánl a másik nemnek szánt ruhákat. Az „Egyéb” mindent mutat.|Based on your gender the shop won’t suggest clothes meant for the other one. “Other” shows everything.|Je nach Geschlecht zeigt der Shop keine Kleidung für das andere. „Divers“ zeigt alles.|Selon ton genre, la boutique ne propose pas les vêtements de l’autre. « Autre » montre tout.|Según tu género, la tienda no sugiere ropa del otro. «Otro» lo muestra todo.
+Nem|Gender|Geschlecht|Genre|Género
+Nem adom meg|Prefer not to say|Keine Angabe|Je préfère ne pas dire|Prefiero no decirlo
+Nő|Woman|Frau|Femme|Mujer
+Férfi|Man|Mann|Homme|Hombre
+Egyéb|Other|Divers|Autre|Otro
+saját ruha|own pieces|eigene Teile|pièces à moi|prendas propias
+mentett szett|saved outfits|gespeicherte Outfits|tenues enregistrées|conjuntos guardados
+nap feljegyezve a hónapban|days logged this month|Tage diesen Monat eingetragen|jours notés ce mois-ci|días anotados este mes
+barát|friends|Freunde|amis|amigos
+rendelés|orders|Bestellungen|commandes|pedidos
+Válassz JPG, PNG vagy WebP képet.|Choose a JPG, PNG or WebP image.|Wähle ein JPG-, PNG- oder WebP-Bild.|Choisis une image JPG, PNG ou WebP.|Elige una imagen JPG, PNG o WebP.
+Profilkép mentve.|Photo saved.|Foto gespeichert.|Photo enregistrée.|Foto guardada.
+Adataidat mentettük.|Your details were saved.|Deine Daten wurden gespeichert.|Tes informations ont été enregistrées.|Tus datos se han guardado.
+Naptárba erre a napra (nem kötelező)|Add to calendar on (optional)|In den Kalender am (optional)|Ajouter au calendrier le (facultatif)|Añadir al calendario el (opcional)
+Válassz legalább egy ruhát.|Pick at least one piece.|Wähle mindestens ein Teil.|Choisis au moins une pièce.|Elige al menos una prenda.
+Betervezem a naptárba|Plan in calendar|Im Kalender einplanen|Planifier dans le calendrier|Planificar en el calendario
+Profilkép módosítása|Change photo|Foto ändern|Changer la photo|Cambiar foto
+Rendeléseim|My orders|Meine Bestellungen|Mes commandes|Mis pedidos
+Kedvencek|Favourites|Favoriten|Favoris|Favoritos
+Kedvenceim|My favourites|Meine Favoriten|Mes favoris|Mis favoritos
+Profilom|My profile|Mein Profil|Mon profil|Mi perfil
+Szettjeim →|My outfits →|Meine Outfits →|Mes tenues →|Mis conjuntos →
+Mindent leveszek|Take everything off|Alles ausziehen|Tout enlever|Quitar todo
+Saját ruháim|My clothes|Meine Kleidung|Mes vêtements|Mi ropa
+Kattints egy ruhára, és a próbababa felveszi – vagy húzd rá. Ugyanarra kattintva leveszi.|Tap a piece and the mannequin puts it on – or drag it over. Tap it again to take it off.|Tippe auf ein Teil, und die Figur zieht es an – oder ziehe es hinüber. Nochmal tippen zieht es aus.|Touchez une pièce et le mannequin l’enfile – ou glissez-la. Touchez-la à nouveau pour l’enlever.|Toca una prenda y el maniquí se la pone, o arrástrala. Tócala otra vez para quitarla.
+Keresés a ruháid között|Search your clothes|Deine Kleidung durchsuchen|Chercher dans tes vêtements|Buscar en tu ropa
+A próbababa még üres – válassz a ruháid közül.|The mannequin is empty – pick from your clothes.|Die Figur ist noch leer – wähle aus deiner Kleidung.|Le mannequin est vide – choisis parmi tes vêtements.|El maniquí está vacío: elige entre tu ropa.
+Felső|Top|Oberteil|Haut|Parte de arriba
+Alsó|Bottom|Unterteil|Bas|Parte de abajo
+Kabát|Coat|Mantel|Manteau|Abrigo
+Cipő|Shoes|Schuhe|Chaussures|Zapatos
+Nadrágok|Trousers|Hosen|Pantalons|Pantalones
+Ruhák|Dresses|Kleider|Robes|Vestidos
+Kabátok|Coats|Mäntel|Manteaux|Abrigos
+Engedd el a babán|Drop it on the mannequin|Auf der Figur loslassen|Lâche-le sur le mannequin|Suéltalo en el maniquí
+bolt kínálja|shops offer it|Shops bieten es an|boutiques le proposent|tiendas lo ofrecen
+Jelenleg nincs ajánlat.|No offers right now.|Derzeit keine Angebote.|Aucune offre pour le moment.|No hay ofertas ahora.
+Legolcsóbb|Cheapest|Am günstigsten|Le moins cher|Más barato
+Leggyorsabb|Fastest|Am schnellsten|Le plus rapide|Más rápido
+Legjobb értékelés|Top rated|Am besten bewertet|Mieux noté|Mejor valorado
+Még nincs rendelésed.|No orders yet.|Noch keine Bestellungen.|Aucune commande.|Aún no hay pedidos.
+A fizetési szolgáltató jelenleg nem elérhető.|Payment provider unavailable.|Zahlungsdienst nicht erreichbar.|Service de paiement indisponible.|Servicio de pago no disponible.
+A bankkártyás fizetéshez az üzemeltető Stripe-kulcsa szükséges.|The shop must configure Stripe to enable card payments.|Der Shop muss Stripe für Kartenzahlungen einrichten.|La boutique doit configurer Stripe pour les paiements par carte.|La tienda debe configurar Stripe para los pagos con tarjeta.
+Mintaajánlat csak tesztfizetéssel használható.|Sample offers support test payments only.|Beispielangebote erlauben nur Testzahlungen.|Les offres fictives nécessitent un paiement test.|Las ofertas de ejemplo solo admiten pagos de prueba.
+Sikeres fizetés. A rendelésedet rögzítettük.|Payment received. Your order is confirmed.|Zahlung erhalten. Bestellung bestätigt.|Paiement reçu. Commande enregistrée.|Pago recibido. Pedido confirmado.
+Fizetésre vár|Awaiting payment|Zahlung ausstehend|En attente de paiement|Pago pendiente
+Tovább a kártyás fizetéshez|Pay by card|Mit Karte bezahlen|Payer par carte|Pagar con tarjeta
+Belépés a fizetéshez|Sign in to pay|Zum Bezahlen anmelden|Se connecter pour payer|Inicia sesión para pagar`.split('\n')){const cols=line.split('|');nyelviTabla.set(cols[0],cols);}
 for(const line of `Vest top|Ujjatlan felső|Trägertop|Débardeur|Camiseta de tirantes
 Bra|Melltartó|BH|Soutien-gorge|Sujetador
 Underwear Tights|Harisnyanadrág|Strumpfhose|Collants|Medias
@@ -227,32 +365,15 @@ Hair ties|Hajgumik|Haargummis|Élastiques à cheveux|Coleteros
 Gloves|Kesztyű|Handschuhe|Gants|Guantes
 Night gown|Hálóing|Nachthemd|Chemise de nuit|Camisón
 Cardigan|Kardigán|Strickjacke|Gilet|Cárdigan
-Bootie|Bokacsizma|Stiefelette|Bottine|Botín
-Take everything off|Mindent levesz|Alles ausziehen|Tout enlever|Quitar todo
-Random outfit|Véletlen szett|Zufälliges Outfit|Tenue au hasard|Conjunto aleatorio
-You're wearing|Rajtad|Du trägst|Vous portez|Llevas puesto
-You're not wearing anything yet.|Még nincs rajtad semmi.|Du trägst noch nichts.|Vous ne portez encore rien.|Aún no llevas nada.
-Drop a garment here|Húzd ide a ruhát|Kleidung hierher ziehen|Déposez un vêtement ici|Suelta una prenda aquí
-No matches.|Nincs találat.|Keine Treffer.|Aucun résultat.|Sin resultados.
-Put on at least one piece first.|Előbb vegyél fel legalább egy ruhát.|Zieh zuerst mindestens ein Teil an.|Portez d'abord au moins une pièce.|Ponte al menos una prenda primero.
-Search your clothes|Keresés a ruháid között|Deine Kleidung durchsuchen|Rechercher vos vêtements|Buscar en tu ropa
-e.g. Weekend casual|pl. Hétvégi laza|z. B. Lässiges Wochenende|ex. Week-end décontracté|p. ej. Fin de semana
-Fitting room|Próbafülke|Umkleide|Cabine d'essayage|Probador
-Bottoms|Nadrág|Hose|Bas|Pantalón
-Shoes|Cipő|Schuhe|Chaussures|Zapatos
-Outerwear|Kabát|Jacke|Veste|Abrigo
-Tucked in|Betűrve|Eingesteckt|Rentré|Por dentro
-Save image ↓|Kép mentése ↓|Bild speichern ↓|Enregistrer l'image ↓|Guardar imagen ↓
-Skin tone|Bőrtónus|Hautton|Teint|Tono de piel
-Light skin|Világos bőr|Helle Haut|Peau claire|Piel clara
-Medium skin|Közepes bőr|Mittlere Haut|Peau moyenne|Piel media
-Brown skin|Barna bőr|Braune Haut|Peau brune|Piel morena
-Deep skin|Sötét bőr|Dunkle Haut|Peau foncée|Piel oscura`.split('\n')){const [en,hu,de,fr,es]=line.split('|');const values=[hu,en,de,fr,es];nyelviTabla.set(en,values);nyelviTabla.set(hu,values);}
+Bootie|Bokacsizma|Stiefelette|Bottine|Botín`.split('\n')){const [en,hu,de,fr,es]=line.split('|');const values=[hu,en,de,fr,es];nyelviTabla.set(en,values);nyelviTabla.set(hu,values);}
 function tr(value){const index=nyelvek.indexOf(nyelv);if(typeof value!=='string')return value;const basic=nyelviTabla.get(value)?.[index];if(basic)return basic;if(value.endsWith(' →'))return tr(value.slice(0,-2))+' →';if(value.startsWith('← '))return '← '+tr(value.slice(2));return value;}
 document.documentElement.lang=nyelvek.includes(nyelv)?nyelv:'hu';
+// Témaváltás: az új téma körben terül szét a gombtól (View Transitions API).
 const toggle=gomb('',()=>{
-  const dark=document.documentElement.dataset.theme!=='dark';
-  temaAlkalmaz(dark);
+  const dark=document.documentElement.dataset.theme!=='dark',gyoker=document.documentElement,r=toggle.getBoundingClientRect();
+  gyoker.style.setProperty('--vx',r.left+r.width/2+'px');gyoker.style.setProperty('--vy',r.top+r.height/2+'px');
+  gyoker.classList.add('tema-valtas');
+  simaValtas(()=>temaAlkalmaz(dark)).finally(()=>setTimeout(()=>gyoker.classList.remove('tema-valtas'),700));
   try{localStorage.setItem('ww-theme',dark?'dark':'light');}catch{}
 });
 toggle.id='themeToggle';toggle.className='theme-toggle';toggle.setAttribute('aria-label',tr('Sötét'));toggle.title=tr('Téma');

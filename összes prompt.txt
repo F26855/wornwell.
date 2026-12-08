@@ -27,5 +27,42 @@ Okay, I uploaded a TIFF file where you can see how to enable the dark mode. The 
 
 Kérlek csinálj az adatbázisból amit csináltál egy táblázatot mint olyat amit elküldtem
 
+Na csá, ezt a projektet kéne fixálni mível elég szar, kérlek nézz át minden kódot és minden egyes dolgot az oldalon hogy ne legyen bugos, a fő oldalon oldd meg hogy minden kép legyen jól méretezve, a legfőbb feladatunk ebben a projektben hogy a lehető legegyszerűbb kóodot használjuk, minden egszereüsítse le alap API-k ra kérlek!
 
+Ezt az egész Stripe fizetést vedd ki mindent belőle mert ez csak egy projekt amiben igazábol nem akarunk sose fizetni! Kérlek szépítsd az oldalt ezt még te claude csináltad de már nagyon más, valami kreatív dizájnt találj ki, rakj bele kisebb effekteket amik feldobják, kérdezz ha kell valami, a sötét módban is legyen több élet!
 
+amikor a fő oldalra spamelek akkor a wornwell. ki írás visszaugrál nagyra majd kisebbre ezt fixáld, a méret preferenciát dolgozd át teljesen tehát hogy kategorizáld pl nadrágbol mi nem kell minden egyes dologra, csináld meg hogy ha a menüben másik szinre nyomsz akkor egyből mutassa meg azt a színt, a szín váltás is legyen sokkal smooth-abb sokkal! Igazábol az egész menüt gondold ujra kérlek, a keresés a szűrést a profilt MINDENT, a profilképet lehessen változtatni ugy hogy az alapképedre rányomsz és oda lehessen feltölteni, azt rakd be hogy ha férfi vagy akkor női dolgokat ne dobjon fel ugyan ezt ha nő vagy akkor férfit ne! A legfőbb elgondoloásom az az hogy a webshop másodlagos a fő az a saját szettjeid, szóval a kezdő oldal az legyen hogy milyen szettjeid vannak és ma mit viselsz hogy azt le tudd jegyezni, mit akarsz a hétre tervezni, a barátaid mit hordanak ma és mit fognak, egy naptár ahova be lehessen jeygezni mit akarsz majd hordani, a barátaid fittjét értékelni az nap, és ehez még találj ki jó feature dolgokat amik ide illenek, plusz a színeket gondoljuk uijra teljesen kérelk!
+
+ja és a próbababa funkciót csináld meg sokkal jobbra meg a ruh ráhuzást is sokkal jobbra , a bolti ajánlatot is csináld meg jobban ahogy felvannak sorolva
+
+a cipőkre figyelj hogy ha egy pár van akkor ne mind a 2 az egyik lában legyen hanem külön ugye normlásian
+
+van olyan program githubon kívül amivel tudnánk egyszerre dolgozni rajta a többen?
+
+how to set up live share?
+
+nem indul el a server a node server.js el
+
+MySQL indítási hiba: ECONNREFUSED most ez
+
+MySQL indítási hiba: ETIMEDOUT
+
+it works thx
+
+fatal: could not create work tree dir 'wornwell.': Invalid argument
+
+töröld ki a zipeket és pushold fel azt ami ki van csomagolva
+
+push the one that is unpacked in the currently open folder
+
+most ami a githubos verzit miért nem tudom elinditani mint szerver?
+
+na már jo, most csináld meg a dark mode animációt megint smootra aztán pedig nézd át az összes kódót és egyszerüsíts rajta anélkül hogy bármi kárba menni a funkciók közül
+
+na renélem emlékszel a dizájnra amit legutóbb csináltál, mert most azt vissza kéne rakni, mind a többi jó effekttel, a design, mindent, amit csináltam, mert eltűntek, ebbe mosok bele. Csináld meg a fehér módot is jobbra, és a sötétet is arra, a lila színekre, az effektekre, amikor elvitted minden ezeket mind ragd vissza.
+
+Miután végeztél, töltsd fel GitHubra azzal a címmel, hogy változtattál sok a dizájnnal kapcsolatban.
+
+azokat a promptokat, amiket most megadtam, azokat mind írd bele a txt fájlba, amit megtalálsz ott, ami az összes prompt.txt. És azt is nyilván küld fel.
+
+asszett összerakó próbababával ne szórakozz, az maradjon, most nagyon jól működik.

@@ -5,7 +5,7 @@ oldal(async()=>{
   const chosenSizes=new Map();
   async function rajz(){
     const lista=kulcs?[await api('szettek/'+encodeURIComponent(kulcs))]:await api('szettek');
-    elem('title').textContent=kulcs?'Megosztott szett':'Mentett szettek';
+    elem('title').textContent=tr(kulcs?'Megosztott szett':'Szettjeim');
     const p=elem('looks');p.replaceChildren();
     for(const s of lista){
       const ds=JSON.parse(s.Darabok),c=uj('article',undefined,'look');
@@ -15,6 +15,11 @@ oldal(async()=>{
       info.append(palette,uj('p',ds.map(d=>d.nev).join(' · ')),uj('p',s.Szavazat?'★ '+Number(s.Atlag).toFixed(1)+' / 5 · '+s.Szavazat+' értékelés':'Még nincs értékelés.'));
       const url=location.origin+'/szettek.html?id='+s.Kulcs;
       info.append(gomb('Link másolása',async()=>{try{await navigator.clipboard.writeText(url);uzenet('Link másolva.');}catch{const input=uj('input');input.value=url;info.append(input);input.select();}}));
+      if(fiok && fiok.id===s.Tulaj){
+        const viselem=gomb(tr('Ma ezt viselem'),vedett(async()=>{await api('naplo/'+MA,'PUT',{darabok:ds.map(d=>({id:d.id,hely:d.hely}))});uzenet(tr('Elmentve a naptáradba.'));}));
+        const tervez=link(tr('Betervezem a naptárba')+' →','/naptar.html');
+        info.append(viselem,tervez);
+      }
       if(fiok && fiok.id!==s.Tulaj){
         const r=uj('div',undefined,'rating');
         const buttons=[];const current=Number(s.SajatPont)||0;

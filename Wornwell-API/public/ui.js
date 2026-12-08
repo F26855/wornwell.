@@ -1,4 +1,7 @@
 const link = (nev, href) => { const a=uj('a',nev); a.href=href; return a; };
+// Napok helyi idő szerint, ÉÉÉÉ-HH-NN alakban (ez a naptár és a napló kulcsa).
+const napKulcs = d => d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const MA = napKulcs(new Date());
 const urlId = () => new URLSearchParams(location.search).get('id');
 let ajanlatok=[];
 let listaim=[];
@@ -17,15 +20,14 @@ function ajanlat(t) {
   return offersFor(t)[0] || {Ar:eladasiAr(t),Bolt:'Wornwell',Minta:1};
 }
 function hely(t){return ruhareteg(t.Tipus||t.Kategoria);}
-function foto(src,alt) {const img=uj('img');img.alt=alt;if(src)img.src=src;return img;}
-function paletta(szin='') {
-  if (/kék|indig/i.test(szin)) return 'blue';
-  if (/piros|vörös/i.test(szin)) return 'red';
-  if (/zöld|olíva/i.test(szin)) return 'green';
-  if (/fehér|világos/i.test(szin)) return 'cream';
-  if (/homok|barna/i.test(szin)) return 'sand';
-  return 'graphite';
+// Egy termékből a próbababán viselhető darab.
+function darab(t){return {id:t.TermekID,hely:hely(t),tipus:t.Tipus,meret:t.Meret,minta:t.MintaTipus,stilus:t.Stilus,nev:t.Cim,kep:t.Kep,szin:t.Szin};}
+function sajatRuhak(){return termekek.filter(t=>listaim.some(s=>s.Lista==='sajat' && s.TermekID===t.TermekID));}
+function avatarKep(id,nev){
+  const span=uj('span',nev.slice(0,1).toUpperCase(),'chat-avatar');span.title=nev;
+  const kep=foto('/api/profilkep/'+id,'');kep.onerror=()=>kep.remove();span.append(kep);return span;
 }
+function foto(src,alt) {const img=uj('img');img.alt=alt;if(src)img.src=src;return img;}
 function baba(darabok,levesz,opts){return illustracio(darabok,true,levesz,opts);}
 function vedett(fn) {return async (...args)=>{try {await fn(...args);} catch(e){uzenet(e.message,true);}};}
 function accountMenuFrissit() {
@@ -102,5 +104,66 @@ function kosarRajz(){
 }
 trigger.onclick=vedett(async()=>{if(dialog.hidden)await kosarNyit();else dialog.close();});document.addEventListener('pointerdown',e=>{if(!e.composedPath().includes(wrap))dialog.close();});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!dialog.hidden){dialog.close();trigger.focus();}});
 if(location.pathname==='/stab.html')oldal(()=>{});
+
+// Globális keresés: oldalak, szettek, barátok és termékek egy helyen (Ctrl+K vagy /).
+const kereso=uj('dialog',undefined,'kereso');
+const keresoMezo=uj('input'),keresoLista=uj('ul');
+keresoMezo.type='search';keresoMezo.autocomplete='off';keresoMezo.placeholder='Oldal, szett, barát vagy termék…';keresoMezo.setAttribute('aria-label','Keresés');
+keresoLista.setAttribute('role','listbox');
+kereso.append(keresoMezo,keresoLista,uj('p','↑ ↓ · Enter · Esc','kereso-tipp'));document.body.append(kereso);
+const OLDALAK=[['Ma','/'],['Naptár','/naptar.html'],['Szettjeim','/szettek.html'],['Set Deck','/deck.html'],['Barátok','/baratok.html'],['Bolt','/bolt.html'],['Kedvencek','/kedvencek.html'],['Profilom','/profil.html'],['Rendeléseim','/profil.html#rendelesek']];
+let keresoAdat=null,talalatok=[],kijelolt=0;
+function keresoRajz(){
+  const q=keresoMezo.value.trim().toLowerCase();
+  const egyezik=(...mezok)=>mezok.some(v=>v&&(String(v).toLowerCase().includes(q)||String(tr(v)).toLowerCase().includes(q)));
+  talalatok=OLDALAK.filter(([nev])=>!q||egyezik(nev)).map(([nev,href])=>({csoport:'Oldalak',nev:tr(nev),href}));
+  if(q&&keresoAdat){
+    for(const s of keresoAdat.szettek)if(egyezik(s.Nev))talalatok.push({csoport:'Szettjeim',nev:s.Nev,href:'/szettek.html?id='+s.Kulcs});
+    for(const b of keresoAdat.baratok)if(egyezik(b.nev))talalatok.push({csoport:'Barátok',nev:b.nev,href:'/baratok.html'});
+    const latott=new Set();
+    for(const t of termekek){
+      if(latott.size>=8)break;
+      if(latott.has(modelKey(t))||!ajanlhato(t)||!offersFor(t).length||!egyezik(t.Cim,t.Marka,t.Tipus))continue;
+      latott.add(modelKey(t));talalatok.push({csoport:'Bolt',nev:t.Cim,info:[t.Marka,tr(t.Tipus)].filter(Boolean).join(' · '),href:'/termek.html?id='+t.TermekID,kep:t.Kep});
+    }
+  }
+  kijelolt=Math.min(kijelolt,Math.max(0,talalatok.length-1));
+  keresoLista.replaceChildren();let csoport;
+  talalatok.forEach((x,i)=>{
+    if(x.csoport!==csoport){csoport=x.csoport;keresoLista.append(uj('li',tr(csoport),'kereso-csoport'));}
+    const a=link('',x.href);a.id='talalat'+i;a.setAttribute('role','option');
+    if(x.kep){const img=foto(x.kep,'');img.loading='lazy';img.onerror=()=>img.remove();a.append(img);}
+    a.append(uj('span',x.nev));if(x.info)a.append(uj('small',x.info));
+    a.onmousemove=()=>{if(kijelolt!==i){kijelolt=i;jelol();}};
+    const li=uj('li');li.append(a);keresoLista.append(li);
+  });
+  if(!talalatok.length)keresoLista.append(uj('li',tr('Nincs találat.'),'kereso-csoport'));
+  jelol();
+}
+function jelol(){
+  for(const a of keresoLista.querySelectorAll('[role=option]'))a.setAttribute('aria-selected',String(a.id==='talalat'+kijelolt));
+  keresoLista.querySelector('[aria-selected=true]')?.scrollIntoView({block:'nearest'});
+}
+async function keresoNyit(){
+  if(kereso.open)return;
+  keresoMezo.value='';kijelolt=0;keresoRajz();kereso.showModal();
+  if(keresoAdat)return;
+  try {
+    if(!offersById.size)await adatok();
+    const [szettek,baratok]=fiok?await Promise.all([api('szettek'),api('baratok')]):[[],[]];
+    keresoAdat={szettek,baratok:baratok.filter(b=>b.Elfogadva)};
+  } catch { keresoAdat={szettek:[],baratok:[]}; }
+  if(kereso.open)keresoRajz();
+}
+keresoMezo.oninput=()=>{kijelolt=0;keresoRajz();};
+keresoMezo.onkeydown=e=>{
+  if((e.key==='ArrowDown'||e.key==='ArrowUp')&&talalatok.length){e.preventDefault();kijelolt=(kijelolt+(e.key==='ArrowDown'?1:-1)+talalatok.length)%talalatok.length;jelol();}
+  if(e.key==='Enter'&&talalatok[kijelolt]){e.preventDefault();kereso.close();location.href=talalatok[kijelolt].href;}
+};
+kereso.onclick=e=>{if(e.target===kereso)kereso.close();};
+elem('keresoNyit').onclick=keresoNyit;
+document.addEventListener('keydown',e=>{
+  if((e.key==='k'&&(e.ctrlKey||e.metaKey))||(e.key==='/'&&!e.target.closest('input,textarea,select,[contenteditable]'))){e.preventDefault();keresoNyit();}
+});
 
 

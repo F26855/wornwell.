@@ -2,73 +2,53 @@
 <html lang="hu">
 <head>
   <meta charset="utf-8">
+  <link rel="preload" href="/fonts/586e5da7-7dc7-4214-8e71-f4bb0ca84693.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/9a81f326-07c4-45dc-932a-f6a3928a7534.woff2" as="font" type="font/woff2" crossorigin>
   <script src="/tema.js"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Kollekció | Wornwell</title>
+  <title>Ma | Wornwell</title>
   <link rel="stylesheet" href="/style.css">
   <script defer src="/script.js"></script>
-  <script defer src="/locale.js"></script><script defer src="/szabas.js"></script><script defer src="/felvetel.js"></script><script defer src="/atelier.js"></script><script defer src="/ui.js"></script>
-<link rel="stylesheet" href="/eredeti.css"><link rel="stylesheet" href="/studio.css"><link rel="stylesheet" href="/atelier.css"></head>
+  <script defer src="/locale.js"></script><script defer src="/szabas.js"></script><script defer src="/felvetel.js"></script><script defer src="/atelier.js"></script><script defer src="/ui.js"></script><script defer src="/szettnaplo.js"></script>
+<link rel="stylesheet" href="/eredeti.css"></head>
 <body>
-  <header><nav aria-label="Főmenü"><a class="brand" href="/">wornwell<span>.</span></a><a href="/#kollekcio">Kollekció</a><a href="/deck.html">Set Deck</a><a href="/szettek.html">Mentett szettek</a><a href="/kedvencek.html">Kedvencek</a><a href="/baratok.html">Barátok</a><button type="button" class="bag" id="cartOpen">Kosár <b id="darab">0</b></button><div class="account"><a id="fiokLink" href="/belepes.html">Belépés</a><div id="accountMenu" hidden><a href="/profil.html#rendelesLista">Rendeléseim</a><a href="/beallitasok.html">Profilbeállítások</a><a href="/profil.html">Fiókom</a><a id="adminNav" href="/private/admin/" hidden>Rendszerkezelés</a><button id="kilepNav">Kijelentkezés</button></div></div></nav></header>
-  <main><p id="uzenet" role="status" hidden></p><section id="eredeti" hidden class="pinboard-1">
-    <div class="pinboard-2">
-
-      <div class="pinboard-3">
-        <p class="pinboard-4">
-          <span aria-hidden="true" class="pinboard-5"></span>
-          Wornwell · Set Deck
-        </p>
-        <h1 class="pinboard-6">Wear what you own — <em class="pinboard-7">well.</em></h1>
-        <p class="pinboard-8">Hasonlítsd össze a boltok árait, majd próbáld össze a saját ruháidat a Set Deck próbababáján.</p>
-        <div class="pinboard-9">
-          <a href="/deck.html" class="pinboard-10">
-            Összeállítom a szettem
-            <span aria-hidden="true" class="pinboard-11">→</span>
-          </a>
-          <p class="pinboard-12"></p>
-        </div>
-        <p class="pinboard-13">Munkára, hétvégére és esti programokra.</p>
+  <header><nav aria-label="Főmenü"><a class="brand" href="/">wornwell<span>.</span></a><div class="menu"><a href="/">Ma</a><a href="/naptar.html">Naptár</a><a href="/szettek.html">Szettjeim</a><a href="/baratok.html">Barátok</a><a href="/bolt.html">Bolt</a></div><button type="button" class="icon-btn" id="keresoNyit" aria-label="Keresés" title="Keresés (Ctrl+K)"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button><button type="button" class="bag" id="cartOpen">Kosár <b id="darab">0</b></button><div class="account"><a id="fiokLink" href="/belepes.html">Belépés</a><div id="accountMenu" hidden><a href="/profil.html">Profilom</a><a href="/kedvencek.html">Kedvencek</a><a href="/profil.html#rendelesek">Rendeléseim</a><a id="adminNav" href="/private/admin/" hidden>Rendszerkezelés</a><button id="kilepNav">Kijelentkezés</button></div></div></nav></header>
+  <main><p id="uzenet" role="status" hidden></p><section id="eredeti" hidden>
+    <div class="hero">
+      <div class="hero-text">
+        <p class="kicker"><span aria-hidden="true"></span>Wornwell · Szettnapló</p>
+        <h1>Wear what you own — <em>well.</em></h1>
+        <p class="lead">Jegyezd fel, mit viselsz ma, tervezd meg a heted, és nézd meg, mit hordanak a barátaid.</p>
+        <a href="/belepes.html" class="cta">Kezdjük <span aria-hidden="true">→</span></a>
+        <p class="note">A bolt csak a hiányzó darabokhoz kell.</p>
       </div>
-
-      <figure class="pinboard-14">
-        <div class="pinboard-15">
-          <ul aria-label="Wardrobe pieces" class="pinboard-16">
-            <li class="pinboard-17">
-              <span aria-hidden="true" class="pinboard-18"></span>
-              <img class="pin-photo" alt="">
-              <p class="pinboard-19">01 · Ing</p>
-            </li>
-            <li class="pinboard-20">
-              <span aria-hidden="true" class="pinboard-21"></span>
-              <img class="pin-photo" alt="">
-              <p class="pinboard-22">02 · Farmer</p>
-            </li>
-            <li class="pinboard-23">
-              <span aria-hidden="true" class="pinboard-24"></span>
-              <img class="pin-photo" alt="">
-              <p class="pinboard-25">03 · Sneaker</p>
-            </li>
+      <figure>
+        <div class="board-row">
+          <ul class="pins" aria-label="Ruhadarabok">
+            <li><img alt=""><p>01</p></li>
+            <li><img alt=""><p>02</p></li>
+            <li><img alt=""><p>03</p></li>
           </ul>
-
-          <div class="pinboard-26">
-            <span aria-hidden="true" class="pinboard-27"></span>
-            <div class="pinboard-28">
-              <span aria-hidden="true" class="pinboard-29"></span>
-              <div class="pinboard-30">
+          <div class="hanger">
+            <div class="tilt">
+              <div class="hanger-card">
                 <div id="heroBaba"></div>
-                <div class="pinboard-31">
-                  <p class="pinboard-32">Mai összeállítás</p>
-                  <p class="pinboard-33">3 darab</p>
-                </div>
+                <div class="hanger-foot"><p>Mai összeállítás</p><p>3 darab</p></div>
               </div>
             </div>
           </div>
         </div>
-        <figcaption class="pinboard-34">
-          <span>Három darab a kollekcióból</span>
-          <span class="pinboard-35">Set Deck</span>
-        </figcaption>
+        <figcaption><span>Három darab a kollekcióból</span><span>Set Deck</span></figcaption>
       </figure>
     </div>
-  </section><section id="kollekcio"><div class="heading"><h1 id="cim">Kollekció</h1><label>Rendezés<select id="sort"><option value="id">Kiemelt</option><option value="up">Ár szerint növekvő</option><option value="down">Ár szerint csökkenő</option></select></label></div><div class="shop-layout"><aside class="filters-side"><label>Keresés<input type="search" id="search" placeholder="Név vagy márka"></label><label>Kategória<select id="cat"></select></label><label>Szín<select id="color"></select></label><label>Legmagasabb ár (Ft)<input id="max" type="number" min="0"></label></aside><div id="cards" class="grid"></div></div></section></main><footer><a class="brand" href="/">wornwell.</a><a href="/stab.html">Stáblista</a></footer><script defer src="/katalogus.js"></script></body></html>
+    <div class="marquee" aria-hidden="true"><div><span>Wear what you own</span><b>✂</b><span>Ma ezt viselem</span><b>✂</b><span>Naptár</span><b>✂</b><span>Szettjeim</span><b>✂</b><span>Barátok</span><b>✂</b><span>Set Deck</span><b>✂</b><span>Wear what you own</span><b>✂</b><span>Ma ezt viselem</span><b>✂</b><span>Naptár</span><b>✂</b><span>Szettjeim</span><b>✂</b><span>Barátok</span><b>✂</b><span>Set Deck</span><b>✂</b></div></div>
+  </section><section id="ma" hidden>
+    <div class="ma-fej"><div><p class="kicker"><span aria-hidden="true"></span><span id="maiNap"></span></p><h1 id="udv">Szia!</h1></div><span id="sorozat" class="sorozat" hidden></span></div>
+    <div class="ma-racs">
+      <article class="panel ma-kartya" id="maKartya"></article>
+      <section class="panel"><div class="heading"><h2>A heted</h2><a href="/naptar.html">Naptár →</a></div><div id="het" class="het"></div></section>
+    </div>
+    <section class="panel"><div class="heading"><h2>Barátaid ma</h2><a href="/baratok.html">Barátok →</a></div><div id="baratokMa" class="barat-racs"></div><h3>Ezt tervezik a héten</h3><div id="baratTervek" class="tervek"></div></section>
+    <section class="panel"><div class="heading"><h2>Szettjeid</h2><a href="/deck.html">+ Új szett</a></div><div id="szettSor" class="szett-sor"></div></section>
+    <section class="panel"><h2>Ötletek a gardróbodból</h2><div class="otletek"><div><h3>Rég nem hordtad</h3><div id="regNem" class="mini-racs"></div></div><div><h3>A legtöbbet hordott darabjaid</h3><ol id="kedvencDarabok" class="toplista"></ol></div></div></section>
+  </section></main><footer><a class="brand" href="/">wornwell<span>.</span></a><a href="/stab.html">Stáblista</a></footer><script defer src="/kezdo.js"></script></body></html>
