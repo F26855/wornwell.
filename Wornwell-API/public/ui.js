@@ -44,6 +44,7 @@ function accountMenuFrissit() {
   document.addEventListener('click',e=>{if(!e.target.closest('.account'))zar();});
   document.addEventListener('keydown',e=>{if(e.key==='Escape')zar();});
   elem('adminNav').hidden=!fiok.admin;
+  ertesitesekIndit();
   elem('kilepNav').onclick=vedett(async()=>{await api('auth/logout','POST');sessionStorage.removeItem('wornwell-kosar');location.href='/';});
 }
 
@@ -167,3 +168,77 @@ document.addEventListener('keydown',e=>{
 });
 
 
+
+// Értesítések: harang a fejlécben, olvasatlan-számláló és lenyíló lista. Félpercenként frissül.
+function ertesitesekIndit(){
+  if(elem('ertesitesNyit'))return;
+  const IKON={barat:'👋',uzenet:'💬',ertekeles:'★',rendeles:'📦'};
+  const tarto=uj('div',undefined,'ertesites-wrap');
+  const harang=uj('button',undefined,'icon-btn ertesites-gomb');harang.type='button';harang.id='ertesitesNyit';
+  harang.setAttribute('aria-label',tr('Értesítések'));harang.title=tr('Értesítések');harang.setAttribute('aria-expanded','false');
+  harang.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.6 2H4.4L6 16Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+  const szam=uj('b','','ertesites-szam');szam.hidden=true;harang.append(szam);
+  const panel=uj('section',undefined,'ertesites-drop');panel.hidden=true;panel.setAttribute('aria-label',tr('Értesítések'));
+  tarto.append(harang,panel);elem('cartOpen').closest('.cart-wrap').before(tarto);
+  let adat={lista:[],olvasatlan:0},fut=false;
+  const ido=d=>{
+    const mp=(Date.now()-new Date(d))/1000;
+    if(mp<60)return tr('most');
+    const rtf=new Intl.RelativeTimeFormat(document.documentElement.lang,{numeric:'auto'});
+    if(mp<3600)return rtf.format(-Math.round(mp/60),'minute');
+    if(mp<86400)return rtf.format(-Math.round(mp/3600),'hour');
+    return rtf.format(-Math.round(mp/86400),'day');
+  };
+  function szamlalo(){
+    const n=adat.olvasatlan;szam.hidden=!n;szam.textContent=n>9?'9+':String(n);
+    harang.classList.toggle('van-uj',n>0);
+    harang.setAttribute('aria-label',tr('Értesítések')+(n?' ('+n+')':''));
+  }
+  function rajz(){
+    panel.replaceChildren();
+    const fej=uj('div',undefined,'ertesites-fej');fej.append(uj('h2',tr('Értesítések')));
+    const mind=gomb(tr('Mind olvasott'),vedett(async()=>{await api('ertesitesek/olvasva','POST',{});adat.lista.forEach(x=>x.Olvasva=1);adat.olvasatlan=0;szamlalo();rajz();}));
+    mind.className='link-gomb';mind.disabled=!adat.olvasatlan;fej.append(mind);panel.append(fej);
+    const ul=uj('ul');
+    for(const x of adat.lista){
+      const li=uj('li');const a=link('',x.Link||'#');a.className='ertesites'+(x.Olvasva?'':' uj');
+      a.append(uj('span',IKON[x.Tipus]||'•','ertesites-ikon'));
+      const t=uj('span',undefined,'ertesites-szoveg');t.append(uj('span',x.Szoveg),uj('small',ido(x.Datum)));a.append(t);
+      a.onclick=async e=>{
+        if(x.Olvasva)return;
+        e.preventDefault();
+        await api('ertesitesek/olvasva','POST',{id:x.ID}).catch(()=>{});
+        if(x.Link)location.href=x.Link;else{x.Olvasva=1;adat.olvasatlan--;szamlalo();rajz();}
+      };
+      li.append(a);ul.append(li);
+    }
+    if(!adat.lista.length)ul.append(uj('li',tr('Nincs értesítésed.'),'ures'));
+    panel.append(ul);
+    if(adat.lista.some(x=>x.Olvasva)){
+      const torol=gomb(tr('Olvasottak törlése'),vedett(async()=>{await api('ertesitesek','DELETE');adat.lista=adat.lista.filter(x=>!x.Olvasva);rajz();}));
+      torol.className='link-gomb ertesites-torol';panel.append(torol);
+    }
+  }
+  async function frissit(){
+    if(fut||document.hidden)return;fut=true;
+    try{
+      const friss=await api('ertesitesek');
+      // Új értesítésnél a harang megrezzen.
+      if(friss.olvasatlan>adat.olvasatlan&&adat.lista.length){harang.classList.remove('rezeg');void harang.offsetWidth;harang.classList.add('rezeg');}
+      adat=friss;szamlalo();if(!panel.hidden)rajz();
+    }catch{}finally{fut=false;}
+  }
+  function zar(){panel.hidden=true;harang.setAttribute('aria-expanded','false');}
+  harang.onclick=async()=>{
+    if(!panel.hidden)return zar();
+    dialog.close();elem('accountMenu').hidden=true;
+    rajz();panel.hidden=false;harang.setAttribute('aria-expanded','true');
+    await frissit();rajz();
+  };
+  document.addEventListener('pointerdown',e=>{if(!e.composedPath().includes(tarto))zar();});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden){zar();harang.focus();}});
+  document.addEventListener('visibilitychange',frissit);
+  frissit();
+  const idozito=setInterval(frissit,30000);
+  window.addEventListener('pagehide',()=>clearInterval(idozito),{once:true});
+}

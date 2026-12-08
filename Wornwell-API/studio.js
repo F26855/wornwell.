@@ -89,9 +89,10 @@ module.exports = function studio(app, db, env, belepve, hiba, admin) {
   app.post('/api/szettek/:kulcs/pont', belepve, async (req,res) => {
     const pont = req.body.pont;
     if (!Number.isInteger(pont) || pont<1 || pont>5) hiba(400,'Válassz 1–5 csillagot.');
-    const [s] = await rows('SELECT ID,Tulaj FROM ww_szettek WHERE Kulcs=?',[req.params.kulcs]);
+    const [s] = await rows('SELECT ID,Tulaj,Nev,Kulcs FROM ww_szettek WHERE Kulcs=?',[req.params.kulcs]);
     if (!s || s.Tulaj===req.session.user.id) hiba(400,'Más felhasználó szettjét értékelheted.');
     await rows('INSERT INTO ww_szavazat VALUES (?,?,?) ON DUPLICATE KEY UPDATE Pont=VALUES(Pont)',[s.ID,req.session.user.id,pont]);
+    await app.locals.ertesit(s.Tulaj,'ertekeles',req.session.user.nev+' '+'★'.repeat(pont)+' értékelést adott a(z) „'+s.Nev+'” szettedre.','/szettek.html?id='+s.Kulcs,'szavazat:'+s.ID+':'+req.session.user.id);
     res.json({ok:true});
   });
 
@@ -112,8 +113,15 @@ module.exports = function studio(app, db, env, belepve, hiba, admin) {
     const [f]=await rows('SELECT FelhasznaloID AS id FROM felhasznalok WHERE Felhasznalonev=?',[String(req.body.nev || '')]);
     if (!f || f.id===id) hiba(400,'Adj meg egy másik, regisztrált felhasználónevet.');
     const b=await baratok(id,f.id);
-    if (!b) await rows('INSERT INTO ww_barat (Elso,Masodik,Kero) VALUES (?,?,?)',[Math.min(id,f.id),Math.max(id,f.id),id]);
-    else if (b.Kero!==id) await rows('UPDATE ww_barat SET Elfogadva=1 WHERE Elso=? AND Masodik=?',[b.Elso,b.Masodik]);
+    const nev=req.session.user.nev;
+    if (!b) {
+      await rows('INSERT INTO ww_barat (Elso,Masodik,Kero) VALUES (?,?,?)',[Math.min(id,f.id),Math.max(id,f.id),id]);
+      await app.locals.ertesit(f.id,'barat',nev+' barátnak jelölt.','/baratok.html?kerelmek=1','jeloles:'+id);
+    }
+    else if (b.Kero!==id && !b.Elfogadva) {
+      await rows('UPDATE ww_barat SET Elfogadva=1 WHERE Elso=? AND Masodik=?',[b.Elso,b.Masodik]);
+      await app.locals.ertesit(f.id,'barat',nev+' elfogadta a barátjelölésedet.','/baratok.html?barat='+id,'elfogadta:'+id);
+    }
     res.json({ok:true});
   });
   async function baratKell(req) {
@@ -133,6 +141,8 @@ module.exports = function studio(app, db, env, belepve, hiba, admin) {
     let szoveg=String(req.body.szoveg || '').trim();
     if (!szoveg || szoveg.length>5000) hiba(400,'Az üzenet 1–5000 karakter lehet.');
     await rows('INSERT INTO ww_uzenet (Kitol,Kinek,Szoveg) VALUES (?,?,?)',[req.session.user.id,b,szoveg]);
+    const elonezet=szoveg.length>60?szoveg.slice(0,60)+'…':szoveg;
+    await app.locals.ertesit(b,'uzenet',req.session.user.nev+': '+elonezet,'/baratok.html?barat='+req.session.user.id,'uzenet:'+req.session.user.id);
     res.status(201).json({ok:true});
   });
   require('./fizetes')(app,db,env,belepve,hiba);

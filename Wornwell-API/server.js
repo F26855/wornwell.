@@ -199,6 +199,15 @@ app.patch('/api/admin/rendelesek/:id', admin, async (req, res) => {
   if (!['Feldolgozás alatt','Átvehető','Átvéve'].includes(statusz)) hiba(400, 'Érvénytelen rendelési állapot.');
   const [row] = await db.execute('UPDATE rendelesek SET Statusz=? WHERE RendelesID=? AND Statusz NOT IN (\'Fizetésre vár\',\'Fizetés lejárt\')', [statusz,req.params.id]);
   if (!row.affectedRows) hiba(404, 'Nincs ilyen rendelés.');
+  if (row.changedRows) {
+    const [[r]] = await db.execute('SELECT FelhasznaloID FROM rendelesek WHERE RendelesID=?', [req.params.id]);
+    const szoveg = {
+      'Átvehető': 'Megérkeztek a ruháid, átveheted őket!',
+      'Átvéve': 'Átvetted a rendelésed. Jó viselést!',
+      'Feldolgozás alatt': 'A rendelésed feldolgozás alatt van.'
+    }[statusz];
+    await app.locals.ertesit(r.FelhasznaloID, 'rendeles', szoveg + ' (#' + req.params.id + ' rendelés)', '/profil.html#rendelesek', (statusz === 'Átvehető' ? 'erkezett:' : 'rendeles:') + req.params.id);
+  }
   res.json({ message: 'Rendelés frissítve.' });
 });
 
@@ -230,6 +239,7 @@ app.post('/api/gardrob', belepve, async (req, res) => {
   res.json({ message: 'Gardrób mentve.' });
 });
 
+app.locals.ertesit = require('./ertesites')(app, db, belepve, hiba);
 require('./studio')(app, db, env, belepve, hiba, admin);
 require('./naplo')(app, db, belepve, hiba);
 

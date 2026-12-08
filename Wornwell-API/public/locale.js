@@ -227,6 +227,10 @@ Kattints egy napra: jegyezd fel, mit viseltél, vagy tervezd meg előre. A kis a
 van szett|outfit logged|Outfit eingetragen|tenue notée|conjunto anotado
 Elmentve a naptáradba.|Saved to your calendar.|In deinem Kalender gespeichert.|Enregistré dans ton calendrier.|Guardado en tu calendario.
 Bezárás|Close|Schließen|Fermer|Cerrar
+Értesítések|Notifications|Benachrichtigungen|Notifications|Notificaciones
+Mind olvasott|Mark all read|Alle gelesen|Tout marquer comme lu|Marcar todo como leído
+Olvasottak törlése|Clear read|Gelesene löschen|Effacer les lus|Borrar leídas
+Nincs értesítésed.|No notifications yet.|Keine Benachrichtigungen.|Aucune notification.|No tienes notificaciones.
 Betervezem|Plan it|Einplanen|Planifier|Planificar
 Válassz egy szettet, vagy dobj egyet!|Pick an outfit or roll one!|Wähle ein Outfit oder würfle eins!|Choisis une tenue ou tire-en une !|¡Elige un conjunto o sortea uno!
 Még nincs mentett szetted.|No saved outfits yet.|Noch keine gespeicherten Outfits.|Aucune tenue enregistrée.|Aún no tienes conjuntos guardados.
@@ -383,7 +387,7 @@ document.querySelector('nav .account')?.before(toggle);
 {
   function translate(node){
     if(node.nodeType===3){
-      if(node.parentElement?.closest('.bubble,.thread-text,#partner,#me,script,style,svg'))return;
+      if(node.parentElement?.closest('.bubble,.thread-text,#partner,#me,.ertesites-szoveg,script,style,svg'))return;
       const key=node.data.trim(),out=tr(key);if(key!==out)node.data=node.data.replace(key,out);return;
     }
     if(node.nodeType!==1||node.matches('script,style,svg'))return;

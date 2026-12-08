@@ -95,9 +95,14 @@ oldal(async () => {
   for(const s of sets) elem('shared').add(new Option(s.Nev,s.Kulcs));
   elem('sharelook').disabled=!sets.length;
   elem('sharelook').onclick=vedett(async()=>{await kuld('/szettek.html?id='+elem('shared').value);elem('attachPanel').hidden=true;});
+  // Értesítésből érkezve: ?kerelmek=1 a kéréseket, ?barat=ID az adott beszélgetést nyitja meg.
+  const cel=new URLSearchParams(location.search);
+  if(cel.has('kerelmek'))keresek=true;
   await baratLista();
+  const kert=kapcsolatok.find(f=>f.Elfogadva && String(f.id)===cel.get('barat'));
   const first=kapcsolatok.find(f=>f.Elfogadva);
-  if(first && window.innerWidth>700)await megnyit(first);
+  if(kert)await megnyit(kert);
+  else if(first && !keresek && window.innerWidth>700)await megnyit(first);
   const timer=setInterval(async()=>{
     if(document.hidden || frissul)return;
     frissul=true;
