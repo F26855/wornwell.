@@ -14,12 +14,15 @@ oldal(async()=>{
       for(const color of new Set(ds.map(d=>d.szin))){const chip=swatch(color);palette.append(chip);}
       info.append(palette,uj('p',ds.map(d=>d.nev).join(' · ')),uj('p',s.Szavazat?'★ '+Number(s.Atlag).toFixed(1)+' / 5 · '+s.Szavazat+' értékelés':'Még nincs értékelés.'));
       const url=location.origin+'/szettek.html?id='+s.Kulcs;
-      info.append(gomb('Link másolása',async()=>{try{await navigator.clipboard.writeText(url);uzenet('Link másolva.');}catch{const input=uj('input');input.value=url;info.append(input);input.select();}}));
+      const muveletek=uj('div',undefined,'look-actions');
+      const masol=gomb('Link másolása',async()=>{try{await navigator.clipboard.writeText(url);uzenet('Link másolva.');}catch{const input=uj('input');input.value=url;info.append(input);input.select();}});masol.className='secondary';
       if(fiok && fiok.id===s.Tulaj){
         const viselem=gomb(tr('Ma ezt viselem'),vedett(async()=>{await api('naplo/'+MA,'PUT',{darabok:ds.map(d=>({id:d.id,hely:d.hely}))});uzenet(tr('Elmentve a naptáradba.'));}));
         const tervez=link(tr('Betervezem a naptárba')+' →','/naptar.html');
-        info.append(viselem,tervez);
+        tervez.classList.add('look-plan');
+        muveletek.append(viselem,tervez);
       }
+      muveletek.append(masol);info.append(muveletek);
       if(fiok && fiok.id!==s.Tulaj){
         const r=uj('div',undefined,'rating');
         const buttons=[];const current=Number(s.SajatPont)||0;

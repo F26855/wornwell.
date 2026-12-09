@@ -135,7 +135,7 @@ function kivag(img,holes){
     c.getContext('2d').drawImage(canvas,left+sx,top,sw,ch,0,0,sw,ch);
     return {src:c.toDataURL('image/png'),w:sw,h:ch,canvas:c};
   };
-  const result=part(0,cw);
+  const result=part(0,cw);result.fill=kept/(cw*ch);
   // Cipőpár felismerése: a kép középső sávjában üres oszlop választja el a két darabot.
   const cols=new Uint16Array(cw);
   for(let y=top;y<=bottom;y++)for(let x=left;x<=right;x++)if(px[(y*w+x)*4+3]>=40)cols[x-left]++;
@@ -260,11 +260,15 @@ function illustracio(pieces, withBody, remove, opts={}){
     if(typeof viselet==='function'&&['felso','kabat','dress','also'].includes(slot)){
       const v=viseletAllapot(d);
       if(v){
-        const holder=node('g',{transform:'translate('+100*(1-factor)+' 0) scale('+factor+' 1)',class:'worn'},g);
+        // A testre hajlított darab nem lehet keskenyebb a testnél, különben kilátszik a kar.
+        const f=Math.max(1,factor);
+        const holder=node('g',{transform:'translate('+100*(1-f)+' 0) scale('+f+' 1)',class:'worn'},g);
         node('image',{href:v.src,x:v.x,y:v.y,width:v.w,height:v.h,preserveAspectRatio:'none'},holder);
         return true;
       }
       if(v===undefined)viselet(d).then(r=>{if(r&&redraw)redraw();});
+      // Ha a fotót nem sikerült ráhajlítani, a lapos fotó helyett a rajzolt változat jelenik meg.
+      if(v===null)return false;
     }
     if(slot==='cipo'){
       // Bal és jobb láb: cipőpárnál a két fél, egy darabnál tükrözve.

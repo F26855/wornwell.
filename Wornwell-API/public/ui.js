@@ -76,7 +76,7 @@ function kosarRajz(){
   dialog.replaceChildren();const top=uj('div',undefined,'heading');
   top.append(uj('h2','Kosár'),gomb('Bezárás ×',()=>dialog.close()));dialog.append(top);
   let total=0,ervenyes=true;
-  const tetelek=[];
+  const tetelek=[],osszesito=[];
   for(const sor of [...kosar].sort((a,b)=>(a.bolt||'').localeCompare(b.bolt||''))){
     const t=termekek.find(t=>t.TermekID===sor.id);
     const row=uj('article',undefined,'cartrow');
@@ -84,7 +84,7 @@ function kosarRajz(){
     if(!t||!offerFor(t,sor.bolt)){row.append('Már nem elérhető',remove);ervenyes=false;}
     else {
       const offer=offerFor(t,sor.bolt),ar=Number(offer.Ar);if(!dialog.querySelectorAll('.shipment').length || [...dialog.querySelectorAll('.shipment')].at(-1).dataset.shop!==offer.Bolt){const group=uj('h4',undefined,'shipment');group.dataset.shop=offer.Bolt;group.append(sellerLink(offer),uj('small',delivery(offer)));dialog.append(group);}
-      total+=ar*sor.db;tetelek.push({id:t.TermekID,db:sor.db,ar,bolt:offer.Bolt});
+      total+=ar*sor.db;tetelek.push({id:t.TermekID,db:sor.db,ar,bolt:offer.Bolt});osszesito.push({nev:t.Cim,meret:t.Meret,bolt:offer.Bolt,db:sor.db,ar,kep:t.Kep});
       const info=uj('div');info.append(uj('strong',t.Cim),uj('p',t.Meret+' · '+offer.Bolt),swatch(t.Szin),uj('small',forint(ar)+' / db'));
       const qty=uj('input');qty.type='number';qty.min=1;qty.max=Math.min(99,t.Keszleten);qty.value=sor.db;qty.setAttribute('aria-label',t.Cim+' mennyisége');
       qty.onchange=()=>{const n=Number(qty.value);if(Number.isInteger(n)&&n>=1&&n<=Number(qty.max))sor.db=n;kosarMentes();kosarRajz();};
@@ -95,10 +95,10 @@ function kosarRajz(){
   }
   if(!kosar.length){dialog.append(uj('p','A kosarad üres.'));return;}
   const err=uj('p');err.setAttribute('role','status');
-  const pay=gomb(fiok?'Tovább a kártyás fizetéshez':'Belépés a fizetéshez',async()=>{
+  const pay=gomb(fiok?'Tovább a fizetéshez':'Belépés a fizetéshez',async()=>{
     if(!fiok){location.href='/belepes.html?kosar=1';return;}
     pay.disabled=true;
-    try{const r=await api('fizetes','POST',{tetelek});location.assign(r.url);}
+    try{const r=await api('fizetes','POST',{tetelek});if(r.szimulalt)sessionStorage.setItem('ww-fizetes',JSON.stringify({tetelek,osszesito,total}));location.assign(r.url);}
     catch(e){err.textContent=e.message;pay.disabled=false;}
   });pay.disabled=!ervenyes;
   const urit=gomb(tr('Kosár ürítése'),()=>{if(!confirm(tr('Biztosan üríted a kosarat?')))return;kosar=[];kosarMentes();kosarRajz();uzenet(tr('Kosár ürítve.'));});urit.className='secondary';

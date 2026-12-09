@@ -5,7 +5,11 @@
 const VS=3; // képpont / alakegység
 const TORZS='M87 64 Q100 79 113 64 L116 85 Q133 86 139 104 L130 139 Q117 160 128 181 Q139 208 131 237 L141 349 L142 362 Q143 375 128 375 Q113 375 114 362 L112 349 L99 233 L88 350 L86 362 Q87 375 72 375 Q57 375 58 362 L58 347 L67 234 Q60 209 71 181 Q82 158 70 139 L61 104 Q66 88 83 85Z';
 const NYAK='M84 20 L85 70 Q85 83 91 88 Q100 93 109 88 Q115 83 115 70 L116 20Z';
-const KAROK={bal:{vall:[67,106],csuklo:[42,191]},jobb:{vall:[133,106],csuklo:[158,191]}};
+// A kar tengelye a próbababa körvonalából mérve (a kar közepe a 139. és 186. sorban).
+const KAROK={bal:{vall:[73,106],csuklo:[44,191]},jobb:{vall:[127,106],csuklo:[156,191]}};
+// Ujjatlan darabok: ezeknél a törzsön kívüli képpont pánt vagy fodor, nem ujj.
+const UJJATLAN=/vest|tank|strap|sleeveless|\bbra\b|bikini|waistcoat|gilet|camisole|\bcami\b|underwear top|bandeau|corset/;
+const MELLTARTO=/\bbra\b|bikini top|bandeau/;
 let testSorokCache=null;
 function testSorok(){
   if(testSorokCache)return testSorokCache;
@@ -132,16 +136,23 @@ function felsoFelvetel(cut,d){
   if(ls.length<5)return null;
   // A vékony rések is elválasztják az ujjat a törzstől; a keskenyebb sorok felé húzunk.
   let bandL=percentilis(ls,.7),bandR=percentilis(rs,.3);const rawBand=(bandR-bandL)/w;
+  const melltarto=MELLTARTO.test(type);
+  if(melltarto){
+    const el=[],er=[];
+    for(let y=Math.floor(h*.35);y<h*.95;y++){const u=egyesit(sorFutamok(a,w,y,0,w,Math.max(2,w*.02)));if(u){el.push(u[0]);er.push(u[1]);}}
+    if(el.length<5)return null;
+    bandL=percentilis(el,.25);bandR=percentilis(er,.75);
+  }
   // Az alj közelében az ujjak már leválnak a törzsről: ha ott keskenyebb, az a valódi törzs.
   let bottom=h-1;while(bottom>0&&!sorFutamok(a,w,bottom,0,w,1).length)bottom--;
   const hl=[],hr=[];
   for(let y=Math.floor(bottom-h*.12);y<=bottom-h*.03;y++){const run=kozepFutam(sorFutamok(a,w,y,0,w,1),w/2);if(run){hl.push(run[0]);hr.push(run[1]);}}
-  if(hl.length>3){const L=median(hl),R=median(hr);if(R-L<bandR-bandL&&R-L>w*(slot==='dress'?.4:.25)){bandL=L;bandR=R;}}const pad=w*.03;bandL=Math.max(0,bandL-pad);bandR=Math.min(w,bandR+pad);
+  if(hl.length>3&&!melltarto){const L=median(hl),R=median(hr);if(R-L<bandR-bandL&&R-L>w*(slot==='dress'?.4:.25)){bandL=L;bandR=R;}}const pad=w*.03;bandL=Math.max(0,bandL-pad);bandR=Math.min(w,bandR+pad);
   // Ha nincs rés a törzs és az ujj között (a darab mellett lelógó ujjak, pl. blézer, bomber),
   // a két szélső sáv az ujj.
   let fellBack=false;
   const sleevedType=slot==='kabat'||/sweat|hood|cardigan|jacket|coat|blazer|long|shirt|blouse|ing|pulóver|sweater|knit/.test(type);
-  if(sleevedType&&!/vest|tank|strap|sleeveless|bra|bikini/.test(type)&&bandR-bandL>w*.88){bandL=w*.165;bandR=w*.835;fellBack=true;}
+  if(sleevedType&&!UJJATLAN.test(type)&&bandR-bandL>w*.88){bandL=w*.165;bandR=w*.835;fellBack=true;}
   if(bandR-bandL<w*.25)return null;
   let sTop=-1,sBot=-1;
   for(let y=0;y<h;y++)if(sorFutamok(a,w,y,bandL|0,bandR|0,gap).length){if(sTop<0)sTop=y;sBot=y;}
@@ -149,7 +160,7 @@ function felsoFelvetel(cut,d){
   // Lelógó ujjak: az ujj végénél a sor mindkét oldalon hirtelen keskenyedik, fölötte pedig
   // nincs rés az ujj és a törzs között (A-vonalú kabát). Ilyenkor soronként vágjuk szét.
   let lelogo=null;
-  const sleeveless=/vest|tank|strap|sleeveless|bra|bikini/.test(type)&&slot!=='kabat';
+  const sleeveless=UJJATLAN.test(type);
   if(!sleeveless&&!fellBack&&rawBand<.78){
     const ext=y=>egyesit(sorFutamok(a,w,y,0,w,gap)),k=Math.max(3,Math.round(h*.02));
     // Oldalanként: az ujj vége a két oldalon kicsit eltérő magasságban lehet.
@@ -169,11 +180,11 @@ function felsoFelvetel(cut,d){
     const yc=Math.round(sTop+(sBot-sTop)*.28),e=egyesit(sorFutamok(a,w,yc,0,w,gap));
     if(e&&e[1]-e[0]-lelogo.swL-lelogo.swR>w*.25){bandL=e[0]+lelogo.swL;bandR=e[1]-lelogo.swR;}else lelogo=null;
   }
-  belsoTorles(a,w,h,bandL,bandR,sTop,sBot);
+  if(!UJJATLAN.test(type))belsoTorles(a,w,h,bandL,bandR,sTop,sBot);
   const rows=testSorok(),ow=200*VS,oh=400*VS;
   const chest=egyesit(rows[118*VS]),ease=slot==='kabat'?1.16:slot==='dress'?1.07:1.08;
   const scale=(chest[1]-chest[0])*ease/(bandR-bandL);
-  const tTop=(slot==='kabat'?73:76)*VS;
+  const tTop=(melltarto?86:slot==='kabat'?73:76)*VS;
   const maxBot=(slot==='felso'?(/crop|bra|bikini/.test(type)?185:252):slot==='kabat'?(/coat|kabát|parka/.test(type)?335:262):(/swimsuit|bodysuit/.test(type)?236:345))*VS;
   // A lapon fotózott darab gyakran rövidebbnek látszik: a felső legalább csípőig, a kabát combközépig ér.
   const crop=/crop|bra|bikini/.test(type);
@@ -216,7 +227,7 @@ function felsoFelvetel(cut,d){
     const syA=sTop+(armTop-tTop)/(tBot-tTop)*(sBot-sTop),endY={bal:lelogo.yL,jobb:lelogo.yR};
     const sl=document.createElement('canvas');sl.width=ow;sl.height=oh;const slc=sl.getContext('2d'),simg=slc.createImageData(ow,oh),so=simg.data;
     for(let ty=Math.floor(armTop);ty<=wrist;ty++){
-      const t=(ty-armTop)/(wrist-armTop),armW=(24-10*t)*VS;
+      const t=(ty-armTop)/(wrist-armTop),armW=(29-9*t)*VS;
       for(const side of ['bal','jobb']){
         const sy=syA+t*(endY[side]-syA),syi=Math.min(h-1,Math.round(sy));
         const e=egyesit(sorFutamok(a,w,syi,0,w,gap));if(!e)continue;
@@ -228,12 +239,14 @@ function felsoFelvetel(cut,d){
     }
     slc.putImageData(simg,0,0);oc.drawImage(sl,0,0);
   }
-  else if(!/vest|tank|strap|bra|bikini|sleeveless/.test(type)||slot==='kabat'){
+  else if(!UJJATLAN.test(type)){
     for(const [side,inSide] of [['bal',x=>x<bandL],['jobb',x=>x>=bandR]]){
       let n=0,mx=0,my=0;const pts=[];
       for(let y=0;y<h;y+=2)for(let x=0;x<w;x+=2)if(inSide(x)&&a[(y*w+x)*4+3]>60){n++;mx+=x;my+=y;pts.push(x,y);}
       if(n<(w*h/4)*.012)continue;
       mx/=n;my/=n;
+      const vallY=pts.reduce((m,v,i)=>i%2&&Math.abs(pts[i-1]-(side==='bal'?bandL:bandR))<w*.05&&v<m?v:m,h);
+      if(my<=Math.min(vallY,sTop+(sBot-sTop)*.12))continue;
       const edge=side==='bal'?bandL:bandR;let py=h;
       for(let i=0;i<pts.length;i+=2)if(Math.abs(pts[i]-edge)<w*.05&&pts[i+1]<py)py=pts[i+1];
       if(py===h)py=sTop+(sBot-sTop)*.12;
@@ -273,7 +286,7 @@ function felsoFelvetel(cut,d){
         const sy=(ty-padT)/sAlong+pad;if(sy<0||sy>Ah-1)continue;
         const yi=Math.round(sy);if(isNaN(s0[yi])||s1[yi]-s0[yi]<2)continue;
         const r0=s0[yi],r1=s1[yi];
-        const t=Math.min(1,Math.max(0,(ty-padT)/armLen)),armW=(24-10*t)*VS;
+        const t=Math.min(1,Math.max(0,(ty-padT)/armLen)),armW=(29-9*t)*VS;
         const tw=Math.max(armW*1.06,Math.min((r1-r0)*scale,armW*1.38));
         futamRajz(ad,Aw,Ah,sy,(r0+r1)/2,(r1-r0)/2,Bw/2,tw/2,r0,r1,.5,bo,Bw,ty);
       }
@@ -333,6 +346,34 @@ function alsoFelvetel(cut,d){
   return kepbe(c);
 }
 
+// Több darab egy fotón (2-es csomag, felső + nadrág szett): üres oszlopok, majd üres sorok
+// mentén szétválasztjuk, és csak a legnagyobb részt hajlítjuk rá.
+function legnagyobbSzakasz(profil,hossz){
+  const parts=[];let s=-1,sum=0;
+  for(let i=0;i<=hossz;i++){const on=i<hossz&&profil[i]>0;if(on){if(s<0){s=i;sum=0;}sum+=profil[i];}else if(s>=0){parts.push({s,e:i,sum});s=-1;}}
+  const big=parts.filter(p=>p.e-p.s>hossz*.15);
+  return big.length<2?null:big.reduce((m,p)=>p.sum>m.sum?p:m);
+}
+function legnagyobbResz(cut){
+  let c=cut.canvas;
+  for(const irany of ['oszlop','sor']){
+    const w=c.width,h=c.height,a=c.getContext('2d',{willReadFrequently:true}).getImageData(0,0,w,h).data;
+    const n=irany==='oszlop'?w:h,profil=new Uint32Array(n);
+    for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(a[(y*w+x)*4+3]>40)profil[irany==='oszlop'?x:y]++;
+    const best=legnagyobbSzakasz(profil,n);if(!best)continue;
+    // A kiválasztott sáv másik irányú kiterjedése.
+    let lo=Infinity,hi=-1;
+    for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+      const i=irany==='oszlop'?x:y;if(i<best.s||i>=best.e||a[(y*w+x)*4+3]<=40)continue;
+      const j=irany==='oszlop'?y:x;if(j<lo)lo=j;if(j>hi)hi=j;
+    }
+    if(hi<lo)continue;
+    const [sx,sy,sw,sh]=irany==='oszlop'?[best.s,lo,best.e-best.s,hi-lo+1]:[lo,best.s,hi-lo+1,best.e-best.s];
+    const o=document.createElement('canvas');o.width=sw;o.height=sh;
+    o.getContext('2d').drawImage(c,sx,sy,sw,sh,0,0,sw,sh);c=o;
+  }
+  return c===cut.canvas?cut:{...cut,canvas:c,w:c.width,h:c.height};
+}
 const viseletek=new Map(),viseletKesz=new Map();
 function viseletKulcs(d){return d.kep+'|'+d.hely+'|'+(d.tipus||'');}
 function viseletAllapot(d){const k=viseletKulcs(d);return viseletKesz.has(k)?viseletKesz.get(k):undefined;}
@@ -342,6 +383,7 @@ function viselet(d){
   if(viseletek.has(key))return viseletek.get(key);
   const task=termekKivagas(d.kep,d.hely).then(cut=>{
     if(!cut||!cut.canvas)return null;
+    cut=legnagyobbResz(cut);
     try{return d.hely==='also'?alsoFelvetel(cut,d):felsoFelvetel(cut,d);}catch(e){console.warn('felvétel',e);return null;}
   }).catch(()=>null).then(r=>{viseletKesz.set(key,r||null);return r||null;});
   if(viseletek.size>=40){const old=viseletek.keys().next().value;const v=viseletKesz.get(old);if(v?.src)URL.revokeObjectURL(v.src);viseletek.delete(old);viseletKesz.delete(old);}
