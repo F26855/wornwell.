@@ -13,9 +13,12 @@ function talal(t, kerdes) {
 }
 
 // Egy termékcsalád kártyája; a színpöttyök helyben, újratöltés nélkül váltják a változatot.
+// Színváltáskor a méret lehetőleg marad, és a készleten lévő változat az előnyös.
 function kartya(csalad, fav, shop) {
   const c = uj('article',undefined,'item');
-  const szinek = [...new Map(csalad.map(v => [v.Szin, v])).values()];
+  const szinek = [...new Set(csalad.map(v => v.Szin))];
+  const valtozat = szin => csalad.find(v => v.Szin===szin && v.Meret===most.Meret && v.Keszleten > 0)
+    || csalad.find(v => v.Szin===szin && v.Keszleten > 0) || csalad.find(v => v.Szin===szin);
   let most = csalad.find(v => fav.has(v.TermekID)) || csalad.find(v => v.Keszleten > 0) || csalad[0];
   const a = link('',''), kep = uj('div',undefined,'kartya-kep'), ar = uj('p'), dots = uj('div',undefined,'dots');
   const csillagHely = uj('span');
@@ -27,10 +30,10 @@ function kartya(csalad, fav, shop) {
     for (const b of dots.children) b.setAttribute('aria-pressed',String(b.dataset.szin===most.Szin));
     csillagHely.replaceChildren(listaGomb(most,'kedvenc'));
   }
-  for (const v of szinek.slice(0,8)) {
-    const b = gomb('',() => { if (most.Szin===v.Szin) return; kep.style.viewTransitionName = 'kartya-kep'; simaValtas(() => { most = v; mutat(); }).finally(() => kep.style.viewTransitionName = ''); });
-    b.className = 'dot-button'; b.dataset.szin = v.Szin; b.title = tr(v.Szin); b.setAttribute('aria-label',tr(v.Szin));
-    b.append(swatch(v.Szin)); dots.append(b);
+  for (const szin of szinek.slice(0,8)) {
+    const b = gomb('',() => { if (most.Szin===szin) return; kep.style.viewTransitionName = 'kartya-kep'; simaValtas(() => { most = valtozat(szin); mutat(); }).finally(() => kep.style.viewTransitionName = ''); });
+    b.className = 'dot-button'; b.dataset.szin = szin; b.title = tr(szin); b.setAttribute('aria-label',tr(szin));
+    b.append(swatch(szin)); dots.append(b);
   }
   if (szinek.length>8) dots.append(uj('small','+'+(szinek.length-8)));
   a.append(kep, uj('small',most.Marka || tr(most.Kategoria)), uj('h3',most.Cim));
@@ -61,7 +64,9 @@ function kirajzol() {
   const kifogyott = g => g.every(v => v.Keszleten < 1);
   groups.sort((a,b) => kifogyott(a) - kifogyott(b));
   for (const g of groups.slice(0,limit)) cards.append(kartya(g,fav,shop));
-  if (!groups.length) cards.append(uj('p',tr(kedvencek ? 'Még nincs kedvenced – a csillaggal jelölheted meg őket.' : 'Nincs találat.'),'ures'));
+  // A „nincs kedvenced” csak akkor igaz, ha tényleg nincs; ha csak a szűrők rejtik el őket, akkor „nincs találat”.
+  const nincsKedvenc = kedvencek && !termekek.some(t => fav.has(t.TermekID) && offerFor(t,shop));
+  if (!groups.length) cards.append(uj('p',tr(nincsKedvenc ? 'Még nincs kedvenced – a csillaggal jelölheted meg őket.' : 'Nincs találat.'),'ures'));
   if (groups.length>limit) { const tobb = gomb(tr('További termékek'),() => { limit+=24; kirajzol(); }); tobb.className='secondary tobb'; cards.append(tobb); }
   aktivRajz(groups.length);
 }
@@ -114,7 +119,9 @@ oldal(async () => {
   if (kedvencek && !belepesKell()) return;
   szurokTiltasa(true);
   try { await adatok(); } finally { szurokTiltasa(false); }
-  const shop = shopPage(), kinalat = termekek.filter(t => offerFor(t,shop) && (kedvencek || ajanlhato(t)));
+  // A szűrők (csoport, kollekció, szín, márka) abból épülnek, ami ezen az oldalon látszhat: a kedvenceknél csak a kedvencekből.
+  const fav = new Set(listaim.filter(x => x.Lista==='kedvenc').map(x => x.TermekID));
+  const shop = shopPage(), kinalat = termekek.filter(t => offerFor(t,shop) && (kedvencek ? fav.has(t.TermekID) : ajanlhato(t)));
   if (shop) elem('cim').textContent = shop;
   const chip = (dob,ertek,szoveg,kulcs) => {
     const b = gomb(szoveg,() => { szuro[kulcs] = szuro[kulcs]===ertek ? '' : ertek; frissit(); });
@@ -133,8 +140,9 @@ oldal(async () => {
     l.append(i,uj('span',m)); elem('markak').append(l);
   }
   elem('markaKereso').oninput = () => { const q = elem('markaKereso').value.toLowerCase(); for (const l of elem('markak').children) l.hidden = !l.textContent.toLowerCase().includes(q); };
-  // Az „én méreteim” alapból be van kapcsolva, ha már megadtál méreteket.
-  szuro.sajatMeret = vanMeretem();
+  // Az „én méreteim” a boltban alapból be van kapcsolva, ha már megadtál méreteket. A kedvenceknél nem: ott
+  // minden megjelölt darab látszódjon, akkor is, ha más méretben jelölted meg.
+  szuro.sajatMeret = !kedvencek && vanMeretem();
   elem('sajatMeret').onclick = () => { szuro.sajatMeret = !szuro.sajatMeret; frissit(); };
   sizePanel(elem('meretek'),() => { szuro.sajatMeret = vanMeretem(); frissit(); });
   // Egyszerre csak egy lenyíló szűrő legyen nyitva; kívülre kattintva bezárul.

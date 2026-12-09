@@ -46,8 +46,10 @@ module.exports = function rendelesek(app, db) {
       const sajat = lepesek.filter(l => l.RendelesID === r.RendelesID);
       // A régebbi rendeléseknél a feldolgozás kezdete a rendelés ideje.
       if (!sajat.some(l => l.Statusz === LEPESEK[0])) sajat.unshift({ Statusz: LEPESEK[0], Datum: r.Datum });
-      return { ...r, lepesek: sajat.map(l => ({ statusz: l.Statusz, datum: l.Datum })),
-        kovetkezoPerc: r.Szimulalt ? VARAKOZAS_PERC[r.Statusz] ?? null : null };
+      // A szimulációból hátralévő idő az utolsó lépéstől számítva (legalább 1 perc, mert a léptetés negyedpercenként fut).
+      const perc = r.Szimulalt ? VARAKOZAS_PERC[r.Statusz] : null;
+      const hatra = perc ? Math.max(1, Math.ceil((new Date(sajat.at(-1).Datum).getTime() + perc * 60000 - Date.now()) / 60000)) : null;
+      return { ...r, lepesek: sajat.map(l => ({ statusz: l.Statusz, datum: l.Datum })), kovetkezoPerc: hatra };
     }));
   });
 };

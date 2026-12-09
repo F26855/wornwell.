@@ -19,7 +19,7 @@ oldal(()=>{
   } else {
     for(const s of adat.osszesito){
       const sor=uj('li');const kep=safeImage({Kep:s.kep,Cim:s.nev});
-      const info=uj('div');info.append(uj('strong',s.nev),uj('small',s.meret+' · '+s.bolt+' · '+s.db+' db'));
+      const info=uj('div');info.append(uj('strong',s.nev),uj('small',s.meret+' · '+s.bolt+' · '+s.db+' '+tr('db')));
       sor.append(kep,info,uj('span',forint(s.ar*s.db)));lista.append(sor);
     }
     osszegRajz();
@@ -41,8 +41,8 @@ oldal(()=>{
     jovahagy.disabled=true;hibaSor.textContent='';jovahagy.textContent='Feldolgozás…';
     try{
       const r=await api('fizetes/szimulalt','POST',{tetelek:adat.tetelek,...(kupon?{kupon:kupon.kod}:{})});
-      sessionStorage.removeItem('ww-fizetes');kosar=[];kosarMentes();
-      uzenet('Sikeres fizetés! #'+r.id+' rendelés');
+      sessionStorage.removeItem('ww-fizetes');kosarbolKivesz(adat.tetelek);
+      uzenet(tr('Sikeres fizetés!')+' '+tr('Rendelés')+' #'+r.id);
       setTimeout(()=>location.assign('/profil.html#rendelesek'),900);
     }catch(e){hibaSor.textContent=e.message;jovahagy.disabled=false;jovahagy.textContent='Fizetés jóváhagyása';}
   };

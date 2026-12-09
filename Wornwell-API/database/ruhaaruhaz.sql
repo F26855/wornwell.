@@ -10119,6 +10119,8 @@ CREATE TABLE IF NOT EXISTS ww_ertesites (
  UNIQUE KEY (FelhasznaloID,Kulcs), INDEX (FelhasznaloID,Datum),
  FOREIGN KEY (FelhasznaloID) REFERENCES felhasznalok(FelhasznaloID) ON DELETE CASCADE
 );
+-- A törölt, de lekéréskor újra pótolandó értesítések (napi emlékeztető, érkezés) csak rejtve maradnak.
+ALTER TABLE ww_ertesites ADD COLUMN IF NOT EXISTS Rejtett TINYINT NOT NULL DEFAULT 0;
 COMMIT;
 -- Rendelés állapotainak idővonala (Feldolgozás alatt → Szállítás alatt → Kézbesítve).
 ALTER TABLE rendelesek ADD COLUMN IF NOT EXISTS Szimulalt TINYINT NOT NULL DEFAULT 0;

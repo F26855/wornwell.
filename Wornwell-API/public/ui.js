@@ -57,7 +57,7 @@ function accountMenuFrissit() {
   if (!fiok) return;
   const a=elem('fiokLink');
   a.className='avatar';a.textContent=fiok.nev.slice(0,1).toUpperCase();
-  a.setAttribute('aria-label','Fiókmenü');a.setAttribute('aria-expanded','false');
+  a.setAttribute('aria-label',tr('Fiókmenü'));a.setAttribute('aria-expanded','false');
   const kep=foto('/api/profilkep/'+fiok.id,'');
   kep.onerror=()=>kep.remove();a.append(kep);
   const menu=elem('accountMenu');
@@ -126,10 +126,15 @@ function kosarRajz(){
     total+=ar*sor.db;
     tetelek.push({id:t.TermekID,db:sor.db,ar,bolt:offer.Bolt});
     osszesito.push({nev:t.Cim,meret:t.Meret,bolt:offer.Bolt,db:sor.db,ar,kep:t.Kep});
-    const info=uj('div');info.append(uj('strong',t.Cim),uj('p',t.Meret+' · '+offer.Bolt),swatch(t.Szin),uj('small',forint(ar)+' / db'));
+    const info=uj('div');info.append(uj('strong',t.Cim),uj('p',t.Meret+' · '+offer.Bolt),swatch(t.Szin),uj('small',forint(ar)+' / '+tr('db')));
     const qty=uj('input');qty.type='number';qty.min=1;qty.max=Math.min(99,t.Keszleten);qty.value=sor.db;qty.setAttribute('aria-label',t.Cim+' mennyisége');
-    qty.onchange=()=>{const n=Number(qty.value);if(Number.isInteger(n)&&n>=1&&n<=Number(qty.max))sor.db=n;kosarMentes();kosarRajz();};
-    if(kosar.filter(x=>x.id===t.TermekID).reduce((n,x)=>n+x.db,0)>t.Keszleten){ervenyes=false;info.append(uj('p','Elérhető: '+t.Keszleten+' db'));}
+    // A készletnél többet beírva a legtöbb elérhető darab marad a kosárban (nem vész el csendben a módosítás).
+    qty.onchange=()=>{
+      const n=Math.round(Number(qty.value)),max=Number(qty.max);
+      if(n>=1&&max>=1){sor.db=Math.min(n,max);if(n>max)uzenet(tr('Elérhető')+': '+max+' '+tr('db'),true);}
+      kosarMentes();kosarRajz();
+    };
+    if(kosar.filter(x=>x.id===t.TermekID).reduce((n,x)=>n+x.db,0)>t.Keszleten){ervenyes=false;info.append(uj('p',tr('Elérhető')+': '+t.Keszleten+' '+tr('db')));}
     row.append(safeImage(t),info,qty,remove);
     dialog.append(row);
   }
@@ -140,7 +145,8 @@ function kosarRajz(){
     pay.disabled=true;
     try{
       const r=await api('fizetes','POST',{tetelek});
-      if(r.szimulalt)sessionStorage.setItem('ww-fizetes',JSON.stringify({tetelek,osszesito,total}));
+      // A fizetési oldal és a kártyás fizetésből visszatérő profil is innen tudja, mely tételek kerültek fizetésre.
+      sessionStorage.setItem('ww-fizetes',JSON.stringify({tetelek,osszesito,total}));
       location.assign(r.url);
     }catch(e){err.textContent=e.message;pay.disabled=false;}
   });
@@ -157,8 +163,8 @@ window.addEventListener('storage',e=>{if(e.key!==KOSAR_KULCS)return;kosar=kosarB
 trigger.onclick=vedett(async()=>{if(dialog.hidden)await kosarNyit();else dialog.close();});
 document.addEventListener('pointerdown',e=>{if(!e.composedPath().includes(wrap))dialog.close();});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!dialog.hidden){dialog.close();trigger.focus();}});
-// A stáblistának nincs saját oldalszkriptje, csak a közös fejléc kell neki.
-if(location.pathname==='/stab.html')oldal(()=>{});
+// A stáblistának és a 404-es oldalnak nincs saját oldalszkriptje, csak a közös fejléc kell nekik.
+if(document.body.hasAttribute('data-statikus'))oldal(()=>{});
 
 // Globális keresés: oldalak, szettek, barátok és termékek egy helyen (Ctrl+K vagy /).
 const kereso=uj('dialog',undefined,'kereso');
@@ -247,11 +253,16 @@ function ertesitesekIndit(){
       const li=uj('li');const a=link('',x.Link||'#');a.className='ertesites'+(x.Olvasva?'':' uj');
       a.append(uj('span',IKON[x.Tipus]||'•','ertesites-ikon'));
       const t=uj('span',undefined,'ertesites-szoveg');t.append(uj('span',x.Szoveg),uj('small',mikor(x.Datum)));a.append(t);
+      // Olvasottnak jelöl, majd a linkre visz. Az ugyanazon az oldalon lévő horgony (pl. #rendelesek) nem tölti újra
+      // az oldalt, ezért a számláló és a lista itt frissül, a panel pedig bezárul.
       a.onclick=async e=>{
-        if(x.Olvasva)return;
-        e.preventDefault();
-        await api('ertesitesek/olvasva','POST',{id:x.ID}).catch(()=>{});
-        if(x.Link)location.href=x.Link;else{x.Olvasva=1;adat.olvasatlan--;szamlalo();rajz();}
+        if(!x.Olvasva){
+          e.preventDefault();
+          await api('ertesitesek/olvasva','POST',{id:x.ID}).catch(()=>{});
+          x.Olvasva=1;adat.olvasatlan=Math.max(0,adat.olvasatlan-1);szamlalo();rajz();
+          if(x.Link)location.href=x.Link;
+        }
+        if(x.Link)zar();
       };
       li.append(a);ul.append(li);
     }

@@ -43,8 +43,14 @@ function jelszoJo(value) {
   return typeof value === 'string' && value.length >= 6 && Buffer.byteLength(value) <= 72;
 }
 
+// Telefonszám: számjegyek, szóköz, kötőjel, zárójel, perjel, elején „+”; 6–15 számjeggyel.
+function telefonJo(value) {
+  const t = value.trim(), szamjegy = t.replace(/\D/g, '').length;
+  return /^\+?[\d\s()\/-]+$/.test(t) && szamjegy >= 6 && szamjegy <= 15;
+}
+
 function fiokAdatok(body) {
-  if (!szoveg(body.nev, 50) || !szoveg(body.telefon, 20) ||
+  if (!szoveg(body.nev, 50) || !szoveg(body.telefon, 20) || !telefonJo(body.telefon) ||
       !szoveg(body.email, 100) || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(body.email.trim())) {
     hiba(400, 'Adj meg nevet, érvényes e-mail-címet és telefonszámot.');
   }
@@ -136,8 +142,16 @@ app.post('/api/termekek', admin, async (req, res) => {
 app.patch('/api/termekek/:id', admin, async (req, res) => {
   const { ar, keszlet } = req.body;
   if (!egesz(ar, 1, 99999999) || !egesz(keszlet, 0, 99999)) hiba(400, 'Érvénytelen ár vagy készlet.');
-  const [row] = await db.execute('UPDATE termekek SET Ar=?, AkciosAr=NULL, Keszleten=? WHERE TermekID=? AND Aktiv=1', [ar, keszlet, req.params.id]);
-  if (!row.affectedRows) hiba(404, 'A termék nem található.');
+  await tranzakcio(db, async conn => {
+    const [[t]] = await conn.execute('SELECT Ar, AkciosAr FROM termekek WHERE TermekID=? AND Aktiv=1 FOR UPDATE', [req.params.id]);
+    if (!t) hiba(404, 'A termék nem található.');
+    // Az űrlap a mostani eladási árat mutatja: ha nem változott, az akciós ár is megmarad (csak a készlet módosul).
+    const regi = Number(t.AkciosAr ?? t.Ar);
+    if (ar === regi) return conn.execute('UPDATE termekek SET Keszleten=? WHERE TermekID=?', [keszlet, req.params.id]);
+    await conn.execute('UPDATE termekek SET Ar=?, AkciosAr=NULL, Keszleten=? WHERE TermekID=?', [ar, keszlet, req.params.id]);
+    // A mintaajánlatok az eladási árból készültek, ezért arányosan követik az új árat (a valódi bolti ajánlatok maradnak).
+    if (regi > 0) await conn.execute('UPDATE ww_ajanlat SET Ar=GREATEST(1, ROUND(Ar * ? / ?)) WHERE TermekID=? AND Minta=1', [ar, regi, req.params.id]);
+  });
   res.json({ message: 'Termék mentve.' });
 });
 
@@ -286,9 +300,17 @@ require('./naplo')(app, db);
 require('./rendelesek')(app, db);
 require('./kozosseg')(app, db);
 
-app.use((req, res) => res.status(404).json({ error: 'Nem található.' }));
+// Ismeretlen cím: a böngészőben megnyitott oldalnak a fejléces 404-es oldal, minden másnak JSON.
+app.use((req, res) => {
+  if (req.method === 'GET' && !req.path.startsWith('/api/') && (req.headers.accept || '').includes('text/html')) {
+    return res.status(404).sendFile(path.join(__dirname, 'public', '404.html'));
+  }
+  res.status(404).json({ error: 'Nem található.' });
+});
 app.use((err, req, res, next) => {
   if (err.code === 'ER_DUP_ENTRY') return res.status(409).json({ error: 'Ez a név vagy e-mail-cím már foglalt.' });
+  // A JSON-olvasó saját (angol, technikai) hibaüzenete helyett egy általános üzenet.
+  if (err.type) return res.status(err.status || 400).json({ error: 'Érvénytelen kérés.' });
   if (err.status && err.status < 500) return res.status(err.status).json({ error: err.message });
   console.error(err.code || err.message);
   res.status(500).json({ error: 'Adatbázishiba. Ellenőrizd a kapcsolatot és az SQL importját.' });

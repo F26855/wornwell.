@@ -92,5 +92,13 @@ oldal(async () => {
   }
   tobb.onclick = vedett(betolt);
   await betolt();
-  if (location.hash.startsWith('#szett-')) document.getElementById(location.hash.slice(1))?.scrollIntoView({ block: 'start' });
+  // Értesítésből (#szett-…) érkezve a szett régebbi is lehet: addig töltünk, amíg elő nem kerül (legfeljebb 10 oldalt).
+  async function ugras() {
+    if (!location.hash.startsWith('#szett-')) return;
+    const cel = location.hash.slice(1);
+    for (let i = 0; i < 10 && !document.getElementById(cel) && !tobb.hidden; i++) await betolt();
+    document.getElementById(cel)?.scrollIntoView({ block: 'start' });
+  }
+  addEventListener('hashchange', vedett(ugras));
+  await ugras();
 });

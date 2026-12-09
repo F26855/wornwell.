@@ -6,13 +6,15 @@ oldal(async()=>{
   async function rajz(){
     const lista=kulcs?[await api('szettek/'+encodeURIComponent(kulcs))]:await api('szettek');
     elem('title').textContent=tr(kulcs?'Megosztott szett':'Szettjeim');
+    // Megosztott szettnél a lap címe a szett neve (nem a „Szettjeim”).
+    if(kulcs)document.title=lista[0].Nev+' | Wornwell';
     const p=elem('looks');p.replaceChildren();
     for(const s of lista){
       const ds=JSON.parse(s.Darabok),c=uj('article',undefined,'look');
       const info=uj('section');info.append(uj('small',s.Felhasznalonev),uj('h2',s.Nev),uj('h3',forint(ds.reduce((sum,d)=>sum+d.ar,0))),uj('p','Mentéskori összár'));
       const palette=uj('div',undefined,'choices');
       for(const color of new Set(ds.map(d=>d.szin)))palette.append(swatch(color));
-      info.append(palette,uj('p',ds.map(d=>d.nev).join(' · ')),uj('p',s.Szavazat?'★ '+Number(s.Atlag).toFixed(1)+' / 5 · '+s.Szavazat+' értékelés':'Még nincs értékelés.'));
+      info.append(palette,uj('p',ds.map(d=>d.nev).join(' · ')),uj('p',s.Szavazat?'★ '+Number(s.Atlag).toFixed(1)+' / 5 · '+s.Szavazat+' '+tr('értékelés'):'Még nincs értékelés.'));
       const url=location.origin+'/szettek.html?id='+s.Kulcs;
       const muveletek=uj('div',undefined,'look-actions');
       const masol=gomb('Link másolása',async()=>{try{await navigator.clipboard.writeText(url);uzenet('Link másolva.');}catch{const input=uj('input');input.value=url;info.append(input);input.select();}});masol.className='secondary';

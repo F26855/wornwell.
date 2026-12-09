@@ -6,8 +6,10 @@ const ALKALMAK = ['','Suli','Munka','Lazulós','Buli','Sport','Randi','Utazás']
 module.exports = function naplo(app, db) {
   const rows = sorok(db);
 
+  // Valódi naptári nap kell (a február 30. nem): a dátum visszaalakítva is ugyanaz legyen.
   function datum(value) {
-    if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value) || isNaN(Date.parse(value))) hiba(400, 'Érvénytelen dátum.');
+    const nap = typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value) ? new Date(value + 'T00:00:00Z') : null;
+    if (!nap || isNaN(nap) || nap.toISOString().slice(0, 10) !== value || value < '1900') hiba(400, 'Érvénytelen dátum.');
     return value;
   }
 
