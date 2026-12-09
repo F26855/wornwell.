@@ -10119,3 +10119,36 @@ CREATE TABLE IF NOT EXISTS ww_ertesites (
  FOREIGN KEY (FelhasznaloID) REFERENCES felhasznalok(FelhasznaloID) ON DELETE CASCADE
 );
 COMMIT;
+-- Rendelés állapotainak idővonala (Feldolgozás alatt → Szállítás alatt → Kézbesítve).
+ALTER TABLE rendelesek ADD COLUMN IF NOT EXISTS Szimulalt TINYINT NOT NULL DEFAULT 0;
+CREATE TABLE IF NOT EXISTS ww_rendeles_allapot (
+ ID INT AUTO_INCREMENT PRIMARY KEY, RendelesID INT NOT NULL, Statusz VARCHAR(30) NOT NULL,
+ Datum TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP, INDEX (RendelesID,ID),
+ FOREIGN KEY (RendelesID) REFERENCES rendelesek(RendelesID)
+);
+-- Kuponok: felhasználónként egyszer válthatók be.
+INSERT IGNORE INTO kuponok (Kod,Kedvezmeny,Lejarat,Aktiv) VALUES ('WELCOME10',10,'2030-12-31',1),('WORNWELL15',15,'2030-12-31',1);
+CREATE TABLE IF NOT EXISTS ww_kupon_hasznalat (
+ RendelesID INT PRIMARY KEY, FelhasznaloID INT NOT NULL, KuponID INT NOT NULL, Kedvezmeny DECIMAL(10,2) NOT NULL,
+ UNIQUE KEY (FelhasznaloID,KuponID),
+ FOREIGN KEY (RendelesID) REFERENCES rendelesek(RendelesID), FOREIGN KEY (FelhasznaloID) REFERENCES felhasznalok(FelhasznaloID),
+ FOREIGN KEY (KuponID) REFERENCES kuponok(KuponID)
+);
+-- Kedvencek figyelése: az utoljára látott ár és készlet, ebből jön az akció- és újra-készleten értesítés.
+CREATE TABLE IF NOT EXISTS ww_figyelo (
+ FelhasznaloID INT NOT NULL, TermekID INT NOT NULL, Ar DECIMAL(10,2) NULL, Keszleten INT NOT NULL,
+ PRIMARY KEY (FelhasznaloID,TermekID),
+ FOREIGN KEY (FelhasznaloID) REFERENCES felhasznalok(FelhasznaloID) ON DELETE CASCADE,
+ FOREIGN KEY (TermekID) REFERENCES termekek(TermekID)
+);
+-- Hírfolyam: a szettek ideje, kedvelések és hozzászólások.
+ALTER TABLE ww_szettek ADD COLUMN IF NOT EXISTS Letrehozva TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP;
+CREATE TABLE IF NOT EXISTS ww_kedveles (
+ Szett INT NOT NULL, Ki INT NOT NULL, Datum TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP, PRIMARY KEY (Szett,Ki),
+ FOREIGN KEY (Szett) REFERENCES ww_szettek(ID) ON DELETE CASCADE, FOREIGN KEY (Ki) REFERENCES felhasznalok(FelhasznaloID) ON DELETE CASCADE
+);
+CREATE TABLE IF NOT EXISTS ww_komment (
+ ID INT AUTO_INCREMENT PRIMARY KEY, Szett INT NOT NULL, Ki INT NOT NULL, Szoveg VARCHAR(500) NOT NULL,
+ Datum TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP, INDEX (Szett,ID),
+ FOREIGN KEY (Szett) REFERENCES ww_szettek(ID) ON DELETE CASCADE, FOREIGN KEY (Ki) REFERENCES felhasznalok(FelhasznaloID) ON DELETE CASCADE
+);

@@ -16,6 +16,25 @@ function ruhareteg(type='') {
   return 'felso';
 }
 const testKorvonal='M87 64 Q100 79 113 64 L116 85 Q133 86 140 102 L164 186 Q173 202 165 213 Q153 210 150 197 L126 139 Q117 160 128 181 Q139 208 131 237 L141 349 L142 362 Q143 375 128 375 Q113 375 114 362 L112 349 L99 233 L88 350 L86 362 Q87 375 72 375 Q57 375 58 362 L58 347 L67 234 Q60 209 71 181 Q82 158 72 139 L49 197 Q45 211 36 212 Q28 204 35 186 L59 102 Q66 88 83 85Z';
+// Próbababa alkata: magasság és testalkat (a böngészőben tárolva, mint a bőrtónus).
+// Az alkathoz tartozik egy „ideális” méret; ehhez képest lesz egy ruha szűk, passzos vagy bő.
+const TEST_MAGASSAG={alacsony:.94,atlag:1,magas:1.06};
+const TEST_ALKAT={vekony:{x:.9,idealis:-1},atlag:{x:1,idealis:0},eros:{x:1.12,idealis:1.5}};
+const MERET_LEPES={XXS:-3,XS:-2,S:-1,M:0,L:1,XL:2,XXL:3,'3XL':4};
+function testBeallitas(){
+  try{const t=JSON.parse(localStorage.getItem('ww-test')||'{}');return {magassag:TEST_MAGASSAG[t.magassag]?t.magassag:'atlag',alkat:TEST_ALKAT[t.alkat]?t.alkat:'atlag'};}
+  catch{return {magassag:'atlag',alkat:'atlag'};}
+}
+function testMentes(t){try{localStorage.setItem('ww-test',JSON.stringify(t));}catch{}}
+// Méreteltérés az alkat ideális méretéhez képest, lépésekben (negatív: kisebb, pozitív: nagyobb). Számos méretnél null.
+function meretElteres(meret,alkat){
+  const i=MERET_LEPES[String(meret||'').toUpperCase()];
+  return i===undefined?null:i-TEST_ALKAT[alkat||testBeallitas().alkat].idealis;
+}
+function illeszkedes(meret,alkat){
+  const e=meretElteres(meret,alkat);if(e===null)return null;
+  return e<=-1?{szoveg:'Szűk',osztaly:'szuk'}:e>=1.5?{szoveg:'Bő',osztaly:'bo'}:{szoveg:'Passzos',osztaly:'passzos'};
+}
 const retegSorrend=['cipo','also','felso','dress','kabat','belt','necklace','bag','head','eyes','ears','wrist','ring'];
 function szabasminta(d){
   const type=(d.tipus||'').toLowerCase();
@@ -179,6 +198,7 @@ function illustracio(pieces, withBody, remove, opts={}){
     if(parent)parent.append(e);return e;
   }
   const svg=node('svg',{viewBox:'0 0 200 400',class:'tailor','aria-label':tr('Próbababa')});
+  const test={...testBeallitas(),...(opts.test||{})};
   const uid='m'+(++illustracio.count);
   const defs=node('defs',{},svg);
   const bodyGrad=node('linearGradient',{id:uid},defs);
@@ -207,7 +227,9 @@ function illustracio(pieces, withBody, remove, opts={}){
     const d=pieces.find(p=>p.hely===slot);if(!d)continue;
     if(hasDress&&withBody&&(slot==='felso'||slot==='also'))continue;
     const g=node('g',{'data-slot':slot,class:'layer-'+slot+(opts.fresh===slot?' fresh':'')},svg);
-    const factor=({XS:.95,S:.975,M:1,L:1.025,XL:1.05,XXL:1.075})[d.meret]||1;
+    // A méret az alkathoz képest: kisebb méret szűkebb és rövidebb, nagyobb méret bővebb.
+    const elteres=withBody?meretElteres(d.meret,test.alkat):null;
+    const factor=elteres===null?({XS:.95,S:.975,M:1,L:1.025,XL:1.05,XXL:1.075})[d.meret]||1:Math.min(1.15,Math.max(.88,1+.03*elteres));
     if(withBody&&opts.tuck&&slot==='felso'&&pieces.some(p=>p.hely==='also'))g.setAttribute('clip-path','url(#'+uid+'tuck)');
     const cim=()=>{if(remove)node('title',{},g).textContent=tr('Levétel')+' · '+d.nev;};
     const draw=cut=>{
@@ -238,6 +260,16 @@ function illustracio(pieces, withBody, remove, opts={}){
     }
   }
   svg.append(callouts);
+  // Magasság és testalkat: az egész alakot (a ruhákkal együtt) a talppont körül nyújtjuk.
+  if(withBody){
+    const m=TEST_MAGASSAG[test.magassag],a=TEST_ALKAT[test.alkat].x;
+    if(m!==1||a!==1){
+      const alak=node('g',{class:'test-alkat',transform:'translate(100 380) scale('+a+' '+m+') translate(-100 -380)'});
+      for(const c of [...svg.childNodes])if(c!==defs)alak.append(c);
+      svg.append(alak);
+      if(m>1){const [vx,vy,vw,vh]=svg.getAttribute('viewBox').split(' ').map(Number);svg.setAttribute('viewBox',[vx,vy-8,vw,vh].join(' '));}
+    }
+  }
   return svg;
 
   // Kis kiegészítők nagyított kivágása körbetétben, vonallal a viselési helyükhöz.
@@ -261,8 +293,9 @@ function illustracio(pieces, withBody, remove, opts={}){
       const v=viseletAllapot(d);
       if(v){
         // A testre hajlított darab nem lehet keskenyebb a testnél, különben kilátszik a kar.
-        const f=Math.max(1,factor);
-        const holder=node('g',{transform:'translate('+100*(1-f)+' 0) scale('+f+' 1)',class:'worn'},g);
+        // A szűk darab inkább rövidebb lesz (felcsúszik), a bő szélesebb és kicsit hosszabb.
+        const f=Math.max(1,factor),fy=factor<1?factor:Math.min(1.03,1+(factor-1)*.3),top=illesztes(d)?.top||0;
+        const holder=node('g',{transform:'translate('+100*(1-f)+' '+top*(1-fy)+') scale('+f+' '+fy+')',class:'worn'},g);
         node('image',{href:v.src,x:v.x,y:v.y,width:v.w,height:v.h,preserveAspectRatio:'none'},holder);
         return true;
       }

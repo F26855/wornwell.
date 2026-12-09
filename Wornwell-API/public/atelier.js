@@ -121,6 +121,13 @@ function safeImage(t) {
   };
   return img;
 }
+// Készletjelzés: elfogyott, vagy ha már csak néhány darab maradt.
+const KEVES_KESZLET = 3;
+function keszletJel(t) {
+  if (t.Keszleten < 1) return uj('span', tr('Elfogyott'), 'keszlet-jel elfogyott');
+  if (t.Keszleten <= KEVES_KESZLET) return uj('span', tr('Csak')+' '+t.Keszleten+' '+tr('maradt'), 'keszlet-jel keves');
+  return null;
+}
 function offerFor(t,shop) { const offers=offersFor(t);return shop?offers.find(a=>a.Bolt===shop):offers[0]; }
 function addLine(t,offer,cart=kosar){
   if(!offer)throw new Error(tr('Az ajánlat már nem elérhető.'));

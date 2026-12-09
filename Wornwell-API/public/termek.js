@@ -23,7 +23,9 @@ oldal(async()=>{
     for(const size of [...new Set(sameColor.map(v=>v.Meret))].sort(sizeOrder)){
       const v=t.Meret===size?t:sameColor.find(v=>v.Meret===size);
       const b=gomb(v.Meret,()=>valt(v));b.className='meret-gomb';b.setAttribute('aria-pressed',String(v===t));
-      if(!matchesSize(v))b.title=tr('Nem a te méreted');sizes.append(b);
+      if(!matchesSize(v))b.title=tr('Nem a te méreted');
+      if(v.Keszleten<1){b.classList.add('elfogyott');b.title=tr('Elfogyott');b.setAttribute('aria-label',v.Meret+' · '+tr('Elfogyott'));}
+      sizes.append(b);
     }
     info.append(uj('h3',tr('Szín')),colors,uj('h3',tr('Méret')),sizes);
     // Bolti ajánlatok: ár szerint sorban, kiemelve a legolcsóbb, a leggyorsabb és a legjobbra értékelt.
@@ -35,7 +37,7 @@ oldal(async()=>{
     fej.append(uj('h3',tr('Bolti ajánlatok')),uj('small',ajanlatok.length?ajanlatok.length+' '+tr('bolt kínálja'):tr('Jelenleg nincs ajánlat.')));
     const lista=uj('div',undefined,'ajanlatok');lista.setAttribute('role','radiogroup');lista.setAttribute('aria-label',tr('Bolti ajánlatok'));
     const add=gomb('',vedett(async()=>{addLine(t,chosen);kosarMentes();await kosarNyit();uzenet(t.Cim+' '+tr('a kosárba került.'));}));
-    const gombFelirat=()=>{add.textContent=chosen?tr('Kosárba')+' · '+forint(chosen.Ar):tr('Kosárba');add.disabled=!chosen||t.Keszleten<1;};
+    const gombFelirat=()=>{add.textContent=t.Keszleten<1?tr('Elfogyott'):chosen?tr('Kosárba')+' · '+forint(chosen.Ar):tr('Kosárba');add.disabled=!chosen||t.Keszleten<1;add.classList.toggle('elfogyott',t.Keszleten<1);};
     for(const a of ajanlatok){
       const row=uj('label',undefined,'ajanlat'),r=uj('input');r.type='radio';r.name='seller';r.checked=a===chosen;
       r.onchange=()=>{chosen=a;for(const x of lista.children)x.classList.toggle('valasztott',x===row);gombFelirat();};
@@ -54,8 +56,11 @@ oldal(async()=>{
     }
     gombFelirat();
     info.append(fej,lista);
+    if(t.Keszleten<1)info.append(uj('p',tr('Ebből a méretből elfogyott. Jelöld kedvencnek ☆, és szólunk, ha újra kapható.'),'keszlet-figyelmeztetes elfogyott'));
+    else if(t.Keszleten<=KEVES_KESZLET)info.append(uj('p',tr('Siess! Ebből a méretből csak')+' '+t.Keszleten+' '+tr('darab maradt.'),'keszlet-figyelmeztetes keves'));
     const gombok=uj('div',undefined,'gombsor');gombok.append(add,listaGomb(t,'sajat'),listaGomb(t,'kedvenc'));
     info.append(gombok);elem('reszlet').replaceChildren(gallery,info);
+    teljesSzett(t,elem('teljesSzett'));
   }
   function valt(v){
     if(v===t)return;

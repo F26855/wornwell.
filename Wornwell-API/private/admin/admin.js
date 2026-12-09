@@ -1,4 +1,4 @@
-const allapotok = ['Feldolgozás alatt','Átvehető','Átvéve'];
+const allapotok = ['Feldolgozás alatt','Szállítás alatt','Kézbesítve','Átvehető','Átvéve'];
 
 function allapotValaszto(sor) {
   // Lemondott (régi) rendelés állapota nem módosítható.
