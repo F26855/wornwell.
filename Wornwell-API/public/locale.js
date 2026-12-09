@@ -1,7 +1,20 @@
 const nyelvek=['hu','en','de','fr','es'];
 const nyelv=localStorage.getItem('ww-lang')||localStorage.getItem('ww-menu-lang')||'hu';
 const nyelviTabla=new Map();
-for(const line of `← Profilom|← My profile|← Mein Profil|← Mon profil|← Mi perfil
+for(const line of `Értékelések|Reviews|Bewertungen|Avis|Reseñas
+értékelés|reviews|Bewertungen|avis|reseñas
+Még nincs értékelés.|No reviews yet.|Noch keine Bewertungen.|Pas encore d'avis.|Aún no hay reseñas.
+Jelentkezz be az értékeléshez.|Sign in to leave a review.|Melde dich an, um zu bewerten.|Connecte-toi pour laisser un avis.|Inicia sesión para dejar una reseña.
+Írd le a véleményed (nem kötelező)|Write your review (optional)|Schreibe deine Bewertung (optional)|Écris ton avis (facultatif)|Escribe tu reseña (opcional)
+Értékelés mentése|Save review|Bewertung speichern|Enregistrer l'avis|Guardar reseña
+Értékelés frissítése|Update review|Bewertung aktualisieren|Mettre à jour l'avis|Actualizar reseña
+Értékelés törlése|Delete review|Bewertung löschen|Supprimer l'avis|Eliminar reseña
+Válassz csillagot.|Choose a star rating.|Wähle eine Sternebewertung.|Choisis une note en étoiles.|Elige una puntuación.
+Az értékelés mentve.|Review saved.|Bewertung gespeichert.|Avis enregistré.|Reseña guardada.
+Az értékelés törölve.|Review deleted.|Bewertung gelöscht.|Avis supprimé.|Reseña eliminada.
+Te|You|Du|Toi|Tú
+Csak a mi üzletünkben vásárolt termékről írhatsz véleményt.|You can only review products you bought in our store.|Du kannst nur Produkte bewerten, die du in unserem Shop gekauft hast.|Tu ne peux donner ton avis que sur les produits achetés dans notre boutique.|Solo puedes opinar sobre productos que hayas comprado en nuestra tienda.
+← Profilom|← My profile|← Mein Profil|← Mon profil|← Mi perfil
 Profilkép feltöltése|Upload photo|Foto hochladen|Importer une photo|Subir foto
 Bejelentkezés|Sign in|Anmeldung|Connexion|Inicio de sesión
 Belépek|Sign in|Anmelden|Se connecter|Entrar
@@ -325,7 +338,8 @@ Biztosan üríted a kosarat?|Do you really want to empty the cart?|Warenkorb wir
 Kosár ürítve.|Cart emptied.|Warenkorb geleert.|Panier vidé.|Carrito vaciado.
 a kosárba került.|was added to the cart.|wurde in den Warenkorb gelegt.|a été ajouté au panier.|se añadió al carrito.
 Név szerint (A–Z)|Name (A–Z)|Name (A–Z)|Nom (A–Z)|Nombre (A–Z)
-Név szerint (Z–A)|Name (Z–A)|Name (Z–A)|Nom (Z–A)|Nombre (Z–A)`.split('\n')){const cols=line.split('|');nyelviTabla.set(cols[0],cols);}
+Név szerint (Z–A)|Name (Z–A)|Name (Z–A)|Nom (Z–A)|Nombre (Z–A)
+`.split('\n')){const cols=line.split('|');nyelviTabla.set(cols[0],cols);}
 for(const line of `Vest top|Ujjatlan felső|Trägertop|Débardeur|Camiseta de tirantes
 Bra|Melltartó|BH|Soutien-gorge|Sujetador
 Underwear Tights|Harisnyanadrág|Strumpfhose|Collants|Medias

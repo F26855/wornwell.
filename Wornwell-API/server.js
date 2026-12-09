@@ -243,6 +243,81 @@ app.post('/api/gardrob', belepve, async (req, res) => {
   res.json({ message: 'Gardrób mentve.' });
 });
 
+// Termékértékelések: csillag és szöveg. Egy modell (színek és méretek) értékelései közösek,
+// a modellt ugyanúgy határozzuk meg, mint a termékoldal (Stilus, vagy Márka + Cím).
+function termekId(req) {
+  const id = Number(req.params.id);
+  if (!egesz(id, 1, 2147483647)) hiba(400, 'Érvénytelen termék.');
+  return id;
+}
+
+async function modellTermekek(id) {
+  const [[t]] = await db.execute('SELECT TermekID, Stilus, Marka, Cim FROM termekek WHERE TermekID=? AND Aktiv=1', [id]);
+  if (!t) hiba(404, 'A termék nem található.');
+  const [rows] = t.Stilus
+    ? await db.execute('SELECT TermekID FROM termekek WHERE Stilus=?', [t.Stilus])
+    : await db.execute("SELECT TermekID FROM termekek WHERE COALESCE(Marka,'')=? AND Cim=?", [t.Marka || '', t.Cim]);
+  const ids = rows.map(r => r.TermekID);
+  return { ids, helyek: ids.map(() => '?').join(',') };
+}
+
+const FIZETETT_ALLAPOTOK = ['Feldolgozás alatt', 'Szállítás alatt', 'Kézbesítve', 'Átvehető', 'Átvéve'];
+
+// Csak az értékelhet, aki a modell valamelyik színét vagy méretét megvette (kifizetett rendelés).
+async function vasarolt(felhasznaloId, ids, helyek) {
+  const [rows] = await db.execute(
+    `SELECT 1 FROM rendelesek r JOIN rendelestetelek rt ON rt.RendelesID=r.RendelesID
+     WHERE r.FelhasznaloID=? AND rt.TermekID IN (${helyek})
+       AND r.Statusz IN (${FIZETETT_ALLAPOTOK.map(() => '?').join(',')}) LIMIT 1`,
+    [felhasznaloId, ...ids, ...FIZETETT_ALLAPOTOK]);
+  return rows.length > 0;
+}
+
+app.get('/api/termekek/:id/ertekelesek', async (req, res) => {
+  const { ids, helyek } = await modellTermekek(termekId(req));
+  const [[osszesito]] = await db.execute(
+    `SELECT COUNT(*) AS db, AVG(Pontszam) AS atlag FROM ertekelesek WHERE TermekID IN (${helyek})`, ids);
+  const [rows] = await db.execute(
+    `SELECT e.ErtekelesID AS id, e.FelhasznaloID AS fid, f.Felhasznalonev AS nev, e.Pontszam AS pont, e.Szoveg AS szoveg, e.Datum AS datum
+     FROM ertekelesek e JOIN felhasznalok f ON f.FelhasznaloID=e.FelhasznaloID
+     WHERE e.TermekID IN (${helyek}) ORDER BY e.Datum DESC, e.ErtekelesID DESC LIMIT 200`, ids);
+  const en = req.session.user && req.session.user.id;
+  res.json({
+    vasarolt: en ? await vasarolt(en, ids, helyek) : false,
+    db: Number(osszesito.db),
+    atlag: osszesito.db ? Math.round(Number(osszesito.atlag) * 10) / 10 : null,
+    ertekelesek: rows.map(r => ({ id: r.id, nev: r.nev, pont: r.pont, szoveg: r.szoveg, datum: r.datum, sajat: r.fid === en }))
+  });
+});
+
+app.post('/api/termekek/:id/ertekelesek', belepve, async (req, res) => {
+  const id = termekId(req);
+  const { ids, helyek } = await modellTermekek(id);
+  const pont = req.body.pont;
+  const szoveg = typeof req.body.szoveg === 'string' ? req.body.szoveg.trim() : '';
+  if (!egesz(pont, 1, 5) || szoveg.length > 1000) hiba(400, 'Adj meg 1–5 csillagot és legfeljebb 1000 karakteres szöveget.');
+  if (!await vasarolt(req.session.user.id, ids, helyek)) hiba(403, 'Csak a nálunk megvásárolt termékről írhatsz véleményt.');
+  const [meglevo] = await db.execute(
+    `SELECT ErtekelesID FROM ertekelesek WHERE FelhasznaloID=? AND TermekID IN (${helyek}) ORDER BY ErtekelesID LIMIT 1`,
+    [req.session.user.id, ...ids]);
+  if (meglevo.length) {
+    await db.execute('UPDATE ertekelesek SET Pontszam=?, Szoveg=?, Datum=NOW() WHERE ErtekelesID=?',
+      [pont, szoveg || null, meglevo[0].ErtekelesID]);
+  } else {
+    await db.execute('INSERT INTO ertekelesek (FelhasznaloID, TermekID, Pontszam, Szoveg) VALUES (?,?,?,?)',
+      [req.session.user.id, id, pont, szoveg || null]);
+  }
+  res.status(meglevo.length ? 200 : 201).json({ message: 'Az értékelés mentve.' });
+});
+
+app.delete('/api/termekek/:id/ertekelesek', belepve, async (req, res) => {
+  const { ids, helyek } = await modellTermekek(termekId(req));
+  const [row] = await db.execute(
+    `DELETE FROM ertekelesek WHERE FelhasznaloID=? AND TermekID IN (${helyek})`, [req.session.user.id, ...ids]);
+  if (!row.affectedRows) hiba(404, 'Nincs értékelésed ehhez a termékhez.');
+  res.json({ message: 'Az értékelés törölve.' });
+});
+
 app.locals.ertesit = require('./ertesites')(app, db, belepve, hiba);
 require('./studio')(app, db, env, belepve, hiba, admin);
 require('./naplo')(app, db, belepve, hiba);

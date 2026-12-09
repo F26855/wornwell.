@@ -876,3 +876,22 @@ button.elfogyott, button.elfogyott:disabled { background:var(--soft); color:var(
 .komment-urlap input { flex:1; }
 .feed-ures { display:grid; gap:10px; justify-items:start; padding:28px; border-radius:24px; background:var(--surface); }
 @media (max-width:720px) { .feed-post { grid-template-columns:1fr; grid-template-areas:'fej' 'baba' 'info'; } }
+/* Termékértékelések */
+.product-left{display:grid;gap:clamp(24px,4vw,48px);min-width:0}
+.reviews{border-top:1px solid var(--edge);padding-top:20px}
+.reviews h2{font-size:clamp(26px,2.6vw,34px);margin-bottom:10px}
+.reviews-summary{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.reviews-avg{font:clamp(32px,3vw,42px)/1 'Instrument Serif',Georgia,serif}
+.reviews-stars{color:#d39a23;letter-spacing:2px}
+.reviews-empty,.reviews small{color:var(--muted)}
+.reviews-form{display:grid;gap:8px;max-width:560px;margin-bottom:22px}
+.reviews-form .rating{margin:0}
+.reviews-form .rating button{padding:0 2px;line-height:1.1}
+.reviews-form textarea{width:100%;font:inherit;padding:10px;border:1px solid var(--edge);border-radius:6px;resize:vertical;min-height:84px;background:var(--surface,white);color:var(--ink)}
+.reviews-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.reviews-actions button{margin:0}
+.reviews-list article{border-top:1px solid var(--edge);padding:14px 0;max-width:640px}
+.reviews-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.reviews-list p{margin:6px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.reviews button:focus-visible,.reviews textarea:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.reviews-note{margin:0 0 6px;color:var(--muted)}
