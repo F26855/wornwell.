@@ -1,13 +1,4 @@
 // Hírfolyam: a barátok és a saját szettjeid, kedveléssel és hozzászólásokkal.
-function mikor(d) {
-  const mp = (Date.now() - new Date(d)) / 1000;
-  if (mp < 60) return tr('most');
-  const rtf = new Intl.RelativeTimeFormat(document.documentElement.lang, { numeric: 'auto' });
-  if (mp < 3600) return rtf.format(-Math.round(mp / 60), 'minute');
-  if (mp < 86400) return rtf.format(-Math.round(mp / 3600), 'hour');
-  return rtf.format(-Math.round(mp / 86400), 'day');
-}
-
 oldal(async () => {
   if (!belepesKell()) return;
   const feed = elem('feed'), tobb = elem('tobbFeed');

@@ -1,4 +1,6 @@
-module.exports = function fizetes(app, db, env, belepve, hiba) {
+const { hiba, belepve, tranzakcio, ELERHETO_AJANLAT } = require('./seged');
+
+module.exports = function fizetes(app, db, env) {
   const key = env.STRIPE_SECRET_KEY;
   const base = (env.PUBLIC_URL || ('http://localhost:' + (env.PORT || 3000))).replace(/\/$/,'');
   async function stripe(path, params) {
@@ -51,7 +53,7 @@ module.exports = function fizetes(app, db, env, belepve, hiba) {
     for (const t of [...lista].sort((a,b)=>a.id-b.id)) {
       const [[p]]=await conn.execute('SELECT * FROM termekek WHERE TermekID=? AND Aktiv=1 FOR UPDATE',[t.id]);
       if (!p || p.Keszleten<t.db) hiba(409,'Megváltozott a készlet.');
-      const [[offer]]=await conn.execute('SELECT a.*,b.Nap FROM ww_ajanlat a LEFT JOIN ww_bolt b USING(Bolt) WHERE a.TermekID=? AND a.Bolt=? AND (a.Minta=0 OR NOT EXISTS (SELECT 1 FROM ww_ajanlat r WHERE r.TermekID=a.TermekID AND r.Minta=0))',[t.id,t.bolt]);
+      const [[offer]]=await conn.execute(`SELECT a.*,b.Nap FROM ww_ajanlat a LEFT JOIN ww_bolt b USING(Bolt) WHERE a.TermekID=? AND a.Bolt=? AND ${ELERHETO_AJANLAT}`,[t.id,t.bolt]);
       if(!offer) hiba(409,'Az ajánlat már nem elérhető.');
       const price=Number(offer.Ar ?? p.AkciosAr ?? p.Ar), shop=offer.Bolt || 'Wornwell';
       if (price!==t.ar || shop!==t.bolt) hiba(409,'Az ajánlat változott. Nyisd meg újra a kosarat.');
@@ -82,14 +84,13 @@ module.exports = function fizetes(app, db, env, belepve, hiba) {
 
   app.post('/api/fizetes',belepve,async(req,res)=>{
     const lista=tetelek(req.body.tetelek);
-    const conn=await db.getConnection();
-    // Stripe-kulcs nélkül szimulált fizetés: itt csak ellenőrzünk (a tranzakciót visszagörgetjük),
+    // Stripe-kulcs nélkül szimulált fizetés: itt csak ellenőrzünk (próbatranzakció, amit visszagörgetünk),
     // a rendelés a szimulált fizetési oldalon, a jóváhagyáskor jön létre.
     if (!key) {
-      try { await conn.beginTransaction(); await rendelesFelvetel(conn,req.session.user.id,lista,'Feldolgozás alatt'); }
-      finally { await conn.rollback().catch(()=>{}); conn.release(); }
+      await tranzakcio(db,conn=>rendelesFelvetel(conn,req.session.user.id,lista,'Feldolgozás alatt'),false);
       return res.json({url:'/fizetes.html',szimulalt:true});
     }
+    const conn=await db.getConnection();
     let session;
     try {
       await conn.beginTransaction();
@@ -119,12 +120,10 @@ module.exports = function fizetes(app, db, env, belepve, hiba) {
   app.post('/api/fizetes/szimulalt',belepve,async(req,res)=>{
     if (key) hiba(404,'A szimulált fizetés csak Stripe-kulcs nélkül érhető el.');
     const lista=tetelek(req.body.tetelek),userId=req.session.user.id;
-    const conn=await db.getConnection();
-    let rendeles,kedvezmeny=0,kupon=null;
-    try {
-      await conn.beginTransaction();
-      if (req.body.kupon) kupon=await kuponKell(conn,userId,req.body.kupon);
-      rendeles=await rendelesFelvetel(conn,userId,lista,'Feldolgozás alatt');
+    const {rendeles,kedvezmeny}=await tranzakcio(db,async conn=>{
+      const kupon=req.body.kupon ? await kuponKell(conn,userId,req.body.kupon) : null;
+      const rendeles=await rendelesFelvetel(conn,userId,lista,'Feldolgozás alatt');
+      let kedvezmeny=0;
       if (kupon) {
         kedvezmeny=Math.round(rendeles.total/100*kupon.szazalek/100);
         await conn.execute('UPDATE rendelesek SET Vegosszeg=Vegosszeg-? WHERE RendelesID=?',[kedvezmeny,rendeles.id]);
@@ -134,13 +133,9 @@ module.exports = function fizetes(app, db, env, belepve, hiba) {
       // A szimulált rendelés magától halad végig az állapotokon (lásd rendelesek.js).
       await conn.execute('UPDATE rendelesek SET Szimulalt=1 WHERE RendelesID=?',[rendeles.id]);
       await conn.execute("INSERT INTO ww_rendeles_allapot (RendelesID,Statusz) VALUES (?,'Feldolgozás alatt')",[rendeles.id]);
-      await conn.commit();
-    } catch (e) {
-      await conn.rollback();
-      if (e.code==='ER_DUP_ENTRY') hiba(409,'Ezt a kupont már beváltottad.');
-      throw e;
-    } finally { conn.release(); }
-    await app.locals.ertesit(userId,'rendeles','Sikeres fizetés (szimuláció)! A #'+rendeles.id+' rendelésed feldolgozás alatt van.','/profil.html#rendelesek','rendeles:'+rendeles.id).catch(()=>{});
+      return {rendeles,kedvezmeny};
+    }).catch(e=>{ if (e.code==='ER_DUP_ENTRY') hiba(409,'Ezt a kupont már beváltottad.'); throw e; });
+    await app.locals.ertesit(userId,'rendeles','Sikeres fizetés (szimuláció)! A #'+rendeles.id+' rendelésed feldolgozás alatt van.','/profil.html#rendelesek','rendeles:'+rendeles.id);
     res.json({id:rendeles.id,osszeg:rendeles.total/100-kedvezmeny,kedvezmeny});
   });
   app.get('/api/fizetes/:kulcs',belepve,async(req,res)=>{

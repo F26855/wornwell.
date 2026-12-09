@@ -1,12 +1,10 @@
 // Szettnapló: mit viseltél egy napon, mit tervezel előre, és mit hordanak a barátaid.
-const HELYEK = ['felso','also','cipo','kabat','dress','head','necklace','wrist','ring','bag','eyes','belt','ears'];
+const { hiba, egesz, belepve, sorok, HELYEK, darab } = require('./seged');
+
 const ALKALMAK = ['','Suli','Munka','Lazulós','Buli','Sport','Randi','Utazás'];
 
-module.exports = function naplo(app, db, belepve, hiba) {
-  async function rows(sql, args = []) {
-    const [result] = await db.execute(sql, args);
-    return result;
-  }
+module.exports = function naplo(app, db) {
+  const rows = sorok(db);
 
   function datum(value) {
     if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value) || isNaN(Date.parse(value))) hiba(400, 'Érvénytelen dátum.');
@@ -27,7 +25,7 @@ module.exports = function naplo(app, db, belepve, hiba) {
       if (!d || !Number.isInteger(d.id) || !HELYEK.includes(d.hely) || kesz.some(k => k.hely === d.hely)) hiba(400, 'Érvénytelen ruhadarab.');
       const [t] = await rows('SELECT * FROM termekek WHERE TermekID=?', [d.id]);
       if (!t) hiba(400, 'Érvénytelen ruhadarab.');
-      kesz.push({ id: t.TermekID, hely: d.hely, tipus: t.Tipus, meret: t.Meret, minta: t.MintaTipus, stilus: t.Stilus, nev: t.Cim, kep: t.Kep, szin: t.Szin });
+      kesz.push(darab(t, d.hely));
     }
     return kesz;
   }
@@ -79,7 +77,7 @@ module.exports = function naplo(app, db, belepve, hiba) {
   // Egy barát aznapi (vagy korábbi) szettjét lehet 1–5 csillaggal értékelni.
   app.post('/api/naplo/:id/pont', belepve, async (req, res) => {
     const pont = req.body.pont, id = req.session.user.id;
-    if (!Number.isInteger(pont) || pont < 1 || pont > 5) hiba(400, 'Válassz 1–5 csillagot.');
+    if (!egesz(pont, 1, 5)) hiba(400, 'Válassz 1–5 csillagot.');
     const [n] = await rows(`SELECT n.ID, n.FelhasznaloID, DATE_FORMAT(n.Nap,'%Y-%m-%d') AS Nap FROM ww_naplo n
       JOIN ww_barat b ON b.Elfogadva=1 AND ((b.Elso=? AND b.Masodik=n.FelhasznaloID) OR (b.Masodik=? AND b.Elso=n.FelhasznaloID))
       WHERE n.ID=? AND n.Nap<=CURRENT_DATE`, [id, id, Number(req.params.id)]);

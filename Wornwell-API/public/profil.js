@@ -29,7 +29,7 @@ async function rendeleseim() {
         kartya.append(idovonal(a));
         if (a.kovetkezoPerc) kartya.append(uj('p',tr('Szimuláció: a következő lépés kb.')+' '+a.kovetkezoPerc+' '+tr('perc múlva jön.'),'halvany idovonal-tipp'));
       }
-      if (a && a.Kod) kartya.append(uj('p',tr('Kupon')+' '+a.Kod+' · −'+forint(a.Kedvezmeny),'kupon-sor'));
+      if (a?.Kod) kartya.append(uj('p',tr('Kupon')+' '+a.Kod+' · −'+forint(a.Kedvezmeny),'kupon-sor'));
       lista.append(kartya);
     }
     kartya.append(uj('p',sor.Cim+' ('+sor.Meret+') · '+sor.Mennyiseg+' × '+forint(sor.Egysegar)+(sor.Bolt ? ' · '+sor.Bolt : '')+(sor.Erkezes ? ' · '+tr('Várható szállítás')+' '+new Date(sor.Erkezes).toLocaleDateString(document.documentElement.lang) : '')));

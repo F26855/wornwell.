@@ -1,9 +1,7 @@
 const nyelvek=['hu','en','de','fr','es'];
-const nyelv=localStorage.getItem('ww-lang')||localStorage.getItem('ww-menu-lang')||'hu';
+const nyelv=localStorage.getItem('ww-lang')||'hu';
 const nyelviTabla=new Map();
 for(const line of `Értékelések|Reviews|Bewertungen|Avis|Reseñas
-értékelés|reviews|Bewertungen|avis|reseñas
-Még nincs értékelés.|No reviews yet.|Noch keine Bewertungen.|Pas encore d'avis.|Aún no hay reseñas.
 Jelentkezz be az értékeléshez.|Sign in to leave a review.|Melde dich an, um zu bewerten.|Connecte-toi pour laisser un avis.|Inicia sesión para dejar una reseña.
 Írd le a véleményed (nem kötelező)|Write your review (optional)|Schreibe deine Bewertung (optional)|Écris ton avis (facultatif)|Escribe tu reseña (opcional)
 Értékelés mentése|Save review|Bewertung speichern|Enregistrer l'avis|Guardar reseña
@@ -26,7 +24,6 @@ Mai összeállítás|Today's outfit|Heutiges Outfit|Tenue du jour|Conjunto de ho
 3 darab|3 pieces|3 Teile|3 pièces|3 prendas
 Három darab a kollekcióból|Three pieces from the collection|Drei Teile aus der Kollektion|Trois pièces de la collection|Tres prendas de la colección
 Gardróbom →|My wardrobe →|Meine Garderobe →|Ma garde-robe →|Mi armario →
-Profilom|My profile|Mein Profil|Mon profil|Mi perfil
 Felhasználók|Users|Benutzer|Utilisateurs|Usuarios
 Név vagy e-mail-cím|Name or email|Name oder E-Mail|Nom ou e-mail|Nombre o correo
 Beérkezett rendelések|Incoming orders|Eingegangene Bestellungen|Commandes reçues|Pedidos recibidos
@@ -51,8 +48,6 @@ A termékképek a H&M archív kollekciójából és a DummyJSON mintakatalógus�
 A termékoldalon jelölhetsz meg saját ruhákat →|Mark owned clothes on a product page →|Markiere eigene Kleidung auf der Produktseite →|Ajoutez vos vêtements depuis une fiche produit →|Marca tu ropa en la página del producto →
 Első szettem összeállítása →|Create my first outfit →|Mein erstes Outfit erstellen →|Créer ma première tenue →|Crear mi primer conjunto →
 Próbababa|Mannequin|Schaufensterfigur|Mannequin|Maniquí
-Profilkép mentve.|Photo saved.|Foto gespeichert.|Photo enregistrée.|Foto guardada.
-Adataidat mentettük.|Details saved.|Daten gespeichert.|Informations enregistrées.|Datos guardados.
 Adj meg nevet, érvényes e-mail-címet és telefonszámot.|Enter a name, valid email and phone number.|Gib Namen, gültige E-Mail und Telefonnummer ein.|Indiquez un nom, un e-mail valide et un téléphone.|Introduce un nombre, correo válido y teléfono.
 Ehhez jelentkezz be.|Sign in to continue.|Melde dich zuerst an.|Connectez-vous pour continuer.|Inicia sesión para continuar.
 Adminisztrátori jogosultság szükséges.|Administrator access required.|Administratorrechte erforderlich.|Accès administrateur requis.|Se requieren permisos de administrador.
@@ -85,33 +80,23 @@ Már nem elérhető|No longer available|Nicht mehr verfügbar|Indisponible|Ya no
 Ladieswear|Womenswear|Damenmode|Femme|Mujer
 Menswear|Menswear|Herrenmode|Homme|Hombre
 Children Accessories, Swimwear|Children’s accessories and swimwear|Kinderaccessoires und Bademode|Accessoires et maillots enfant|Accesorios y baño infantil
-Sport|Sport|Sport|Sport|Deporte
 Nem (opcionális)|Gender (optional)|Geschlecht (optional)|Genre (facultatif)|Género (opcional)
-Nem adom meg|Prefer not to say|Keine Angabe|Ne pas préciser|Prefiero no decirlo
-Nő|Woman|Frau|Femme|Mujer
-Férfi|Man|Mann|Homme|Hombre
-Egyéb|Other|Andere|Autre|Otro
 Elérhető darabok a kosárba|Add available items|Verfügbare Teile hinzufügen|Ajouter les articles disponibles|Añadir artículos disponibles
 Jelenlegi összár|Current total|Aktueller Gesamtpreis|Total actuel|Total actual
 Kollekció|Collection|Kollektion|Collection|Colección
 Mentett szettek|Saved outfits|Gespeicherte Outfits|Tenues enregistrées|Conjuntos guardados
-Kedvencek|Favorites|Favoriten|Favoris|Favoritos
-Kedvenceim|My favorites|Meine Favoriten|Mes favoris|Mis favoritos
 Barátok|Friends|Freunde|Amis|Amigos
 Kosár|Cart|Warenkorb|Panier|Cesta
 Belépés|Sign in|Anmelden|Connexion|Iniciar sesión
-Rendeléseim|My orders|Meine Bestellungen|Mes commandes|Mis pedidos
 Profilbeállítások|Profile settings|Profileinstellungen|Paramètres du profil|Ajustes del perfil
 Fiókom|Account|Konto|Compte|Cuenta
 Rendszerkezelés|Administration|Verwaltung|Administration|Administración
 Kijelentkezés|Sign out|Abmelden|Déconnexion|Cerrar sesión
 Stáblista|Credits|Mitwirkende|Crédits|Créditos
-Keresés|Search|Suche|Rechercher|Buscar
 Kategória|Category|Kategorie|Catégorie|Categoría
 Szín|Color|Farbe|Couleur|Color
 Méret|Size|Größe|Taille|Talla
 Ruhatípus|Garment type|Kleidungsart|Type de vêtement|Tipo de prenda
-Márka|Brand|Marke|Marque|Marca
 Márka keresése|Search brands|Marken suchen|Rechercher une marque|Buscar marcas
 Terméknév|Product name|Produktname|Nom du produit|Nombre del producto
 Legmagasabb ár (Ft)|Maximum price (Ft)|Höchstpreis (Ft)|Prix maximum (Ft)|Precio máximo (Ft)
@@ -143,7 +128,6 @@ Regisztrálok|Register|Registrieren|Créer mon compte|Registrarme
 Új fiók|New account|Neues Konto|Nouveau compte|Nueva cuenta
 Jelszó (legalább 6 karakter)|Password (at least 6 characters)|Passwort (mindestens 6 Zeichen)|Mot de passe (6 caractères minimum)|Contraseña (mínimo 6 caracteres)
 Profilkép|Profile picture|Profilbild|Photo de profil|Foto de perfil
-Profilkép módosítása|Change profile picture|Profilbild ändern|Changer la photo|Cambiar foto
 Profilkép mentése|Save photo|Foto speichern|Enregistrer la photo|Guardar foto
 Előnyben részesített méretek|Preferred sizes|Bevorzugte Größen|Tailles préférées|Tallas preferidas
 Adataim|My details|Meine Daten|Mes coordonnées|Mis datos
@@ -167,15 +151,10 @@ Jelölés elfogadása|Accept request|Annehmen|Accepter|Aceptar
 Megosztott szett|Shared outfit|Geteiltes Outfit|Tenue partagée|Conjunto compartido
 Barát hozzáadása|Add friend|Freund hinzufügen|Ajouter un ami|Añadir amigo
 Vissza|Back|Zurück|Retour|Volver
-Saját ruháim|My clothes|Meine Kleidung|Mes vêtements|Mi ropa
 Típus|Type|Typ|Type|Tipo
-Felsők|Tops|Oberteile|Hauts|Partes de arriba
-Nadrágok|Trousers|Hosen|Pantalons|Pantalones
 Ingek|Shirts|Hemden|Chemises|Camisas
 Pólók|T-shirts|T-Shirts|T-shirts|Camisetas
 Cipők|Shoes|Schuhe|Chaussures|Zapatos
-Kabátok|Coats|Mäntel|Manteaux|Abrigos
-Kiegészítők|Accessories|Accessoires|Accessoires|Accesorios
 Ruházat|Clothing|Kleidung|Vêtements|Ropa
 Szett neve|Outfit name|Outfitname|Nom de la tenue|Nombre del conjunto
 Szett mentése|Save outfit|Outfit speichern|Enregistrer la tenue|Guardar conjunto
@@ -188,8 +167,6 @@ Méret kiválasztása|Choose a size|Größe wählen|Choisir une taille|Elegir ta
 Levétel|Remove|Ausziehen|Retirer|Quitar
 Illusztráció|Illustration|Illustration|Illustration|Ilustración
 Nyelv:|Language:|Sprache:|Langue :|Idioma:
-Téma|Theme|Design|Thème|Tema
-Világos|Light|Hell|Clair|Claro
 Sötét|Dark|Dunkel|Sombre|Oscuro
 Ma|Today|Heute|Aujourd’hui|Hoy
 Naptár|Calendar|Kalender|Calendrier|Calendario
@@ -311,7 +288,6 @@ Saját ruháim|My clothes|Meine Kleidung|Mes vêtements|Mi ropa
 Kattints egy ruhára, és a próbababa felveszi – vagy húzd rá. Ugyanarra kattintva leveszi.|Tap a piece and the mannequin puts it on – or drag it over. Tap it again to take it off.|Tippe auf ein Teil, und die Figur zieht es an – oder ziehe es hinüber. Nochmal tippen zieht es aus.|Touchez une pièce et le mannequin l’enfile – ou glissez-la. Touchez-la à nouveau pour l’enlever.|Toca una prenda y el maniquí se la pone, o arrástrala. Tócala otra vez para quitarla.
 Keresés a ruháid között|Search your clothes|Deine Kleidung durchsuchen|Chercher dans tes vêtements|Buscar en tu ropa
 A próbababa még üres – válassz a ruháid közül.|The mannequin is empty – pick from your clothes.|Die Figur ist noch leer – wähle aus deiner Kleidung.|Le mannequin est vide – choisis parmi tes vêtements.|El maniquí está vacío: elige entre tu ropa.
-Felső|Top|Oberteil|Haut|Parte de arriba
 Alsó|Bottom|Unterteil|Bas|Parte de abajo
 Kabát|Coat|Mantel|Manteau|Abrigo
 Cipő|Shoes|Schuhe|Chaussures|Zapatos
@@ -391,7 +367,16 @@ Gloves|Kesztyű|Handschuhe|Gants|Guantes
 Night gown|Hálóing|Nachthemd|Chemise de nuit|Camisón
 Cardigan|Kardigán|Strickjacke|Gilet|Cárdigan
 Bootie|Bokacsizma|Stiefelette|Bottine|Botín`.split('\n')){const [en,hu,de,fr,es]=line.split('|');const values=[hu,en,de,fr,es];nyelviTabla.set(en,values);nyelviTabla.set(hu,values);}
-function tr(value){const index=nyelvek.indexOf(nyelv);if(typeof value!=='string')return value;const basic=nyelviTabla.get(value)?.[index];if(basic)return basic;if(value.endsWith(' →'))return tr(value.slice(0,-2))+' →';if(value.startsWith('← '))return '← '+tr(value.slice(2));return value;}
+// Fordítás a választott nyelvre; a nyilas feliratoknál („Tovább →”, „← Vissza”) a nyíl nélküli szöveget keressük.
+const nyelvIndex=nyelvek.indexOf(nyelv);
+function tr(value){
+  if(typeof value!=='string')return value;
+  const forditas=nyelviTabla.get(value)?.[nyelvIndex];
+  if(forditas)return forditas;
+  if(value.endsWith(' →'))return tr(value.slice(0,-2))+' →';
+  if(value.startsWith('← '))return '← '+tr(value.slice(2));
+  return value;
+}
 document.documentElement.lang=nyelvek.includes(nyelv)?nyelv:'hu';
 // Témaváltás: az új téma körben terül szét a gombtól (View Transitions API).
 const toggle=gomb('',()=>{
@@ -399,7 +384,7 @@ const toggle=gomb('',()=>{
   gyoker.style.setProperty('--vx',r.left+r.width/2+'px');gyoker.style.setProperty('--vy',r.top+r.height/2+'px');
   gyoker.classList.add('tema-valtas');
   simaValtas(()=>temaAlkalmaz(dark)).finally(()=>setTimeout(()=>gyoker.classList.remove('tema-valtas'),700));
-  try{localStorage.setItem('ww-theme',dark?'dark':'light');}catch{}
+  localStorage.setItem('ww-theme',dark?'dark':'light');
 });
 toggle.id='themeToggle';toggle.className='theme-toggle';toggle.setAttribute('aria-label',tr('Sötét'));toggle.title=tr('Téma');
 toggle.setAttribute('aria-pressed',String(document.documentElement.dataset.theme==='dark'));

@@ -1,7 +1,9 @@
 // Értesítések: barátjelölés, üzenet, értékelés, rendelés állapota és a ruhák érkezése.
 // Egy esemény a Kulcs alapján csak egyszer kerül be; az újabb ugyanolyan esemény (pl. újabb üzenet
 // ugyanattól a baráttól) a régit frissíti és újra olvasatlanná teszi, így a lista nem telik meg.
-module.exports = function ertesites(app, db, belepve, hiba) {
+const { hiba, belepve, ELERHETO_AJANLAT } = require('./seged');
+
+module.exports = function ertesites(app, db) {
   async function ertesit(kinek, tipus, szoveg, link = '', kulcs = null, csakEgyszer = false) {
     try {
       // csakEgyszer: a már meglévő értesítést nem frissíti (pl. az érkezést minden lekéréskor ellenőrizzük).
@@ -43,8 +45,7 @@ module.exports = function ertesites(app, db, belepve, hiba) {
   // megjegyezzük az állapotot; ha később olcsóbb lett vagy újra készleten van, értesítést küldünk.
   async function kedvencFigyeles(id) {
     const [lista] = await db.execute(`SELECT t.TermekID, t.Cim, t.Meret, t.Keszleten,
-        COALESCE((SELECT MIN(a.Ar) FROM ww_ajanlat a WHERE a.TermekID=t.TermekID AND (a.Minta=0 OR NOT EXISTS
-          (SELECT 1 FROM ww_ajanlat b WHERE b.TermekID=a.TermekID AND b.Minta=0))), t.AkciosAr, t.Ar) AS Ar,
+        COALESCE((SELECT MIN(a.Ar) FROM ww_ajanlat a WHERE a.TermekID=t.TermekID AND ${ELERHETO_AJANLAT}), t.AkciosAr, t.Ar) AS Ar,
         f.Ar AS RegiAr, f.Keszleten AS RegiKeszlet, f.TermekID IS NOT NULL AS Ismert
       FROM gardrob g JOIN termekek t ON t.TermekID=g.TermekID AND t.Aktiv=1
       LEFT JOIN ww_figyelo f ON f.FelhasznaloID=g.FelhasznaloID AND f.TermekID=g.TermekID
@@ -64,9 +65,10 @@ module.exports = function ertesites(app, db, belepve, hiba) {
 
   app.get('/api/ertesitesek', belepve, async (req, res) => {
     const id = req.session.user.id;
-    await kedvencFigyeles(id).catch(e => console.error('Kedvencek figyelése:', e.code || e.message));
-    await erkezesek(id).catch(e => console.error('Érkezések:', e.code || e.message));
-    await napiSzett(id).catch(e => console.error('Napi szett:', e.code || e.message));
+    // A pótlólagos értesítések hibája nem akadályozhatja meg a lista betöltését.
+    for (const [nev, potlas] of [['Kedvencek figyelése', kedvencFigyeles], ['Érkezések', erkezesek], ['Napi szett', napiSzett]]) {
+      await potlas(id).catch(e => console.error(nev + ':', e.code || e.message));
+    }
     const [lista] = await db.execute(`SELECT ID, Tipus, Szoveg, Link, Olvasva, Datum FROM ww_ertesites
       WHERE FelhasznaloID=? ORDER BY Datum DESC, ID DESC LIMIT 40`, [id]);
     const [[{ n }]] = await db.execute('SELECT COUNT(*) AS n FROM ww_ertesites WHERE FelhasznaloID=? AND Olvasva=0', [id]);

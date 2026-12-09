@@ -1,9 +1,10 @@
 // Szimulált fizetési oldal: Stripe-kulcs nélkül a vásárlás végigpróbálható, valódi terhelés nélkül.
 oldal(()=>{
-  let adat=null,kupon=null;
-  try{adat=JSON.parse(sessionStorage.getItem('ww-fizetes'));}catch{}
+  // A kosár a fizetés indításakor teszi ide a tételeket (lásd ui.js).
+  const adat=JSON.parse(sessionStorage.getItem('ww-fizetes'));
+  let kupon=null;
   const lista=elem('fizTetelek'),hibaSor=elem('fizHiba'),jovahagy=elem('fizJovahagy');
-  const ures=!adat||!Array.isArray(adat.tetelek)||!adat.tetelek.length;
+  const ures=!adat?.tetelek?.length;
   // A végösszeg a kuponnal együtt; a szerver ugyanígy számol (egész forintra kerekítve).
   function osszegRajz(){
     if(ures)return;
@@ -16,7 +17,7 @@ oldal(()=>{
     lista.append(uj('li','Nincs fizetésre váró kosár. Nyisd meg a kosarat, és indítsd újra a fizetést.'));
     jovahagy.disabled=true;elem('fizOsszeg').textContent='–';elem('kuponForm').hidden=true;
   } else {
-    for(const s of adat.osszesito||[]){
+    for(const s of adat.osszesito){
       const sor=uj('li');const kep=safeImage({Kep:s.kep,Cim:s.nev});
       const info=uj('div');info.append(uj('strong',s.nev),uj('small',s.meret+' · '+s.bolt+' · '+s.db+' db'));
       sor.append(kep,info,uj('span',forint(s.ar*s.db)));lista.append(sor);
