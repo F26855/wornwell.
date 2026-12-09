@@ -5,6 +5,7 @@ oldal(async()=>{
   if(!t)throw new Error(tr('Ez a termék már nem elérhető.'));
   const shop=shopPage(),variants=variantsOf(t);
   let chosen=offerFor(t,shop);
+  const ertekeles=reviewsSection(()=>t);
 
   function rajz(){
     if(chosen && !offersFor(t).includes(chosen))chosen=offerFor(t,chosen.Bolt)||offerFor(t);
@@ -59,7 +60,9 @@ oldal(async()=>{
     if(t.Keszleten<1)info.append(uj('p',tr('Ebből a méretből elfogyott. Jelöld kedvencnek ☆, és szólunk, ha újra kapható.'),'keszlet-figyelmeztetes elfogyott'));
     else if(t.Keszleten<=KEVES_KESZLET)info.append(uj('p',tr('Siess! Ebből a méretből csak')+' '+t.Keszleten+' '+tr('darab maradt.'),'keszlet-figyelmeztetes keves'));
     const gombok=uj('div',undefined,'gombsor');gombok.append(add,listaGomb(t,'sajat'),listaGomb(t,'kedvenc'));
-    info.append(gombok);elem('reszlet').replaceChildren(gallery,info);
+    info.append(gombok);
+    const bal=uj('div',undefined,'product-left');bal.append(gallery,ertekeles);
+    elem('reszlet').replaceChildren(bal,info);
     teljesSzett(t,elem('teljesSzett'));
   }
   function valt(v){
@@ -69,3 +72,73 @@ oldal(async()=>{
   }
   rajz();
 });
+
+function reviewsSection(getT){
+  const box=uj('section',undefined,'reviews');box.setAttribute('aria-labelledby','reviewsTitle');
+  const title=uj('h2',tr('Értékelések'));title.id='reviewsTitle';
+  const summary=uj('div',undefined,'reviews-summary');summary.setAttribute('aria-live','polite');
+  const formBox=uj('div',undefined,'reviews-form'),list=uj('div',undefined,'reviews-list');
+  box.append(title,summary,formBox,list);
+  const url=()=>'termekek/'+getT().TermekID+'/ertekelesek';
+  const stars=n=>'★'.repeat(n)+'☆'.repeat(5-n);
+  const date=v=>new Date(v).toLocaleDateString(nyelv==='hu'?'hu-HU':nyelv,{year:'numeric',month:'short',day:'numeric'});
+
+  function drawForm(own,vasarolt){
+    formBox.replaceChildren();
+    if(!vasarolt){
+      formBox.append(uj('p',tr('Csak a mi üzletünkben vásárolt termékről írhatsz véleményt.'),'reviews-note'));
+      if(!fiok)formBox.append(link(tr('Jelentkezz be az értékeléshez.'),'/belepes.html'));
+      return;
+    }
+    let pont=own?own.pont:0;
+    const picker=uj('div',undefined,'rating');picker.setAttribute('role','radiogroup');picker.setAttribute('aria-label',tr('Értékelések'));
+    const buttons=[];
+    const paint=()=>buttons.forEach((b,i)=>{b.classList.toggle('on',i<pont);b.setAttribute('aria-checked',String(i+1===pont));});
+    for(let i=1;i<=5;i++){
+      const b=gomb('★',()=>{pont=i;paint();});
+      b.setAttribute('role','radio');b.setAttribute('aria-label',i+' ★');buttons.push(b);picker.append(b);
+    }
+    paint();
+    const text=uj('textarea');text.maxLength=1000;text.rows=3;text.value=own&&own.szoveg?own.szoveg:'';
+    text.placeholder=tr('Írd le a véleményed (nem kötelező)');text.setAttribute('aria-label',text.placeholder);
+    const msg=uj('small');msg.setAttribute('role','status');
+    const save=gomb(tr(own?'Értékelés frissítése':'Értékelés mentése'),async()=>{
+      if(!pont){msg.textContent=tr('Válassz csillagot.');return;}
+      save.disabled=true;
+      try{await api(url(),'POST',{pont,szoveg:text.value});uzenet(tr('Az értékelés mentve.'));await load();}
+      catch(e){msg.textContent=e.message;save.disabled=false;}
+    });
+    const actions=uj('div',undefined,'reviews-actions');actions.append(save);
+    if(own)actions.append(gomb(tr('Értékelés törlése'),async()=>{
+      try{await api(url(),'DELETE');uzenet(tr('Az értékelés törölve.'));await load();}
+      catch(e){msg.textContent=e.message;}
+    }));
+    actions.append(msg);
+    formBox.append(picker,text,actions);
+  }
+
+  function draw(d){
+    summary.replaceChildren();
+    if(!d.db)summary.append(uj('span',tr('Még nincs értékelés.'),'reviews-empty'));
+    else{
+      const sum=uj('span',String(d.atlag).replace('.',nyelv==='hu'?',':'.'),'reviews-avg');
+      const st=uj('span',stars(Math.round(d.atlag)),'reviews-stars');st.setAttribute('aria-hidden','true');
+      summary.append(sum,st,uj('small','('+d.db+' '+tr('értékelés')+')'));
+      summary.setAttribute('aria-label',d.atlag+' / 5, '+d.db);
+    }
+    drawForm(d.ertekelesek.find(r=>r.sajat),d.vasarolt);
+    list.replaceChildren(...d.ertekelesek.map(r=>{
+      const a=uj('article');
+      const head=uj('div',undefined,'reviews-head');
+      head.append(uj('strong',r.nev+(r.sajat?' ('+tr('Te')+')':'')),uj('small',date(r.datum)));
+      const st=uj('div',stars(r.pont),'reviews-stars');st.setAttribute('role','img');st.setAttribute('aria-label',r.pont+' / 5');
+      a.append(head,st);
+      if(r.szoveg)a.append(uj('p',r.szoveg));
+      return a;
+    }));
+  }
+
+  async function load(){draw(await api(url()));}
+  load().catch(e=>{summary.textContent=e.message;});
+  return box;
+}
