@@ -85,3 +85,12 @@ Igen, mehet
 Igen, töltsd le
 
 Igen, mehet
+
+Add these:
+A sold-out badge and greyed-out button when stock is 0, and a "Csak 2 maradt" (only 2 left) warning when stock is low.
+An order status timeline (Feldolgozás alatt → Szállítás alatt → Kézbesítve) that moves forward automatically in the simulation.
+Coupon codes such as WELCOME10 at checkout.
+A wishlist alert when a favourited item goes on sale or comes back in stock.
+"Complete the look" suggestions: given a top, suggest matching trousers and shoes by colour and style.
+Mannequin body options (height, build) so the size-based fit means something.
+A feed of friends' outfits with likes and comments.
