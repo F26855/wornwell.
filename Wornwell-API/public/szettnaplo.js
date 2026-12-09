@@ -5,7 +5,7 @@ let mentettSzettek = null;
 function napDatum(kulcs) { const [e,h,n] = kulcs.split('-').map(Number); return new Date(e,h-1,n); }
 function napPlusz(kulcs,nap) { const d = napDatum(kulcs); d.setDate(d.getDate()+nap); return napKulcs(d); }
 function napFelirat(kulcs,forma={weekday:'long',month:'long',day:'numeric'}) { return napDatum(kulcs).toLocaleDateString(document.documentElement.lang,forma); }
-const darabjai = b => typeof b.Darabok === 'string' ? JSON.parse(b.Darabok) : b.Darabok;
+const darabjai = b => JSON.parse(b.Darabok);
 const szettKulcs = ds => ds.map(d=>d.id).sort().join(',');
 
 async function naploLetolt(tol,ig) {
@@ -23,18 +23,6 @@ function miniSzett(ds,max=4) {
   }
   if (ds.length>max) box.append(uj('span','+'+(ds.length-max),'mini-tobb'));
   return box;
-}
-
-function csillagok(aktualis,ertekel) {
-  const sor = uj('div',undefined,'rating'), gombok = [];
-  const fest = n => gombok.forEach((b,i)=>{ b.classList.toggle('on',i<n); b.textContent = i<n ? '★' : '☆'; });
-  for (let i=1; i<=5; i++) {
-    const b = gomb('☆',vedett(async()=>{ await ertekel(i); aktualis=i; fest(i); }));
-    b.setAttribute('aria-label',i+' / 5'); b.onmouseenter = b.onfocus = () => fest(i);
-    gombok.push(b); sor.append(b);
-  }
-  sor.onmouseleave = sor.onfocusout = () => fest(aktualis);
-  fest(aktualis); return sor;
 }
 
 // Egy barát szettje: darabok, alkalom, átlag, és ha már viselte, értékelhető.

@@ -7,13 +7,8 @@ oldal(async () => {
   let frissul = false;
   elem('me').textContent = fiok.nev;
 
-  function avatar(id, nev) {
-    const span = uj('span', nev.slice(0, 1).toUpperCase(), 'chat-avatar');
-    const kep = foto('/api/profilkep/' + id, '');
-    kep.onerror = () => kep.remove();
-    span.append(kep);
-    return span;
-  }
+  // A név mindenhol ott van a kép mellett, ezért itt nem kell buboréksúgó.
+  const avatar = (id, nev) => avatarKep(id, nev, '');
   function szettLink(szoveg) {
     return /^\/szettek\.html\?id=[a-f0-9]{32}$/.test(szoveg);
   }

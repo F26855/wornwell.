@@ -1,8 +1,6 @@
 // „Teljes szett”: egy termékhez illő darabok színek és stílus alapján, próbababán megmutatva.
-const SZIN_CSALADOK=[['Black',/black|fekete/],['White',/white|fehér|cream|off white/],['Grey',/grey|gray|grafit|silver|ezüst/],['Blue',/blue|navy|kék|indig|denim/],['Green',/green|khaki|zöld|olíva|turquoise/],['Pink',/pink|rózsa/],['Red',/red|piros|bordó/],['Yellow',/yellow|gold|sárga/],['Orange',/orange|narancs/],['Purple',/purple|lila/],['Brown',/brown|beige|barna|homok|copper|camel/]];
 // A semleges színek szinte bármivel mennek; a kék itt a farmer miatt alsóknál semleges.
 const SEMLEGES=new Set(['Black','White','Grey','Brown']);
-function szinCsalad(nev){const n=String(nev||'').toLowerCase();return (SZIN_CSALADOK.find(([,re])=>re.test(n))||['Multi'])[0];}
 // Hálóruhát, fehérneműt és fürdőruhát nem ajánlunk utcai szetthez.
 const NEM_UTCAI=/pyjama|night|robe|underwear|\bbra\b|bikini|swim|sock|tights|bodysuit/i;
 function gyerek(t){return /Children|Baby|Kids/i.test((t.StilusCsoport||'')+' '+(t.Tipus||''));}

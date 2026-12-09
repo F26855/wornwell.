@@ -11,7 +11,7 @@ oldal(async()=>{
       const ds=JSON.parse(s.Darabok),c=uj('article',undefined,'look');
       const info=uj('section');info.append(uj('small',s.Felhasznalonev),uj('h2',s.Nev),uj('h3',forint(ds.reduce((sum,d)=>sum+d.ar,0))),uj('p','Mentéskori összár'));
       const palette=uj('div',undefined,'choices');
-      for(const color of new Set(ds.map(d=>d.szin))){const chip=swatch(color);palette.append(chip);}
+      for(const color of new Set(ds.map(d=>d.szin)))palette.append(swatch(color));
       info.append(palette,uj('p',ds.map(d=>d.nev).join(' · ')),uj('p',s.Szavazat?'★ '+Number(s.Atlag).toFixed(1)+' / 5 · '+s.Szavazat+' értékelés':'Még nincs értékelés.'));
       const url=location.origin+'/szettek.html?id='+s.Kulcs;
       const muveletek=uj('div',undefined,'look-actions');
@@ -23,16 +23,7 @@ oldal(async()=>{
         muveletek.append(viselem,tervez);
       }
       muveletek.append(masol);info.append(muveletek);
-      if(fiok && fiok.id!==s.Tulaj){
-        const r=uj('div',undefined,'rating');
-        const buttons=[];const current=Number(s.SajatPont)||0;
-        function paint(n){buttons.forEach((b,i)=>{b.classList.toggle('on',i<n);b.textContent=i<n?'★':'☆';});}
-        for(let i=1;i<=5;i++){
-          const b=gomb('☆',vedett(async()=>{await api('szettek/'+s.Kulcs+'/pont','POST',{pont:i});await rajz();}));
-          b.setAttribute('aria-label',i+' / 5');b.setAttribute('aria-pressed',String(i===current));b.onmouseenter=b.onfocus=()=>paint(i);buttons.push(b);r.append(b);
-        }
-        r.onmouseleave=r.onfocusout=()=>paint(current);paint(current);info.append(r);
-      }
+      if(fiok && fiok.id!==s.Tulaj)info.append(csillagok(Number(s.SajatPont)||0,async pont=>{await api('szettek/'+s.Kulcs+'/pont','POST',{pont});await rajz();}));
       const selections=[];let unavailable=false;const preview=uj('div',undefined,'set-preview');
       for(const d of ds){
         const original=termekek.find(t=>t.TermekID===d.id);
@@ -65,5 +56,6 @@ oldal(async()=>{
       c.append(preview,info);p.append(c);
     }
     if(!lista.length)p.append(link('Első szettem összeállítása →','/deck.html'));
-  }await rajz();
+  }
+  await rajz();
 });

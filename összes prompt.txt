@@ -94,3 +94,8 @@ A wishlist alert when a favourited item goes on sale or comes back in stock.
 "Complete the look" suggestions: given a top, suggest matching trousers and shoes by colour and style.
 Mannequin body options (height, build) so the size-based fit means something.
 A feed of friends' outfits with likes and comments.
+na szedd le a legujabb verziót
+
+Nézd át az egész kódot és mindent egszerüsíts le a lehet legjobban, ezeket úgy tedd hogy semmilyen funkciót nem rontasz el és semmilyen funkciót nem degrade-elsz. Minden ugyan azt csináűlja csak legyen clean kód, a sok biztosítást azt nézd át mi az ami nagyon szükséges
+
+ha kész vagy pushold fel és commitold hogy: Kód fixálás

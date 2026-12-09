@@ -75,12 +75,7 @@ form h2 { font-size:32px; }
 .filters { display:grid; gap:20px; grid-template-columns:2fr 1fr 1fr; padding-bottom:24px; }
 .row { padding:16px 0; border-bottom:1px solid var(--line); flex-wrap:wrap; }
 .row p { margin:0; }
-.profilmenu { display:flex; flex-wrap:wrap; gap:8px; margin:16px 0 24px; }
-.profilmenu a { padding:12px 18px; border-radius:4px; background:var(--ink); color:var(--paper); }
 #userek { margin-bottom:30px; overflow-wrap:anywhere; }
-.photo-change { display:flex; align-items:center; gap:12px; }
-.photo-change img { width:54px; height:54px; border-radius:50%; object-fit:cover; }
-.profile-preferences { display:flex; flex-wrap:wrap; gap:12px; margin:20px 0; }
 
 /* Termékfotók: egységes keret, a teljes fotó látszik (H&M-képek 2:3-asak) */
 .item img, .item svg, .gallery img, .gallery svg, .piece img, .piece svg, .cartrow img, .cartrow svg {
@@ -90,17 +85,10 @@ form h2 { font-size:32px; }
 
 /* Katalógus */
 #kollekcio { padding-top:36px; }
-.shop-layout, .deck, .product-view, .look { display:grid; gap:clamp(18px,3vw,46px); align-items:start; }
-.shop-layout { grid-template-columns:minmax(155px,200px) 1fr; }
-.filters-side { display:grid; gap:19px; border-top:2px solid; padding:18px 10px 18px 0; }
-.filters-side h3 { margin:0; font:600 15px/1.3 inherit; }
-.filters-side .dots { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:4px; }
-.filters-side .dot-button { display:grid; place-items:center; min-height:25px; }
-.brand-picker { position:relative; }
+.deck, .product-view, .look { display:grid; gap:clamp(18px,3vw,46px); align-items:start; }
 .brand-checks { position:absolute; inset:100% 0 auto; z-index:5; background:var(--surface); border:1px solid var(--edge); border-radius:8px; padding:6px; max-height:14rem; overflow:auto; box-shadow:0 6px 18px #0003; }
 .brand-checks label { display:flex; align-items:center; gap:5px; margin:3px; }
-.brand-checks input, .check-pill input { width:auto; }
-.check-pill { display:inline-flex; align-items:center; gap:5px; margin:3px; padding:3px 6px; border:1px solid var(--edge); border-radius:5px; }
+.brand-checks input { width:auto; }
 .grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:28px 20px; }
 .item { position:relative; }
 .item h3 { font-family:'Instrument Serif',Georgia,serif; margin:10px 0 2px; font-size:26px; }
@@ -111,8 +99,8 @@ form h2 { font-size:32px; }
 .star[aria-pressed=true] { color:var(--accent); }
 
 /* Színpöttyök, bolti jelvények */
-.dots, .checks, .shipment, .offer-row, .seller-link { display:flex; align-items:center; gap:8px; }
-.dots, .checks { flex-wrap:wrap; }
+.dots, .shipment, .seller-link { display:flex; align-items:center; gap:8px; }
+.dots { flex-wrap:wrap; }
 .swatch { display:inline-block; width:17px; height:17px; background:var(--swatch); border:1px solid #8888; border-radius:50%; }
 .swatch[title=Multicolor] { background:conic-gradient(#c56b7a,#e4cb6a,#62a294,#7884bd,#c56b7a); }
 .dots .dot-button { background:transparent; padding:4px; line-height:0; border-radius:50%; border:1px solid transparent; margin:0; }
@@ -128,17 +116,12 @@ form h2 { font-size:32px; }
 .buy button { margin:12px 8px 0 0; }
 .choices { display:flex; flex-wrap:wrap; gap:8px; margin:12px 0 20px; }
 .choices a { border:1px solid var(--edge); padding:6px 12px; border-radius:18px; }
-.choices .active { background:var(--ink); color:var(--paper); }
-.offer-row { border-top:1px solid var(--edge); padding:12px 0; }
-.offer-row input { width:18px; }
-.offer-row > strong { margin-left:auto; }
-.offer-row small { display:block; }
 
 /* Kosár */
 .cartDrop { position:absolute; right:0; top:calc(100% + 10px); z-index:24; width:min(490px,92vw); max-height:73dvh; overflow:auto; background:var(--surface); color:var(--ink); border:1px solid var(--edge); box-shadow:0 12px 40px #0002; border-radius:12px; padding:16px; }
 .cartDrop h2 { font-size:30px; }
 .shipment { justify-content:space-between; margin:1rem 0 0; }
-.shipment small, .offer-row small { color:var(--muted); }
+.shipment small { color:var(--muted); }
 .cartrow { display:grid; grid-template-columns:55px 1fr 65px auto; align-items:center; gap:8px; padding:15px 0; border-top:1px solid var(--edge); }
 .cartrow img, .cartrow svg { height:65px; }
 .cartrow p { margin:3px 0; }
@@ -277,12 +260,11 @@ input, select { border-radius:10px; border-color:var(--edge); transition:border-
 input:focus, select:focus { outline:none; border-color:var(--accent); box-shadow:0 0 0 4px var(--glow); }
 
 /* Panelek: kerekített „szövetdarab” belső öltéssel */
-form, .order, .look, .filters-side, .cartDrop, #accountMenu { border-radius:18px; }
+form, .order, .look, .cartDrop, #accountMenu { border-radius:18px; }
 form, .order, .look { box-shadow:0 18px 40px -30px var(--shadow); outline:1.5px dashed var(--edge); outline-offset:-9px; }
 .composer, #invite, #attachPanel { outline:0; box-shadow:none; }
-.filters-side { background:var(--surface); border:0; padding:18px; box-shadow:0 18px 40px -30px var(--shadow); }
 .cartDrop { border-top:6px solid var(--accent-2); }
-[data-theme=dark] :is(form,.order,.look,.filters-side,.cartDrop) { box-shadow:0 0 0 1px var(--edge), 0 20px 50px -30px #000; }
+[data-theme=dark] :is(form,.order,.look,.cartDrop) { box-shadow:0 0 0 1px var(--edge), 0 20px 50px -30px #000; }
 
 /* Termékkártya: emelkedik, kirajzolódik a varrás, az ár függőcímkén lóg */
 .item { background:var(--surface); border-radius:18px; padding:10px 10px 16px; box-shadow:0 1px 0 var(--edge), 0 18px 40px -30px var(--shadow); transition:transform .3s, box-shadow .3s; }
@@ -309,10 +291,6 @@ form, .order, .look { box-shadow:0 18px 40px -30px var(--shadow); outline:1.5px 
 .dot-button:hover .swatch, .item:hover .swatch { transform:scale(1.15); }
 .piece { border-radius:14px; transition:transform .25s, box-shadow .25s; }
 .piece:hover { transform:translateY(-3px) rotate(-1deg); box-shadow:0 14px 26px -18px var(--accent); }
-.choices .active { background:var(--accent); color:#fff; border-color:var(--accent); }
-.profilmenu a { border-radius:999px; }
-.offer-row { transition:background .2s; border-radius:10px; padding-inline:8px; }
-.offer-row:hover { background:var(--soft); }
 
 /* Futószalag a kezdőlapon */
 .marquee { overflow:hidden; background:var(--ink); color:var(--paper); padding:12px 0; transform:rotate(-1.2deg); margin:10px -1% 0; }
@@ -385,8 +363,8 @@ h1 em, h2 em, .brand span { background:var(--grad); -webkit-background-clip:text
 [data-theme=dark] .brand span { text-shadow:none; filter:drop-shadow(0 0 10px var(--accent)); }
 
 /* Panelek: sötétben üveges, lila szegélyfény; világosban lila árnyék */
-:is(form,.order,.look,.filters-side,.panel) { box-shadow:0 1px 0 var(--edge), 0 22px 44px -32px var(--accent); }
-[data-theme=dark] :is(form,.order,.look,.filters-side,.panel) {
+:is(form,.order,.look,.panel) { box-shadow:0 1px 0 var(--edge), 0 22px 44px -32px var(--accent); }
+[data-theme=dark] :is(form,.order,.look,.panel) {
   background:color-mix(in srgb, var(--surface) 82%, transparent); backdrop-filter:blur(10px);
   box-shadow:0 0 0 1px color-mix(in srgb, var(--accent) 28%, var(--edge)), 0 24px 60px -34px #000, inset 0 1px 0 #ffffff0d;
 }
@@ -648,7 +626,6 @@ details.panel[open] summary::after { content:' ▴'; }
   .nap-torzs { grid-template-columns:1fr; }
   .nap-baba svg { height:240px; }
   html { scroll-padding-top:115px; }
-  .shop-layout { grid-template-columns:145px 1fr; }
   .grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
   .cartDrop { position:fixed; top:auto; right:3vw; }
   .inbox { height:calc(100dvh - 95px); }
@@ -664,11 +641,10 @@ details.panel[open] summary::after { content:' ▴'; }
   .inbox.reading .conversation { display:flex; }
   .conversation-head #backList { display:grid; }
   .bubble { max-width:84%; }
-  .filters-side { gap:10px; }
   .cartDrop { max-height:62dvh; }
 }
 @media (max-width:620px) {
-  .shop-layout, .product-view, .deck, .look, .ma-kartya, .beallitas-sor { grid-template-columns:1fr; }
+  .product-view, .deck, .look, .ma-kartya, .beallitas-sor { grid-template-columns:1fr; }
   .het { grid-template-columns:repeat(7,minmax(38px,1fr)); overflow-x:auto; gap:4px; }
   .het-nap { min-height:120px; }
   .naptar-fej, .naptar { gap:3px; }
@@ -676,7 +652,6 @@ details.panel[open] summary::after { content:' ▴'; }
   .nap .mini-szett img, .nap .mini-hiany { width:18px; height:24px; }
   .nap .cimke, .nap .mini-szett > :nth-child(n+3) { display:none; }
   .szurosav { position:static; }
-  .filters-side { grid-template-columns:1fr 1fr; }
   .heading { flex-wrap:wrap; }
   .gallery img, .gallery svg { height:240px; }
   .cartrow { grid-template-columns:45px 1fr 50px; }
@@ -700,7 +675,7 @@ details.panel[open] summary::after { content:' ▴'; }
 
 /* ===== UI-javítások ===== */
 /* A rácsok elemei ne nyúljanak túl a hasábjukon (mobilon a heti sáv kitolta a kezdőlapot) */
-.ma-racs > *, .profil-racs > *, .otletek > *, .shop-layout > *, .product-view > *, .deck > * { min-width:0; }
+.ma-racs > *, .profil-racs > *, .otletek > *, .product-view > *, .deck > * { min-width:0; }
 /* A Set Deck mentősora nem panel: nincs keret, árnyék és öltés */
 .deck-page .save-look, [data-theme=dark] .deck-page .save-look { outline:0; box-shadow:none; backdrop-filter:none; border-radius:0; background:none; padding:0; }
 /* Üzenetek: a beszélgetés pontosan kitölti a fejléc alatti helyet, a lap nem görget */

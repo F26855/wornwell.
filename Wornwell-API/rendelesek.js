@@ -1,6 +1,8 @@
 // Rendelések idővonala: Feldolgozás alatt → Szállítás alatt → Kézbesítve.
 // A szimulált (valódi fizetés nélküli) rendelések maguktól lépnek tovább, hogy a folyamat kipróbálható legyen.
-const LEPESEK = ['Feldolgozás alatt', 'Szállítás alatt', 'Kézbesítve'];
+const { belepve, ALLAPOTOK } = require('./seged');
+
+const LEPESEK = ALLAPOTOK.slice(0, 3);
 // Ennyi perc után lép a szimulált rendelés a következő állapotba (az előző lépéstől számítva).
 const VARAKOZAS_PERC = { 'Feldolgozás alatt': 1, 'Szállítás alatt': 2 };
 const ERTESITES = {
@@ -8,7 +10,7 @@ const ERTESITES = {
   'Kézbesítve': id => `Kézbesítettük a #${id} rendelésedet. Jó viselést!`
 };
 
-module.exports = function rendelesek(app, db, belepve) {
+module.exports = function rendelesek(app, db) {
   // Állapotváltás: a rendelés új állapota, egy sor az idővonalon és értesítés a vásárlónak.
   async function lep(rendeles, statusz) {
     const [r] = await db.execute('UPDATE rendelesek SET Statusz=? WHERE RendelesID=? AND Statusz=?', [statusz, rendeles.RendelesID, rendeles.Statusz]);
@@ -48,6 +50,4 @@ module.exports = function rendelesek(app, db, belepve) {
         kovetkezoPerc: r.Szimulalt ? VARAKOZAS_PERC[r.Statusz] ?? null : null };
     }));
   });
-
-  return { lep, LEPESEK };
 };

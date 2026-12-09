@@ -56,12 +56,13 @@ urlap('modosit', async data => {
   await termekFrissites();
   uzenet('Termék mentve.');
 });
-elem('levetel').onclick = async () => {
+elem('levetel').onclick = vedett(async () => {
   const id = elem('adminTermek').value;
   if (!id || !confirm('Leveszed a kiválasztott terméket a kínálatból?')) return;
-  try { await api('termekek/' + id,'DELETE'); await termekFrissites(); uzenet('Termék levéve.'); }
-  catch (err) { uzenet(err.message,true); }
-};
+  await api('termekek/' + id,'DELETE');
+  await termekFrissites();
+  uzenet('Termék levéve.');
+});
 
 async function termekFrissites() {
   termekek = await api('termekek');

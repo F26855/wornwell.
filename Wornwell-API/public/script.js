@@ -6,18 +6,18 @@ let fiok = null;
 let kosar = [];
 let uzenetId;
 
-
-// A kosár a böngészőben marad (localStorage), így bezárás után is megvan. Betöltéskor csak az ép tételek maradnak meg.
+// A kosár a böngészőben marad (localStorage), így bezárás után is megvan. Betöltéskor csak az ép tételek maradnak meg,
+// így egy sérült mentés sem akasztja meg az oldalakat.
 const KOSAR_KULCS = 'wornwell-kosar';
 function kosarBetoltes() {
   try {
-    const mentett = JSON.parse(localStorage.getItem(KOSAR_KULCS) ?? sessionStorage.getItem(KOSAR_KULCS) ?? '[]');
+    const mentett = JSON.parse(localStorage.getItem(KOSAR_KULCS) ?? '[]');
     if (!Array.isArray(mentett)) return [];
     return mentett.filter(t => t && Number.isInteger(t.id) && Number.isInteger(t.db) && t.db > 0 && t.db <= 99 && (t.bolt === undefined || typeof t.bolt === 'string'));
   } catch { return []; }
 }
 kosar = kosarBetoltes();
-function kosarTorles() { try { localStorage.removeItem(KOSAR_KULCS); sessionStorage.removeItem(KOSAR_KULCS); } catch {} }
+function kosarTorles() { localStorage.removeItem(KOSAR_KULCS); }
 
 function uzenet(szoveg, hiba = false) {
   const p = elem('uzenet');
@@ -55,7 +55,7 @@ function gomb(szoveg, muvelet) {
 }
 
 function kosarMentes() {
-  try { localStorage.setItem(KOSAR_KULCS, JSON.stringify(kosar)); sessionStorage.removeItem(KOSAR_KULCS); } catch {}
+  localStorage.setItem(KOSAR_KULCS, JSON.stringify(kosar));
   const szamlalo = elem('darab');
   const db = String(kosar.reduce((n,t) => n + t.db, 0));
   if (szamlalo.textContent !== db) {
@@ -67,12 +67,7 @@ function kosarMentes() {
   }
 }
 
-// Az aktuális oldal menüpontja kiemelve (a Set Deck a szettekhez, a termék és a kedvencek a bolthoz tartozik).
-{
-  const csoport = { '/index.html':'/', '/deck.html':'/szettek.html', '/termek.html':'/bolt.html', '/kedvencek.html':'/bolt.html' };
-  const most = csoport[location.pathname] || location.pathname;
-  for (const a of document.querySelectorAll('nav .menu a')) if (a.pathname === most) a.setAttribute('aria-current', 'page');
-}
+menuJelol();
 
 function urlap(id, muvelet) {
   const form = elem(id);
@@ -86,7 +81,6 @@ function urlap(id, muvelet) {
     finally { button.disabled = false; }
   };
 }
-
 
 async function oldal(indit) {
   try {
@@ -108,5 +102,3 @@ function belepesKell() {
   location.replace('/belepes.html');
   return false;
 }
-
-

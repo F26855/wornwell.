@@ -18,7 +18,7 @@ function matchesSize(t) {
   const valasztott = meretek[meretCsoport(t.Tipus)];
   return !valasztott || !valasztott.length || valasztott.includes(t.Meret);
 }
-function vanMeretem() { return Object.values(meretek).some(m=>m && m.length); }
+function vanMeretem() { return Object.values(meretek).some(m=>m?.length); }
 function sizeOrder(a,b) {
   const scale=['XXS','XS','S','M','L','XL','XXL','3XL'];
   if(scale.includes(a) && scale.includes(b))return scale.indexOf(a)-scale.indexOf(b);
@@ -66,7 +66,7 @@ function termekNeme(t) {
   return '';
 }
 function ajanlhato(t) {
-  const nem = fiok && fiok.nem;
+  const nem = fiok?.nem;
   if (nem==='1') return termekNeme(t)!=='ferfi';
   if (nem==='2') return termekNeme(t)!=='noi';
   return true;
@@ -98,6 +98,9 @@ function colourHex(name) {
   const blend=/dark|sötét/.test(s)?-.33:/light|világos|off white/.test(s)?.32:0;
   return '#'+rgb.map(v=>Math.round(blend<0?v*(1+blend):v+(252-v)*blend).toString(16).padStart(2,'0')).join('');
 }
+// Színcsalád a szín nevéből: a bolt színszűrője és a szettajánló is ezt használja.
+const SZIN_CSALADOK=[['Black',/black|fekete/],['White',/white|fehér|cream|off white/],['Grey',/grey|gray|grafit|silver|ezüst/],['Blue',/blue|navy|kék|indig|denim/],['Green',/green|khaki|zöld|olíva|turquoise/],['Pink',/pink|rózsa/],['Red',/red|piros|bordó/],['Yellow',/yellow|gold|sárga/],['Orange',/orange|narancs/],['Purple',/purple|lila/],['Brown',/brown|beige|barna|homok|copper|camel/]];
+function szinCsalad(nev){const n=String(nev||'').toLowerCase();return (SZIN_CSALADOK.find(([,re])=>re.test(n))||['Multicolor'])[0];}
 function swatch(name) {
   const dot=uj('span',undefined,'swatch');dot.style.setProperty('--swatch',colourHex(name));
   dot.title=tr(name);dot.setAttribute('aria-label',tr(name));return dot;

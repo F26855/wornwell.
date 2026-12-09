@@ -1,9 +1,8 @@
 // Hírfolyam: a barátok (és a saját) mentett szettjei kedvelésekkel és hozzászólásokkal.
-module.exports = function kozosseg(app, db, belepve, hiba) {
-  async function rows(sql, args = []) {
-    const [result] = await db.execute(sql, args);
-    return result;
-  }
+const { hiba, belepve, sorok, elonezet } = require('./seged');
+
+module.exports = function kozosseg(app, db) {
+  const rows = sorok(db);
   // Egy szett a megosztási kulcsa alapján; a hírfolyamban csak a barátoké és a sajátod látszik,
   // a megosztott linket viszont bárki bejelentkezett felhasználó kedvelheti és kommentelheti.
   async function szett(kulcs) {
@@ -45,10 +44,7 @@ module.exports = function kozosseg(app, db, belepve, hiba) {
     const szoveg = String(req.body.szoveg || '').trim();
     if (!szoveg || szoveg.length > 500) hiba(400, 'A hozzászólás 1–500 karakter lehet.');
     const [r] = await db.execute('INSERT INTO ww_komment (Szett,Ki,Szoveg) VALUES (?,?,?)', [s.ID, id, szoveg]);
-    if (s.Tulaj !== id) {
-      const elonezet = szoveg.length > 60 ? szoveg.slice(0, 60) + '…' : szoveg;
-      await app.locals.ertesit(s.Tulaj, 'komment', req.session.user.nev + ' hozzászólt a(z) „' + s.Nev + '” szettedhez: ' + elonezet, '/hirfolyam.html#szett-' + s.Kulcs, 'komment:' + s.ID + ':' + id);
-    }
+    if (s.Tulaj !== id) await app.locals.ertesit(s.Tulaj, 'komment', req.session.user.nev + ' hozzászólt a(z) „' + s.Nev + '” szettedhez: ' + elonezet(szoveg), '/hirfolyam.html#szett-' + s.Kulcs, 'komment:' + s.ID + ':' + id);
     const [[c]] = await db.execute(`SELECT c.ID, c.Szett, c.Ki, c.Szoveg, c.Datum, f.Felhasznalonev FROM ww_komment c
       JOIN felhasznalok f ON f.FelhasznaloID=c.Ki WHERE c.ID=?`, [r.insertId]);
     res.status(201).json(c);

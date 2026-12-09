@@ -3,11 +3,6 @@ const kedvencek = location.pathname.endsWith('/kedvencek.html');
 const szuro = { csoport:'', markak:new Set(), szinek:new Set(), kollekcio:'', sajatMeret:false };
 let limit = 24;
 
-function colorFamily(name) {
-  const n = name.toLowerCase();
-  const groups = [['Black',/black|fekete/],['White',/white|fehér/],['Grey',/grey|gray|grafit|silver|ezüst/],['Blue',/blue|navy|kék|indig/],['Green',/green|khaki|zöld|olíva|turquoise/],['Pink',/pink|rózsa/],['Red',/red|piros|bordó/],['Yellow',/yellow|gold|sárga/],['Orange',/orange|narancs/],['Purple',/purple|lila/],['Brown',/brown|beige|barna|homok|copper/]];
-  return groups.find(([,re]) => re.test(n))?.[0] || 'Multicolor';
-}
 // Egyszerű ruhacsoportok a chipekhez (a méretcsoportok mellé a kiegészítők).
 function ruhaCsoport(t) { return meretCsoport(t.Tipus) || 'kieg'; }
 const CSOPORT_NEVEK = { felso:'Felsők', also:'Nadrágok és szoknyák', ruha:'Ruhák és overálok', kabat:'Kabátok és zakók', cipo:'Cipők', fehernemu:'Fehérnemű és fürdőruha', kieg:'Kiegészítők' };
@@ -55,7 +50,7 @@ function kirajzol() {
     if (szuro.sajatMeret && !matchesSize(t)) continue;
     if (szuro.csoport && ruhaCsoport(t)!==szuro.csoport) continue;
     if (szuro.kollekcio && t.StilusCsoport!==szuro.kollekcio) continue;
-    if ((szuro.markak.size && !szuro.markak.has(t.Marka)) || (szuro.szinek.size && !szuro.szinek.has(colorFamily(t.Szin)))) continue;
+    if ((szuro.markak.size && !szuro.markak.has(t.Marka)) || (szuro.szinek.size && !szuro.szinek.has(szinCsalad(t.Szin)))) continue;
     if (!talal(t,kerdes) || (max && Number(a.Ar)>max)) continue;
     const k = modelKey(t); if (!models.has(k)) models.set(k,[]); models.get(k).push(t);
   }
@@ -128,7 +123,7 @@ oldal(async () => {
   const csoportok = new Set(kinalat.map(ruhaCsoport));
   for (const [k,nev] of Object.entries(CSOPORT_NEVEK)) if (csoportok.has(k)) chip(elem('csoportok'),k,tr(nev),'csoport');
   for (const k of [...new Set(kinalat.map(t => t.StilusCsoport).filter(Boolean))].sort()) chip(elem('kollekciok'),k,tr(k),'kollekcio');
-  for (const c of new Set(kinalat.map(t => colorFamily(t.Szin)))) {
+  for (const c of new Set(kinalat.map(t => szinCsalad(t.Szin)))) {
     const b = gomb('',() => { szuro.szinek.has(c) ? szuro.szinek.delete(c) : szuro.szinek.add(c); frissit(); });
     b.className='dot-button'; b.dataset.ertek=c; b.title=tr(c); b.setAttribute('aria-label',tr(c)); b.append(swatch(c)); elem('szinek').append(b);
   }
