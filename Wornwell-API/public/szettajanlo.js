@@ -56,13 +56,15 @@ function teljesSzett(t,doboz){
       const info=uj('span');info.append(uj('strong',v.Cim),uj('small',tr(v.Tipus)+' · '+tr(v.Szin)+' · '+v.Meret));
       a.append(safeImage(v),info,uj('b',forint(ajanlat(v).Ar)));li.append(a);lista.append(li);
     }
-    const osszes=darabok.reduce((n,x)=>n+Number(ajanlat(x).Ar),0);
+    // Az ár és a gomb csak a megvehető darabokkal számol (az elfogyott alapdarab nem kerül a kosárba).
+    const kaphato=darabok.filter(x=>x.Keszleten>0);
+    const osszes=kaphato.reduce((n,x)=>n+Number(ajanlat(x).Ar),0);
     const gombok=uj('div',undefined,'gombsor');
     const masik=gomb(tr('Másik javaslat')+' ↻',()=>{index++;simaValtas(rajz);});masik.className='secondary';
     masik.disabled=javaslatok.every(l=>l.length<2);
-    const kosarba=gomb(tr('Teljes szett a kosárba')+' · '+forint(osszes),vedett(async()=>{
+    const kosarba=gomb(tr(kaphato.length<darabok.length?'Elérhető darabok a kosárba':'Teljes szett a kosárba')+' · '+forint(osszes),vedett(async()=>{
       const kovetkezo=kosar.map(x=>({...x}));
-      for(const x of darabok)if(x.Keszleten>0)addLine(x,ajanlat(x),kovetkezo);
+      for(const x of kaphato)addLine(x,ajanlat(x),kovetkezo);
       kosar=kovetkezo;kosarMentes();await kosarNyit();uzenet(tr('A szett a kosárba került.'));
     }));
     gombok.append(kosarba,masik);

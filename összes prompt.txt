@@ -99,3 +99,9 @@ na szedd le a legujabb verziót
 Nézd át az egész kódot és mindent egszerüsíts le a lehet legjobban, ezeket úgy tedd hogy semmilyen funkciót nem rontasz el és semmilyen funkciót nem degrade-elsz. Minden ugyan azt csináűlja csak legyen clean kód, a sok biztosítást azt nézd át mi az ami nagyon szükséges
 
 ha kész vagy pushold fel és commitold hogy: Kód fixálás
+
+Ok now find bugs, run many tests and find any mechanic or UI bug
+
+when you are done push with this:UI fix
+
+just commit now we resume tomorrow

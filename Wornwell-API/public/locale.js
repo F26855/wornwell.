@@ -315,6 +315,58 @@ Kosár ürítve.|Cart emptied.|Warenkorb geleert.|Panier vidé.|Carrito vaciado.
 a kosárba került.|was added to the cart.|wurde in den Warenkorb gelegt.|a été ajouté au panier.|se añadió al carrito.
 Név szerint (A–Z)|Name (A–Z)|Name (A–Z)|Nom (A–Z)|Nombre (A–Z)
 Név szerint (Z–A)|Name (Z–A)|Name (Z–A)|Nom (Z–A)|Nombre (Z–A)
+Hírfolyam|Feed|Feed|Fil d’actualité|Novedades
+Profil|Profile|Profil|Profil|Perfil
+Főmenü|Main menu|Hauptmenü|Menu principal|Menú principal
+Fiókmenü|Account menu|Kontomenü|Menu du compte|Menú de la cuenta
+Üzenet|Message|Nachricht|Message|Mensaje
+A barátaid és a saját mentett szettjeid. Kedveld őket, és írj alájuk!|Your friends’ outfits and your own saved ones. Like them and leave a comment!|Die Outfits deiner Freunde und deine gespeicherten. Like sie und kommentiere!|Les tenues de tes amis et les tiennes. Aime-les et commente-les !|Los conjuntos de tus amigos y los tuyos. ¡Dales me gusta y coméntalos!
+Megnyitás|Open|Öffnen|Ouvrir|Abrir
+Kedvelés|Like|Gefällt mir|J’aime|Me gusta
+Írj hozzászólást…|Write a comment…|Schreib einen Kommentar…|Écris un commentaire…|Escribe un comentario…
+Hozzászólás|Comment|Kommentar|Commentaire|Comentario
+Hozzászólás törlése|Delete comment|Kommentar löschen|Supprimer le commentaire|Eliminar comentario
+te|you|du|toi|tú
+Még nincs mit mutatni.|Nothing to show yet.|Noch nichts zu zeigen.|Rien à afficher pour l’instant.|Aún no hay nada que mostrar.
+Barát jelölése|Add a friend|Freund hinzufügen|Ajouter un ami|Añadir un amigo
+Barátjelölés elküldve.|Friend request sent.|Freundschaftsanfrage gesendet.|Demande d’ami envoyée.|Solicitud de amistad enviada.
+Mostantól barátok vagytok.|You are now friends.|Ihr seid jetzt befreundet.|Vous êtes maintenant amis.|Ahora sois amigos.
+Már elküldted a jelölést.|You have already sent a request.|Du hast bereits eine Anfrage gesendet.|Tu as déjà envoyé une demande.|Ya enviaste una solicitud.
+Már barátok vagytok.|You are already friends.|Ihr seid bereits befreundet.|Vous êtes déjà amis.|Ya sois amigos.
+Teljes szett|Complete the look|Komplettes Outfit|Tenue complète|Conjunto completo
+Ehhez illik – színek és stílus alapján válogatva.|Goes with this – picked by colour and style.|Passt dazu – nach Farbe und Stil ausgewählt.|Va avec – choisi selon la couleur et le style.|Combina con esto: elegido por color y estilo.
+Másik javaslat|Another suggestion|Anderer Vorschlag|Autre suggestion|Otra sugerencia
+Próbababa magassága|Mannequin height|Größe der Figur|Taille du mannequin|Altura del maniquí
+Átlagos|Average|Mittel|Moyenne|Media
+Vékony (S)|Slim (S)|Schlank (S)|Mince (S)|Delgado (S)
+Átlagos (M)|Average (M)|Mittel (M)|Moyen (M)|Medio (M)
+Erős (L–XL)|Broad (L–XL)|Kräftig (L–XL)|Fort (L–XL)|Robusto (L–XL)
+A próbababa ezzel az alkattal mutatja a ruhákat, és jelzi, ha egy méret szűk vagy bő.|The mannequin shows clothes with this build and tells you if a size is tight or loose.|Die Figur zeigt Kleidung mit diesem Körperbau und sagt dir, wenn eine Größe eng oder weit ist.|Le mannequin montre les vêtements avec cette silhouette et indique si une taille est serrée ou ample.|El maniquí muestra la ropa con esta complexión e indica si una talla queda ajustada u holgada.
+Szállítás alatt|In transit|Unterwegs|En cours de livraison|En camino
+Kézbesítve|Delivered|Zugestellt|Livrée|Entregado
+Szimuláció: a következő lépés kb.|Simulation: next step in about|Simulation: nächster Schritt in etwa|Simulation : prochaine étape dans environ|Simulación: el siguiente paso en unos
+perc múlva jön.|min.|Min.|min.|min.
+Szimulált fizetés · nem történik valódi terhelés|Simulated payment · you won’t be charged|Simulierte Zahlung · keine echte Abbuchung|Paiement simulé · aucun débit réel|Pago simulado · no se realiza ningún cargo
+Fizetés|Payment|Zahlung|Paiement|Pago
+Nincs fizetésre váró kosár. Nyisd meg a kosarat, és indítsd újra a fizetést.|There is no cart waiting for payment. Open the cart and start the checkout again.|Kein Warenkorb wartet auf Zahlung. Öffne den Warenkorb und starte die Zahlung erneut.|Aucun panier en attente de paiement. Ouvre le panier et relance le paiement.|No hay ningún carrito pendiente de pago. Abre el carrito y vuelve a iniciar el pago.
+Fizetendő|Total due|Zu zahlen|À payer|Total a pagar
+Fizetés jóváhagyása|Confirm payment|Zahlung bestätigen|Confirmer le paiement|Confirmar pago
+Feldolgozás…|Processing…|Wird verarbeitet…|Traitement…|Procesando…
+Mégse|Cancel|Abbrechen|Annuler|Cancelar
+Sikeres fizetés!|Payment successful!|Zahlung erfolgreich!|Paiement réussi !|¡Pago realizado!
+Rendelés|Order|Bestellung|Commande|Pedido
+Fizetés lejárt|Payment expired|Zahlung abgelaufen|Paiement expiré|Pago caducado
+Kupon|Coupon|Gutschein|Coupon|Cupón
+Tovább a fizetéshez|Go to checkout|Zur Kasse|Passer au paiement|Ir al pago
+db|pc|Stk.|pce|ud.
+Elérhető|Available|Verfügbar|Disponible|Disponible
+most|just now|gerade eben|à l’instant|ahora mismo
+Érvénytelen dátum.|Invalid date.|Ungültiges Datum.|Date invalide.|Fecha no válida.
+Érvénytelen kérés.|Invalid request.|Ungültige Anfrage.|Requête invalide.|Solicitud no válida.
+Nem található|Not found|Nicht gefunden|Introuvable|No encontrado
+Az oldal nem található|Page not found|Seite nicht gefunden|Page introuvable|Página no encontrada
+Ez az oldal nem létezik, vagy elköltözött.|This page doesn’t exist or has moved.|Diese Seite existiert nicht oder wurde verschoben.|Cette page n’existe pas ou a été déplacée.|Esta página no existe o se ha movido.
+Vissza a főoldalra|Back to the home page|Zurück zur Startseite|Retour à l’accueil|Volver al inicio
 `.split('\n')){const cols=line.split('|');nyelviTabla.set(cols[0],cols);}
 for(const line of `Vest top|Ujjatlan felső|Trägertop|Débardeur|Camiseta de tirantes
 Bra|Melltartó|BH|Soutien-gorge|Sujetador

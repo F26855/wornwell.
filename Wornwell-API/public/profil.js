@@ -32,7 +32,9 @@ async function rendeleseim() {
       if (a?.Kod) kartya.append(uj('p',tr('Kupon')+' '+a.Kod+' · −'+forint(a.Kedvezmeny),'kupon-sor'));
       lista.append(kartya);
     }
-    kartya.append(uj('p',sor.Cim+' ('+sor.Meret+') · '+sor.Mennyiseg+' × '+forint(sor.Egysegar)+(sor.Bolt ? ' · '+sor.Bolt : '')+(sor.Erkezes ? ' · '+tr('Várható szállítás')+' '+new Date(sor.Erkezes).toLocaleDateString(document.documentElement.lang) : '')));
+    // A várható szállítás csak a még úton lévő rendelésnél érdekes (a kézbesítettnél vagy lejártnál félrevezető lenne).
+    const varhato = sor.Erkezes && !['Kézbesítve','Átvehető','Átvéve','Fizetés lejárt'].includes(sor.Statusz);
+    kartya.append(uj('p',sor.Cim+' ('+sor.Meret+') · '+sor.Mennyiseg+' × '+forint(sor.Egysegar)+(sor.Bolt ? ' · '+sor.Bolt : '')+(varhato ? ' · '+tr('Várható szállítás')+' '+new Date(sor.Erkezes).toLocaleDateString(document.documentElement.lang) : '')));
   }
   return rows;
 }
@@ -86,7 +88,11 @@ oldal(async () => {
   nyelvValaszto.value = nyelv;
   nyelvValaszto.onchange = () => { localStorage.setItem('ww-lang',nyelvValaszto.value); location.reload(); };
   const temaValaszto = elem('temaValaszto');
-  temaValaszto.value = localStorage.getItem('ww-theme') || '';
+  // A fejléc témagombja vagy egy másik lap is válthat témát: a választó ilyenkor is a mentett beállítást mutatja.
+  const temaJelol = () => { temaValaszto.value = localStorage.getItem('ww-theme') || ''; };
+  temaJelol();
+  elem('themeToggle')?.addEventListener('click', temaJelol);
+  addEventListener('storage', e => { if (e.key === 'ww-theme') temaJelol(); });
   const test = testBeallitas();
   for (const [id,k] of [['profilMagassag','magassag'],['profilAlkat','alkat']]) {
     elem(id).value = test[k];
@@ -111,4 +117,16 @@ oldal(async () => {
   setInterval(() => { if (elem('rendelesek').open && !document.hidden) rendeleseim().catch(() => {}); }, 20000);
   const ujRendeles = new URLSearchParams(location.search).get('rendeles');
   if (ujRendeles) { elem('rendelesek').open = true; uzenet(tr('A rendelésedet rögzítettük.')+' #'+ujRendeles); }
+  // Kártyás (Stripe) fizetésből visszatérve: a fizetés állapota; sikeres fizetésnél a kifizetett tételek kikerülnek
+  // a kosárból. A paramétert utána levesszük, így újratöltéskor nem fut le még egyszer.
+  const fizetesiKulcs = new URLSearchParams(location.search).get('fizetes');
+  if (fizetesiKulcs) await vedett(async () => {
+    history.replaceState(null, '', location.pathname + location.hash);
+    const { allapot } = await api('fizetes/' + encodeURIComponent(fizetesiKulcs));
+    if (allapot !== 'paid') return uzenet(tr(allapot === 'pending' ? 'Fizetésre vár' : 'Fizetés lejárt'), allapot !== 'pending');
+    kosarbolKivesz(JSON.parse(sessionStorage.getItem('ww-fizetes'))?.tetelek);
+    sessionStorage.removeItem('ww-fizetes');
+    elem('rendelesek').open = true; await rendeleseim();
+    uzenet(tr('Sikeres fizetés. A rendelésedet rögzítettük.'));
+  })();
 });

@@ -18,6 +18,12 @@ function kosarBetoltes() {
 }
 kosar = kosarBetoltes();
 function kosarTorles() { localStorage.removeItem(KOSAR_KULCS); }
+// Fizetés után csak a kifizetett tételek kerülnek ki a kosárból (a közben, pl. másik lapon hozzáadottak maradnak);
+// ha nem tudjuk, mi lett kifizetve, az egész kosár ürül.
+function kosarbolKivesz(fizetett) {
+  kosar = Array.isArray(fizetett) ? kosarBetoltes().filter(x => !fizetett.some(t => t.id === x.id && (!x.bolt || x.bolt === t.bolt))) : [];
+  kosarMentes();
+}
 
 function uzenet(szoveg, hiba = false) {
   const p = elem('uzenet');

@@ -64,7 +64,7 @@ module.exports = function studio(app, db) {
     const ruhak = await sajat(req.session.user.id);
     const mentett = [];
     for (const d of darabok) {
-      const t = ruhak.find(t => t.TermekID === d.id);
+      const t = d && ruhak.find(t => t.TermekID === d.id);
       if (!t || !HELYEK.includes(d.hely) || mentett.some(m => m.hely===d.hely)) hiba(400,'Érvénytelen ruhadarab.');
       const [ajanlat] = await rows('SELECT Ar AS ar FROM ww_ajanlat WHERE TermekID=? ORDER BY Minta,Ar,Bolt LIMIT 1',[t.TermekID]);
       mentett.push({...darab(t,d.hely),ar:Number(ajanlat?.ar ?? t.AkciosAr ?? t.Ar)});
@@ -89,7 +89,8 @@ module.exports = function studio(app, db) {
     const pont = req.body.pont;
     if (!egesz(pont,1,5)) hiba(400,'Válassz 1–5 csillagot.');
     const [s] = await rows('SELECT ID,Tulaj,Nev,Kulcs FROM ww_szettek WHERE Kulcs=?',[req.params.kulcs]);
-    if (!s || s.Tulaj===req.session.user.id) hiba(400,'Más felhasználó szettjét értékelheted.');
+    if (!s) hiba(404,'A szett nem található.');
+    if (s.Tulaj===req.session.user.id) hiba(400,'Más felhasználó szettjét értékelheted.');
     await rows('INSERT INTO ww_szavazat VALUES (?,?,?) ON DUPLICATE KEY UPDATE Pont=VALUES(Pont)',[s.ID,req.session.user.id,pont]);
     await app.locals.ertesit(s.Tulaj,'ertekeles',req.session.user.nev+' '+'★'.repeat(pont)+' értékelést adott a(z) „'+s.Nev+'” szettedre.','/szettek.html?id='+s.Kulcs,'szavazat:'+s.ID+':'+req.session.user.id);
     res.json({ok:true});
@@ -109,19 +110,21 @@ module.exports = function studio(app, db) {
   });
   app.post('/api/baratok', belepve, async (req,res) => {
     const id=req.session.user.id;
-    const [f]=await rows('SELECT FelhasznaloID AS id FROM felhasznalok WHERE Felhasznalonev=?',[String(req.body.nev || '')]);
+    const [f]=await rows('SELECT FelhasznaloID AS id FROM felhasznalok WHERE Felhasznalonev=?',[String(req.body.nev || '').trim()]);
     if (!f || f.id===id) hiba(400,'Adj meg egy másik, regisztrált felhasználónevet.');
     const b=await baratok(id,f.id);
     const nev=req.session.user.nev;
+    // A válasz megmondja, mi történt: új jelölés, elfogadás (a másik fél már jelölt), vagy már korábban elküldött jelölés.
+    if (b?.Elfogadva) hiba(409,'Már barátok vagytok.');
     if (!b) {
       await rows('INSERT INTO ww_barat (Elso,Masodik,Kero) VALUES (?,?,?)',[Math.min(id,f.id),Math.max(id,f.id),id]);
       await app.locals.ertesit(f.id,'barat',nev+' barátnak jelölt.','/baratok.html?kerelmek=1','jeloles:'+id);
+      return res.json({ok:true,barat:false,message:'Barátjelölés elküldve.'});
     }
-    else if (b.Kero!==id && !b.Elfogadva) {
-      await rows('UPDATE ww_barat SET Elfogadva=1 WHERE Elso=? AND Masodik=?',[b.Elso,b.Masodik]);
-      await app.locals.ertesit(f.id,'barat',nev+' elfogadta a barátjelölésedet.','/baratok.html?barat='+id,'elfogadta:'+id);
-    }
-    res.json({ok:true});
+    if (b.Kero===id) return res.json({ok:true,barat:false,message:'Már elküldted a jelölést.'});
+    await rows('UPDATE ww_barat SET Elfogadva=1 WHERE Elso=? AND Masodik=?',[b.Elso,b.Masodik]);
+    await app.locals.ertesit(f.id,'barat',nev+' elfogadta a barátjelölésedet.','/baratok.html?barat='+id,'elfogadta:'+id);
+    res.json({ok:true,barat:true,message:'Mostantól barátok vagytok.'});
   });
   async function baratKell(req) {
     const masik=Number(req.params.id);

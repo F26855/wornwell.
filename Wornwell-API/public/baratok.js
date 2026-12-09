@@ -78,7 +78,12 @@ oldal(async () => {
   elem('tabRequests').onclick = () => { keresek=true; listaRajz(); };
   elem('friendSearch').oninput = listaRajz;
   elem('backList').onclick = () => elem('inbox').classList.remove('reading');
-  urlap('invite',async d => {await api('baratok','POST',d); elem('invite').reset(); elem('invite').hidden=true; keresek=true; await baratLista();});
+  // Új jelölés után a Kérések, elfogadott (kölcsönös) jelölés után az Üzenetek fül látszik, a kiírt üzenettel.
+  urlap('invite',async d => {
+    const r = await api('baratok','POST',d);
+    elem('invite').reset(); elem('invite').hidden=true; keresek=!r.barat;
+    await baratLista(); uzenet(tr(r.message));
+  });
   async function kuld(szoveg) {
     if (!partner) return;
     await api('chat/'+partner.id,'POST',{szoveg});

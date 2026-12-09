@@ -8,7 +8,7 @@ module.exports = function ertesites(app, db) {
     try {
       // csakEgyszer: a már meglévő értesítést nem frissíti (pl. az érkezést minden lekéréskor ellenőrizzük).
       await db.execute(`INSERT ${csakEgyszer ? 'IGNORE ' : ''}INTO ww_ertesites (FelhasznaloID,Tipus,Szoveg,Link,Kulcs) VALUES (?,?,?,?,?)
-        ${csakEgyszer ? '' : 'ON DUPLICATE KEY UPDATE Szoveg=VALUES(Szoveg), Link=VALUES(Link), Olvasva=0, Datum=CURRENT_TIMESTAMP'}`,
+        ${csakEgyszer ? '' : 'ON DUPLICATE KEY UPDATE Szoveg=VALUES(Szoveg), Link=VALUES(Link), Olvasva=0, Rejtett=0, Datum=CURRENT_TIMESTAMP'}`,
         [kinek, tipus, String(szoveg).slice(0, 255), String(link).slice(0, 255), kulcs]);
     } catch (e) {
       // Az értesítés hiánya nem akadályozhatja meg magát a műveletet.
@@ -70,8 +70,8 @@ module.exports = function ertesites(app, db) {
       await potlas(id).catch(e => console.error(nev + ':', e.code || e.message));
     }
     const [lista] = await db.execute(`SELECT ID, Tipus, Szoveg, Link, Olvasva, Datum FROM ww_ertesites
-      WHERE FelhasznaloID=? ORDER BY Datum DESC, ID DESC LIMIT 40`, [id]);
-    const [[{ n }]] = await db.execute('SELECT COUNT(*) AS n FROM ww_ertesites WHERE FelhasznaloID=? AND Olvasva=0', [id]);
+      WHERE FelhasznaloID=? AND Rejtett=0 ORDER BY Datum DESC, ID DESC LIMIT 40`, [id]);
+    const [[{ n }]] = await db.execute('SELECT COUNT(*) AS n FROM ww_ertesites WHERE FelhasznaloID=? AND Olvasva=0 AND Rejtett=0', [id]);
     res.json({ lista, olvasatlan: Number(n) });
   });
 
@@ -84,8 +84,12 @@ module.exports = function ertesites(app, db) {
     res.json({ ok: true });
   });
 
+  // Olvasottak törlése. A lekéréskor pótolt értesítéseket (napi emlékeztető, érkezés) csak elrejtjük,
+  // különben a következő lekérés újra, olvasatlanként hozná létre őket.
   app.delete('/api/ertesitesek', belepve, async (req, res) => {
-    await db.execute('DELETE FROM ww_ertesites WHERE FelhasznaloID=? AND Olvasva=1', [req.session.user.id]);
+    const id = req.session.user.id;
+    await db.execute("UPDATE ww_ertesites SET Rejtett=1 WHERE FelhasznaloID=? AND Olvasva=1 AND Kulcs REGEXP '^(napi|erkezett|holnap):'", [id]);
+    await db.execute('DELETE FROM ww_ertesites WHERE FelhasznaloID=? AND Olvasva=1 AND Rejtett=0', [id]);
     res.json({ ok: true });
   });
 

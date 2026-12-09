@@ -23,7 +23,12 @@ const MENU_CSOPORT={'/index.html':'/','/deck.html':'/szettek.html','/termek.html
 const menuPont=utvonal=>MENU_CSOPORT[utvonal]||utvonal;
 function menuJelol(){
   const most=menuPont(location.pathname);
-  for(const a of document.querySelectorAll('nav .menu a'))if(a.pathname===most)a.setAttribute('aria-current','page');
+  for(const a of document.querySelectorAll('nav .menu a'))if(a.pathname===most){
+    a.setAttribute('aria-current','page');
+    // Keskeny kijelzőn a menü vízszintesen görgethető: az aktuális pont kerüljön középre, hogy látszódjon.
+    const menu=a.parentElement;
+    if(menu.scrollWidth>menu.clientWidth)menu.scrollLeft+=a.getBoundingClientRect().left-menu.getBoundingClientRect().left-(menu.clientWidth-a.offsetWidth)/2;
+  }
 }
 
 // Oldalváltás a menüben: sima, egyirányú átúszás (a stílusa a style.css „Oldalváltás” részében).
