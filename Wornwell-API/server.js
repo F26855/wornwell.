@@ -197,15 +197,18 @@ app.get('/api/admin/rendelesek', admin, async (req, res) => {
 
 app.patch('/api/admin/rendelesek/:id', admin, async (req, res) => {
   const statusz = req.body.statusz;
-  if (!['Feldolgozás alatt','Átvehető','Átvéve'].includes(statusz)) hiba(400, 'Érvénytelen rendelési állapot.');
+  if (!['Feldolgozás alatt','Szállítás alatt','Kézbesítve','Átvehető','Átvéve'].includes(statusz)) hiba(400, 'Érvénytelen rendelési állapot.');
   const [row] = await db.execute('UPDATE rendelesek SET Statusz=? WHERE RendelesID=? AND Statusz NOT IN (\'Fizetésre vár\',\'Fizetés lejárt\')', [statusz,req.params.id]);
   if (!row.affectedRows) hiba(404, 'Nincs ilyen rendelés.');
   if (row.changedRows) {
+    await db.execute('INSERT INTO ww_rendeles_allapot (RendelesID,Statusz) VALUES (?,?)', [req.params.id, statusz]);
     const [[r]] = await db.execute('SELECT FelhasznaloID FROM rendelesek WHERE RendelesID=?', [req.params.id]);
     const szoveg = {
       'Átvehető': 'Megérkeztek a ruháid, átveheted őket!',
       'Átvéve': 'Átvetted a rendelésed. Jó viselést!',
-      'Feldolgozás alatt': 'A rendelésed feldolgozás alatt van.'
+      'Feldolgozás alatt': 'A rendelésed feldolgozás alatt van.',
+      'Szállítás alatt': 'Úton vannak a ruháid!',
+      'Kézbesítve': 'Kézbesítettük a rendelésed. Jó viselést!'
     }[statusz];
     await app.locals.ertesit(r.FelhasznaloID, 'rendeles', szoveg + ' (#' + req.params.id + ' rendelés)', '/profil.html#rendelesek', (statusz === 'Átvehető' ? 'erkezett:' : 'rendeles:') + req.params.id);
   }
@@ -243,6 +246,8 @@ app.post('/api/gardrob', belepve, async (req, res) => {
 app.locals.ertesit = require('./ertesites')(app, db, belepve, hiba);
 require('./studio')(app, db, env, belepve, hiba, admin);
 require('./naplo')(app, db, belepve, hiba);
+require('./rendelesek')(app, db, belepve);
+require('./kozosseg')(app, db, belepve, hiba);
 
 app.use((req, res) => res.status(404).json({ error: 'Nem található.' }));
 app.use((err, req, res, next) => {

@@ -114,7 +114,7 @@ const keresoMezo=uj('input'),keresoLista=uj('ul');
 keresoMezo.type='search';keresoMezo.autocomplete='off';keresoMezo.placeholder='Oldal, szett, barát vagy termék…';keresoMezo.setAttribute('aria-label','Keresés');
 keresoLista.setAttribute('role','listbox');
 kereso.append(keresoMezo,keresoLista,uj('p','↑ ↓ · Enter · Esc','kereso-tipp'));document.body.append(kereso);
-const OLDALAK=[['Ma','/'],['Naptár','/naptar.html'],['Szettjeim','/szettek.html'],['Set Deck','/deck.html'],['Barátok','/baratok.html'],['Bolt','/bolt.html'],['Kedvencek','/kedvencek.html'],['Profilom','/profil.html'],['Rendeléseim','/profil.html#rendelesek']];
+const OLDALAK=[['Ma','/'],['Naptár','/naptar.html'],['Szettjeim','/szettek.html'],['Set Deck','/deck.html'],['Barátok','/baratok.html'],['Hírfolyam','/hirfolyam.html'],['Bolt','/bolt.html'],['Kedvencek','/kedvencek.html'],['Profilom','/profil.html'],['Rendeléseim','/profil.html#rendelesek']];
 let keresoAdat=null,talalatok=[],kijelolt=0;
 function keresoRajz(){
   const q=keresoMezo.value.trim().toLowerCase();
@@ -174,7 +174,7 @@ document.addEventListener('keydown',e=>{
 // Értesítések: harang a fejlécben, olvasatlan-számláló és lenyíló lista. Félpercenként frissül.
 function ertesitesekIndit(){
   if(elem('ertesitesNyit'))return;
-  const IKON={barat:'👋',uzenet:'💬',ertekeles:'★',rendeles:'📦',naplo:'📅',udv:'✨'};
+  const IKON={barat:'👋',uzenet:'💬',ertekeles:'★',rendeles:'📦',naplo:'📅',udv:'✨',kedvenc:'🏷️',kedveles:'♥',komment:'💬'};
   const tarto=uj('div',undefined,'ertesites-wrap');
   const harang=uj('button',undefined,'icon-btn ertesites-gomb');harang.type='button';harang.id='ertesitesNyit';
   harang.setAttribute('aria-label',tr('Értesítések'));harang.title=tr('Értesítések');harang.setAttribute('aria-expanded','false');

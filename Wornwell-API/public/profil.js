@@ -1,15 +1,35 @@
 // Profil: kattintható profilkép, statisztika, méretek, beállítások, adatok és rendelések egy helyen.
+// Idővonal: Feldolgozás alatt → Szállítás alatt → Kézbesítve, a lépések idejével.
+const IDOVONAL = ['Feldolgozás alatt','Szállítás alatt','Kézbesítve'];
+function idovonal(a) {
+  const ol = uj('ol',undefined,'idovonal');
+  const most = IDOVONAL.indexOf(a.Statusz);
+  IDOVONAL.forEach((nev,i) => {
+    const lepes = a.lepesek.find(l => l.statusz === nev);
+    const li = uj('li',undefined,i < most ? 'kesz' : i === most ? 'kesz aktualis' : '');
+    li.append(uj('span',undefined,'idovonal-pont'),uj('strong',tr(nev)));
+    if (lepes && i <= most) li.append(uj('small',new Date(lepes.datum).toLocaleString(document.documentElement.lang,{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'})));
+    ol.append(li);
+  });
+  return ol;
+}
 async function rendeleseim() {
   const lista = elem('rendelesLista');
+  const [rows, allapotok] = await Promise.all([api('rendelesek'), api('rendelesek/allapot')]);
   lista.replaceChildren();
-  const rows = await api('rendelesek');
   if (!rows.length) lista.append(uj('p',tr('Még nincs rendelésed.'),'ures'));
   let id, kartya;
   for (const sor of rows) {
     if (sor.RendelesID !== id) {
       id = sor.RendelesID;
+      const a = allapotok.find(x => x.RendelesID === id);
       kartya = uj('article',undefined,'order');
       kartya.append(uj('h3','#'+id+' · '+forint(sor.Vegosszeg)), uj('small',new Date(sor.Datum).toLocaleDateString(document.documentElement.lang)+' · '+tr(sor.Statusz)));
+      if (a && IDOVONAL.includes(a.Statusz)) {
+        kartya.append(idovonal(a));
+        if (a.kovetkezoPerc) kartya.append(uj('p',tr('Szimuláció: a következő lépés kb.')+' '+a.kovetkezoPerc+' '+tr('perc múlva jön.'),'halvany idovonal-tipp'));
+      }
+      if (a && a.Kod) kartya.append(uj('p',tr('Kupon')+' '+a.Kod+' · −'+forint(a.Kedvezmeny),'kupon-sor'));
       lista.append(kartya);
     }
     kartya.append(uj('p',sor.Cim+' ('+sor.Meret+') · '+sor.Mennyiseg+' × '+forint(sor.Egysegar)+(sor.Bolt ? ' · '+sor.Bolt : '')+(sor.Erkezes ? ' · '+tr('Várható szállítás')+' '+new Date(sor.Erkezes).toLocaleDateString(document.documentElement.lang) : '')));
@@ -67,6 +87,11 @@ oldal(async () => {
   nyelvValaszto.onchange = () => { localStorage.setItem('ww-lang',nyelvValaszto.value); location.reload(); };
   const temaValaszto = elem('temaValaszto');
   temaValaszto.value = localStorage.getItem('ww-theme') || '';
+  const test = testBeallitas();
+  for (const [id,k] of [['profilMagassag','magassag'],['profilAlkat','alkat']]) {
+    elem(id).value = test[k];
+    elem(id).onchange = () => { test[k] = elem(id).value; testMentes(test); uzenet(tr('Próbababa mentve.')); };
+  }
   temaValaszto.onchange = () => { temaValaszto.value ? localStorage.setItem('ww-theme',temaValaszto.value) : localStorage.removeItem('ww-theme'); simaValtas(temaBetolt); };
 
   // A #rendelesek horgony (fiókmenü) kinyitja a rendeléseket.
@@ -82,6 +107,8 @@ oldal(async () => {
     const s = uj('div'); s.append(uj('strong',String(szam)),uj('span',tr(nev))); statok.append(s);
   }
   nyit();
+  // Nyitott rendeléslistánál félpercenként frissül, így látszik, ahogy a szimulált rendelés halad.
+  setInterval(() => { if (elem('rendelesek').open && !document.hidden) rendeleseim().catch(() => {}); }, 20000);
   const ujRendeles = new URLSearchParams(location.search).get('rendeles');
   if (ujRendeles) { elem('rendelesek').open = true; uzenet(tr('A rendelésedet rögzítettük.')+' #'+ujRendeles); }
 });

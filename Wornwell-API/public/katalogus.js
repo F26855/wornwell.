@@ -21,12 +21,14 @@ function talal(t, kerdes) {
 function kartya(csalad, fav, shop) {
   const c = uj('article',undefined,'item');
   const szinek = [...new Map(csalad.map(v => [v.Szin, v])).values()];
-  let most = csalad.find(v => fav.has(v.TermekID)) || csalad[0];
+  let most = csalad.find(v => fav.has(v.TermekID)) || csalad.find(v => v.Keszleten > 0) || csalad[0];
   const a = link('',''), kep = uj('div',undefined,'kartya-kep'), ar = uj('p'), dots = uj('div',undefined,'dots');
   const csillagHely = uj('span');
   function mutat() {
     a.href = '/termek.html?id='+most.TermekID+(shop ? '&shop='+encodeURIComponent(shop) : '');
     kep.replaceChildren(safeImage(most)); ar.textContent = forint(offerFor(most,shop).Ar);
+    const jel = keszletJel(most); if (jel) kep.append(jel);
+    c.classList.toggle('elfogyott', most.Keszleten < 1);
     for (const b of dots.children) b.setAttribute('aria-pressed',String(b.dataset.szin===most.Szin));
     csillagHely.replaceChildren(listaGomb(most,'kedvenc'));
   }
@@ -49,7 +51,7 @@ function kirajzol() {
   const models = new Map();
   for (const t of termekek) {
     const a = offerFor(t,shop);
-    if (!a || !t.Keszleten || (kedvencek ? !fav.has(t.TermekID) : !ajanlhato(t))) continue;
+    if (!a || (kedvencek ? !fav.has(t.TermekID) : !ajanlhato(t))) continue;
     if (szuro.sajatMeret && !matchesSize(t)) continue;
     if (szuro.csoport && ruhaCsoport(t)!==szuro.csoport) continue;
     if (szuro.kollekcio && t.StilusCsoport!==szuro.kollekcio) continue;
@@ -60,6 +62,9 @@ function kirajzol() {
   const groups = [...models.values()];
   for (const g of groups) g.sort((a,b) => offerFor(a,shop).Ar-offerFor(b,shop).Ar);
   rendez(groups,elem('sort').value,shop);
+  // A teljesen elfogyott termékek a lista végére kerülnek (a rendezés egyébként megmarad).
+  const kifogyott = g => g.every(v => v.Keszleten < 1);
+  groups.sort((a,b) => kifogyott(a) - kifogyott(b));
   for (const g of groups.slice(0,limit)) cards.append(kartya(g,fav,shop));
   if (!groups.length) cards.append(uj('p',tr(kedvencek ? 'Még nincs kedvenced – a csillaggal jelölheted meg őket.' : 'Nincs találat.'),'ures'));
   if (groups.length>limit) { const tobb = gomb(tr('További termékek'),() => { limit+=24; kirajzol(); }); tobb.className='secondary tobb'; cards.append(tobb); }

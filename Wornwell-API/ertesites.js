@@ -39,8 +39,32 @@ module.exports = function ertesites(app, db, belepve, hiba) {
     else if (Number(ma.Osszes)) await ertesit(id, 'naplo', 'Mit viselsz ma? Jegyezd fel a mai szetted!', '/', 'napi:' + ma.Nap, true);
   }
 
+  // Kedvencek figyelése: az utoljára látott árhoz és készlethez hasonlítunk. Az első alkalommal csak
+  // megjegyezzük az állapotot; ha később olcsóbb lett vagy újra készleten van, értesítést küldünk.
+  async function kedvencFigyeles(id) {
+    const [lista] = await db.execute(`SELECT t.TermekID, t.Cim, t.Meret, t.Keszleten,
+        COALESCE((SELECT MIN(a.Ar) FROM ww_ajanlat a WHERE a.TermekID=t.TermekID AND (a.Minta=0 OR NOT EXISTS
+          (SELECT 1 FROM ww_ajanlat b WHERE b.TermekID=a.TermekID AND b.Minta=0))), t.AkciosAr, t.Ar) AS Ar,
+        f.Ar AS RegiAr, f.Keszleten AS RegiKeszlet, f.TermekID IS NOT NULL AS Ismert
+      FROM gardrob g JOIN termekek t ON t.TermekID=g.TermekID AND t.Aktiv=1
+      LEFT JOIN ww_figyelo f ON f.FelhasznaloID=g.FelhasznaloID AND f.TermekID=g.TermekID
+      WHERE g.FelhasznaloID=? AND g.Lista='kedvenc' AND g.Mentve=1`, [id]);
+    const ft = n => Math.round(Number(n)).toLocaleString('hu-HU') + ' Ft';
+    for (const t of lista) {
+      const ar = Number(t.Ar), regi = t.RegiAr === null ? null : Number(t.RegiAr);
+      if (Number(t.Ismert)) {
+        if (regi !== null && ar < regi) await ertesit(id, 'kedvenc', `Akcióban a kedvenced: ${t.Cim} (${t.Meret}) most ${ft(ar)} – ${ft(regi)} helyett!`, '/termek.html?id=' + t.TermekID, 'kedvenc-ar:' + t.TermekID);
+        if (Number(t.RegiKeszlet) <= 0 && t.Keszleten > 0) await ertesit(id, 'kedvenc', `Újra készleten a kedvenced: ${t.Cim} (${t.Meret}).`, '/termek.html?id=' + t.TermekID, 'kedvenc-keszlet:' + t.TermekID);
+      }
+      if (!Number(t.Ismert) || regi !== ar || Number(t.RegiKeszlet) !== t.Keszleten)
+        await db.execute(`INSERT INTO ww_figyelo (FelhasznaloID,TermekID,Ar,Keszleten) VALUES (?,?,?,?)
+          ON DUPLICATE KEY UPDATE Ar=VALUES(Ar), Keszleten=VALUES(Keszleten)`, [id, t.TermekID, ar, t.Keszleten]);
+    }
+  }
+
   app.get('/api/ertesitesek', belepve, async (req, res) => {
     const id = req.session.user.id;
+    await kedvencFigyeles(id).catch(e => console.error('Kedvencek figyelése:', e.code || e.message));
     await erkezesek(id).catch(e => console.error('Érkezések:', e.code || e.message));
     await napiSzett(id).catch(e => console.error('Napi szett:', e.code || e.message));
     const [lista] = await db.execute(`SELECT ID, Tipus, Szoveg, Link, Olvasva, Datum FROM ww_ertesites

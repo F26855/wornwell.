@@ -36,7 +36,10 @@ function viselt(){
   for(const d of rend){
     const li=uj('li');const t=sajat.find(x=>x.TermekID===d.id);
     if(t){const i=safeImage(t);i.alt='';li.append(i);}
-    const txt=uj('span');txt.append(uj('strong',d.nev),uj('small',tr(retegNevek[d.hely]||d.hely)));
+    const txt=uj('span');txt.append(uj('strong',d.nev),uj('small',tr(retegNevek[d.hely]||d.hely)+(d.meret?' · '+d.meret:'')));
+    // Hogy áll a választott alkaton: szűk, passzos vagy bő.
+    const fit=['felso','also','kabat','dress'].includes(d.hely)?illeszkedes(d.meret):null;
+    if(fit)txt.append(uj('span',tr(fit.szoveg),'illeszkedes '+fit.osztaly));
     const x=gomb('×',()=>levesz(d.hely));x.className='chip-remove';x.setAttribute('aria-label',tr('Levétel')+' · '+d.nev);
     li.append(txt,x);ul.append(li);
   }
@@ -107,6 +110,12 @@ oldal(async()=>{
     b.className='skin-dot';b.style.setProperty('--tone',t[1]);b.setAttribute('role','radio');b.setAttribute('aria-checked',String(i===beall.skin));
     b.setAttribute('aria-label',tr(tonusNevek[i]));b.title=tr(tonusNevek[i]);skins.append(b);
   });
+  // Magasság és testalkat: minden próbababán ezt használjuk az oldalon.
+  const test=testBeallitas();
+  for(const k of ['magassag','alkat']){
+    elem(k).value=test[k];
+    elem(k).onchange=()=>{test[k]=elem(k).value;testMentes(test);friss='';proba();viselt();};
+  }
   elem('tuck').checked=beall.tuck;
   elem('tuck').onchange=()=>{beall.tuck=elem('tuck').checked;localStorage.setItem('ww-tuck',beall.tuck?'1':'0');friss='';proba();};
   elem('snapshot').onclick=vedett(async()=>{
