@@ -135,7 +135,9 @@ router.post('/api/chat/:id', belepve, async (req, res) => {
   const szoveg = String(req.body.szoveg || '').trim();
   if (!szoveg || szoveg.length > 5000) hiba(400, 'Az üzenet 1–5000 karakter lehet.');
   await sorok('INSERT INTO ww_uzenet (Kitol, Kinek, Szoveg) VALUES (?, ?, ?)', [en.id, masik, szoveg]);
-  await ertesit(masik, 'uzenet', en.nev + ': ' + elonezet(szoveg), '/baratok.html?barat=' + en.id, 'uzenet:' + en.id);
+  // Megosztott szettnél a nyers link helyett ez a felirat kerül az értesítésbe, ahogy a beszélgetésben is.
+  const elozetes = /^\/szettek\.html\?id=[a-f0-9]{32}$/.test(szoveg) ? 'Megosztott szett' : elonezet(szoveg);
+  await ertesit(masik, 'uzenet', en.nev + ': ' + elozetes, '/baratok.html?barat=' + en.id, 'uzenet:' + en.id);
   res.status(201).json({ ok: true });
 });
 

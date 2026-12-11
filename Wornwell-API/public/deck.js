@@ -153,6 +153,8 @@ async function szettKep(svg){
   const dark=document.documentElement.dataset.theme==='dark';
   const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,dark?'#26231f':'#f4f1eb');g.addColorStop(1,dark?'#141311':'#ddd7cc');
   x.fillStyle=g;x.fillRect(0,0,W,H);
+  // A felirat betűi csak akkor töltődnek be, ha kellenek: megvárjuk őket, hogy a kép mindig ugyanúgy nézzen ki.
+  await Promise.all([document.fonts.load('italic 64px "Instrument Serif"'),document.fonts.load('24px "DM Mono"')]);
   x.drawImage(img,0,0,W,Math.round(W*vh/vw));
   x.fillStyle=dark?'#f1ece4':'#1d1b18';x.font='italic 64px "Instrument Serif", Georgia, serif';x.textAlign='left';x.fillText('wornwell.',48,H-52);
   const logoW=x.measureText('wornwell.').width;

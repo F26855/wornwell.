@@ -61,8 +61,7 @@ oldal(async()=>{
     else if(t.Keszleten<=KEVES_KESZLET)info.append(uj('p',tr('Siess! Ebből a méretből csak '+t.Keszleten+' darab maradt.'),'keszlet-figyelmeztetes keves'));
     const gombok=uj('div',undefined,'gombsor');gombok.append(add,listaGomb(t,'sajat'),listaGomb(t,'kedvenc'));
     info.append(gombok);
-    const bal=uj('div',undefined,'product-left');bal.append(gallery,ertekeles);
-    elem('reszlet').replaceChildren(bal,info);
+    elem('reszlet').replaceChildren(gallery,info,ertekeles);
     teljesSzett(t,elem('teljesSzett'));
   }
   function valt(v){

@@ -681,6 +681,7 @@ const MINTAK = [
   [/^Kézbesítettük a #(\d+) rendelésedet\. Jó viselést!$/, 'Order #$1 has been delivered. Enjoy wearing it!', 'Bestellung #$1 wurde zugestellt. Viel Freude beim Tragen!', 'La commande n° $1 a été livrée. Profite bien !', 'El pedido n.º $1 se ha entregado. ¡Que lo disfrutes!'],
   [/^(.+) (★+) értékelést adott a\(z\) „(.+)” szettedre\.$/, '$1 rated your outfit “$3” $2.', '$1 hat dein Outfit „$3“ mit $2 bewertet.', '$1 a noté ta tenue « $3 » $2.', '$1 valoró tu conjunto «$3» con $2.'],
   [/^(.+) (★+) értékelést adott a (\d+)\. (\d+)\. (\d+)\. napi szettedre\.$/, '$1 rated your outfit from $3-$4-$5 $2.', '$1 hat dein Outfit vom $5.$4.$3 mit $2 bewertet.', '$1 a noté ta tenue du $5/$4/$3 $2.', '$1 valoró tu conjunto del $5/$4/$3 con $2.'],
+  [/^(.+): Megosztott szett$/, '$1: Shared outfit', '$1: Geteiltes Outfit', '$1 : Tenue partagée', '$1: Conjunto compartido'],
   [/^(.+) barátnak jelölt\.$/, '$1 sent you a friend request.', '$1 hat dir eine Freundschaftsanfrage geschickt.', '$1 t’a envoyé une demande d’ami.', '$1 te envió una solicitud de amistad.'],
   [/^(.+) elfogadta a barátjelölésedet\.$/, '$1 accepted your friend request.', '$1 hat deine Freundschaftsanfrage angenommen.', '$1 a accepté ta demande d’ami.', '$1 aceptó tu solicitud de amistad.'],
   [/^(.+) kedveli a\(z\) „(.+)” szettedet\.$/, '$1 likes your outfit “$2”.', '$1 gefällt dein Outfit „$2“.', '$1 aime ta tenue « $2 ».', 'A $1 le gusta tu conjunto «$2».'],
