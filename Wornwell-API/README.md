@@ -1,23 +1,67 @@
-# Wornwell Studio
+# Wornwell
 
-A Wornwell HTML, CSS, böngészős JavaScript, Express és XAMPP/MariaDB alapú ruhakatalógus. A kezdőlap a feltöltött Wornwell Homepage eredeti nyitószakaszát és betűkészleteit használja. Belépés után a katalógus nyílik meg.
+Ruhatár, szettnapló és bolt egy helyen. A saját ruháidból szetteket rakhatsz össze egy próbababán, naplózhatod, mit mikor viseltél, megoszthatod a barátaiddal, és a boltban webshopok ajánlatai közül vásárolhatsz (szimulált fizetéssel).
+
+A szerver Node.js és Express, az adatbázis MySQL (XAMPP / MariaDB). A felület sima HTML, CSS és JavaScript, keretrendszer nélkül.
 
 ## Indítás
 
-Csomagold ki a projektet a meglévő Wornwell-API mappádba. A szerver a mellette található saját .env fájlodat használja. Indítsd el a XAMPP-ban a MySQL-t, majd a projektmappában futtasd az npm start parancsot. Új telepítésnél először npm install szükséges. A Node.js ajánlott verziója 22 vagy újabb.
+1. Indítsd el a XAMPP-ban a MySQL-t.
+2. Ebben a mappában telepítsd a csomagokat: `npm install`
+3. Másold le a `.env.example` fájlt `.env` néven, és töltsd ki.
+4. Indítsd el a szervert: `npm start`, majd nyisd meg a `http://localhost:3000` címet.
 
-A szerver indításkor lefuttatja a database/ruhaaruhaz.sql fájlt a .env-ben megadott adatbázison. Az SQL phpMyAdminból is importálható. A minták újraimportálhatók a meglévő fiókok és rendelések megőrzésével.
+Node.js 22 vagy újabb kell. Az adatbázist nem kell kézzel importálni: a szerver indításkor lefuttatja a `database/ruhaaruhaz.sql` fájlt. Ez létrehozza a hiányzó adatbázist és táblákat, és pótolja a mintaadatokat. A fiókok, rendelések és szettek megmaradnak. Ha a régi, 28 táblás adatbázis van meg, előtte a `database/atalakitas.sql` egyszer átalakítja az új szerkezetre.
 
-## Katalógus és fizetés
+## A .env beállításai
 
-A termékek külön szín/méret cikkszámok. Az azonos modellhez tartozó változatokat a termékoldal együtt jeleníti meg. Az ajánlatok ugyanarra a cikkszámra vonatkoznak. Az induló katalógus árai minták. Az adminisztrátor a Rendszerkezelés oldalon rögzíthet valódi webshopajánlatot és terméklinket. Valódi ajánlat megadásakor a terméken annak árai váltják fel a mintákat. A vásárló választja ki a boltot. A kosár az ajánlatokat kereskedőnként csoportosítja, a fizetés a kiválasztott árat ellenőrzi. A kész SQL-ben 478 H&M modell szerepel. 240 modellnek legalább három színváltozata van. Az archív kollekció cikkszámai mellett 8–10 mintabolt ajánlata található. Az ár, készlet, méretkínálat, bolti pontszám és szállítási idő demonstrációs adat. A szállítási díjakat és a partnerbolti készletet nem szinkronizálja.
+| Kulcs | Leírás |
+|---|---|
+| `PORT` | A webszerver portja. Ha üres, 3000. |
+| `SESSION_SECRET` | A belépési süti aláírókulcsa. Ha üres, minden indításkor véletlen. |
+| `WORNWELL_DB_HOST`, `WORNWELL_DB_PORT` | Az adatbázis címe és portja (XAMPP: 127.0.0.1 és 3306). |
+| `WORNWELL_DB_USER`, `WORNWELL_DB_PASSWORD` | Az adatbázis felhasználója és jelszava (XAMPP: root, jelszó nélkül). |
+| `WORNWELL_DB_NAME` | Az adatbázis neve (ruhaaruhaz). Ha nincs ilyen, a szerver létrehozza. |
+| `ADMIN_NEV`, `ADMIN_EMAIL`, `ADMIN_JELSZO` | Ha az e-mail-cím és a legalább 6 karakteres jelszó meg van adva, indításkor adminfiók jön létre (ha még nincs ilyen fiók). |
 
-A fizetési oldal Stripe Checkout. A kártyaadatokat a Stripe kéri be. A Wornwell adatbázisába a rendelési tételek, az ár, a bolt és a szolgáltató munkamenet-azonosítója kerül. Teszteléshez a meglévő .env fájlhoz add hozzá a saját STRIPE_SECRET_KEY tesztkulcsodat. PUBLIC_URL az oldal teljes címe, például http://localhost:3000. A helyi alapértelmezés a beállított PORT értékét használja. Éles használathoz a kereskedő saját Stripe-fiókja és HTTPS-cím szükséges. Az alkalmazás egy kereskedőként fogad fizetést, a partnerboltokhoz történő rendeléstovábbítást és elszámolást külön kell kialakítani.
+## Oldalak
 
-A szerver a rendelést és az árut lefoglalja a szolgáltató fizetőoldalának megnyitásakor. Visszatéréskor, illetve futás közben percenként lekéri a fizetési állapotot. Lejárt fizetésnél felszabadítja a készletet. A mintatermékek ajánlataival csak tesztfizetés indítható.
+| Oldal | Mire való? |
+|---|---|
+| Belépés (`/belepes.html`) | Bemutatkozás, belépés, regisztráció jelszóerősség-mérővel, szabályzat. Belépés nélkül csak ez az oldal látszik. |
+| Ma (`/`) | A mai szett, a heted, a barátaid szettjei, ötletek a saját ruháidból. |
+| Naptár | Havi szettnapló: a múltbeli napok mentése, a jövőbeliek tervezése. |
+| Szettjeim | Mentett szettek, megosztható link, teljes szett a kosárba. |
+| Set Deck | Szett összeállítása a próbababán a saját ruháidból, mentés képként is. |
+| Barátok | Barátjelölés felhasználónévvel, üzenetek, szett megosztása. |
+| Hírfolyam | A barátok szettjei, kedvelés, hozzászólás. |
+| Bolt, Kedvencek | A kínálat szűrőkkel. A csillag kedvencnek jelöl, az „Ez megvan nekem” saját ruhának. |
+| Termékoldal | Szín és méret, a webshopok ajánlatai, „Teljes szett” ajánló, értékelések. |
+| Fizetés | Kupon (WELCOME10, WORNWELL15) és szimulált fizetés, valódi terhelés nélkül. |
+| Profil | Profilkép, méretek, nyelv és téma, adatok, jelszócsere, rendelések. |
+| Rendszerkezelés (`/private/admin/`) | Csak adminoknak: felhasználók, rendelések állapota, webshopajánlatok, termékek. |
 
-## Fiók és közösség
+A felület öt nyelven érhető el (magyar, angol, német, francia, spanyol), világos és sötét témával. A választott nyelv frissítés után is megmarad.
 
-A csillag a kedvencek közé ment. Az „Ez megvan nekem” gomb a Set Deckben felhasználható saját ruhákhoz adja a darabot. A Set Deckben a próbababa rétegeire húzhatók a ruhák, mobilon koppintással is felpróbálhatók. A kiválasztott összeállítás névvel menthető. A megosztott link birtokában a szett megtekinthető, más bejelentkezett fiók értékelheti.
+## Adatbázis (14 tábla)
 
-Barátot pontos felhasználónévvel jelölhetsz. Kölcsönös elfogadás után üzenetet vagy mentett szett linkjét küldheted el. A profilkép a profilbeállítások között tölthető fel. A fejlécben öt nyelv és két megjelenési mód választható. A méretbeállítások a profilban és a katalógusban szerkeszthetők.
+`felhasznalok`, `kategoriak`, `termekek`, `ww_ajanlat`, `kuponok`, `rendelesek`, `rendelestetelek`, `gardrob`, `ww_szettek`, `ww_szavazat`, `ertekelesek`, `ww_barat`, `ww_uzenet`, `ww_ertesites`
+
+A mezők leírása, a korábbi tervek és a felhasználói útmutató a `Trió Dokumentáció.docx` fájlban van.
+
+## Fájlok
+
+| Fájl | Feladat |
+|---|---|
+| `server.js` | Indítás, belépés, regisztráció, profil, az oldalak kiszolgálása. |
+| `adatbazis.js` | MySQL-kapcsolat; `sorok()` egy lekérdezéshez, `tranzakcio()` több összetartozó lépéshez. |
+| `seged.js` | Közös ellenőrzők, hibaüzenetek és állandók. |
+| `termekek.js`, `rendelesek.js`, `fizetes.js`, `kozosseg.js`, `naplo.js`, `ertesites.js` | Az API-útvonalak témák szerint. |
+| `public/` | A felület: HTML-oldalak, `style.css`, JavaScript. |
+| `private/admin/` | A Rendszerkezelés oldal. |
+
+## Jó tudni
+
+- Az árak, a készletek és a webshopok adatai mintaadatok. A fizetés szimulált, valódi terhelés nincs.
+- A rendelés állapota magától lép: Feldolgozás alatt, 1 perc múlva Szállítás alatt, újabb 2 perc múlva Kézbesítve.
+- A belépések a szerver memóriájában vannak, ezért a szerver újraindítása után újra be kell lépni.

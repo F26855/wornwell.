@@ -101,7 +101,7 @@ async function napDialog(nap,{bejegyzes,baratok=[],kesz,elore}) {
   megj.placeholder=tr('Megjegyzés (pl. hova mész)'); megj.setAttribute('aria-label',megj.placeholder);
   const gombok = uj('div',undefined,'gombsor'); gombok.append(mentes);
   if (bejegyzes) {
-    const torles = gomb(tr('Törlés'),vedett(async()=>{ await api('naplo/'+nap,'DELETE'); d.close(); await kesz(); }));
+    const torles = gomb(tr('Törlés'),vedett(async()=>{ await api('naplo/'+nap,'DELETE'); d.close(); await kesz(); uzenet(tr('Törölve a naptáradból.')); }));
     torles.className='secondary'; gombok.append(torles);
   }
   jobb.append(uj('h3',tr('Mentett szettjeid')),szettek,muveletek,uj('h3',tr('Alkalom')),chipek,megj,gombok);

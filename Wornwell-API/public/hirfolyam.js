@@ -1,6 +1,5 @@
 // Hírfolyam: a barátok és a saját szettjeid, kedveléssel és hozzászólásokkal.
 oldal(async () => {
-  if (!belepesKell()) return;
   const feed = elem('feed'), tobb = elem('tobbFeed');
   let elotte = null;
   // A próbababák csak akkor rajzolódnak ki, amikor a bejegyzés a képernyőre ér (a ráhajlítás drága).
@@ -38,7 +37,7 @@ oldal(async () => {
     fej.append(avatarKep(s.Tulaj, s.Felhasznalonev), ki, nyit);
     const babaHely = uj('div', undefined, 'feed-baba'); babaHely._darabok = ds; figyelo.observe(babaHely);
     const info = uj('div', undefined, 'feed-info');
-    info.append(uj('h2', s.Nev), uj('p', ds.map(d => d.nev).join(' · '), 'halvany'));
+    info.append(uj('h2', s.Nev), uj('p', ds.map(d => tr(d.nev)).join(' · '), 'halvany'));
     const szinek = uj('div', undefined, 'choices'); for (const sz of new Set(ds.map(d => d.szin))) szinek.append(swatch(sz)); info.append(szinek);
 
     const muvelet = uj('div', undefined, 'feed-muvelet');

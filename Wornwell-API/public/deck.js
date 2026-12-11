@@ -85,7 +85,7 @@ oldal(async()=>{
       b.ondragend=()=>b.classList.remove('lifting');
       p.append(b);
     }
-    if(!lista.length)p.append(sajat.length?uj('p',tr('Nincs találat.'),'empty'):link('A termékoldalon jelölhetsz meg saját ruhákat →','/#kollekcio'));
+    if(!lista.length)p.append(sajat.length?uj('p',tr('Nincs találat.'),'empty'):link('A boltban jelölheted meg a saját ruháidat →','/bolt.html'));
     kartyak();
   }
   const board=elem('proba');let melyseg=0;
@@ -157,7 +157,7 @@ async function szettKep(svg){
   x.fillStyle=dark?'#f1ece4':'#1d1b18';x.font='italic 64px "Instrument Serif", Georgia, serif';x.textAlign='left';x.fillText('wornwell.',48,H-52);
   const logoW=x.measureText('wornwell.').width;
   x.font='24px "DM Mono", monospace';x.textAlign='right';
-  let cap=valasztott.map(d=>d.nev).join(' · ');const room=W-48-48-logoW-40;
+  let cap=valasztott.map(d=>tr(d.nev)).join(' · ');const room=W-48-48-logoW-40;
   while(cap.length>3&&x.measureText(cap).width>room)cap=cap.slice(0,-2).trimEnd()+'…';
   x.fillText(cap,W-48,H-60);
   const a=document.createElement('a');a.download='wornwell-szett.png';a.href=c.toDataURL('image/png');a.click();

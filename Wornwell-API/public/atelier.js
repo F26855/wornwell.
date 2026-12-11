@@ -25,14 +25,10 @@ function sizeOrder(a,b) {
   if(scale.includes(a)!==scale.includes(b))return scale.includes(a)?-1:1;
   return a.localeCompare(b,document.documentElement.lang,{numeric:true});
 }
-async function loadSizes(){
-  if(fiok)meretek=await api('meretek');
-  else {try {meretek=JSON.parse(localStorage.getItem('ww-meretek')||'{}');}catch{meretek={};}}
-}
+async function loadSizes(){meretek=await api('meretek');}
 async function saveSizes(csoport,values){
-  if(fiok)await api('meretek','PUT',{tipus:csoport,meretek:values});
+  await api('meretek','PUT',{tipus:csoport,meretek:values});
   meretek[csoport]=values;
-  if(!fiok)localStorage.setItem('ww-meretek',JSON.stringify(meretek));
 }
 // Csoportonként egy sor méretgomb; ha semmi nincs kiválasztva, minden méret látszik.
 function sizePanel(container,onChange){
@@ -72,16 +68,6 @@ function ajanlhato(t) {
   return true;
 }
 
-// Sima átmenet: ahol a böngésző tudja, View Transitions API-val, máshol azonnal.
-function simaValtas(fn) {
-  // Betöltés közben nem indítunk saját átmenetet: az megszakítaná a menüből érkező oldalváltás animációját.
-  const betoltes = document.documentElement.classList.contains('toltes') || document.activeViewTransition;
-  if (betoltes || !document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return Promise.resolve().then(fn);
-  const atmenet = document.startViewTransition(fn);
-  atmenet.finished.catch(()=>{});
-  return atmenet.updateCallbackDone;
-}
-
 const colourValues={
   black:'#222329',white:'#fcfbf7',grey:'#93959b',gray:'#93959b',blue:'#3c609b',navy:'#273449',
   pink:'#e79bb1',red:'#b83d4b',orange:'#e88b4b',yellow:'#e2bc47',green:'#478167',
@@ -103,6 +89,7 @@ const SZIN_CSALADOK=[['Black',/black|fekete/],['White',/white|fehér|cream|off w
 function szinCsalad(nev){const n=String(nev||'').toLowerCase();return (SZIN_CSALADOK.find(([,re])=>re.test(n))||['Multicolor'])[0];}
 function swatch(name) {
   const dot=uj('span',undefined,'swatch');dot.style.setProperty('--swatch',colourHex(name));
+  if(/multicolor|többszín/i.test(name))dot.classList.add('tobbszinu'); // szivárványos pötty, a nyelvtől függetlenül
   dot.title=tr(name);dot.setAttribute('aria-label',tr(name));return dot;
 }
 function badge(a) {
@@ -128,7 +115,7 @@ function safeImage(t) {
 const KEVES_KESZLET = 3;
 function keszletJel(t) {
   if (t.Keszleten < 1) return uj('span', tr('Elfogyott'), 'keszlet-jel elfogyott');
-  if (t.Keszleten <= KEVES_KESZLET) return uj('span', tr('Csak')+' '+t.Keszleten+' '+tr('maradt'), 'keszlet-jel keves');
+  if (t.Keszleten <= KEVES_KESZLET) return uj('span', tr('Csak '+t.Keszleten+' maradt'), 'keszlet-jel keves');
   return null;
 }
 function offerFor(t,shop) { const offers=offersFor(t);return shop?offers.find(a=>a.Bolt===shop):offers[0]; }

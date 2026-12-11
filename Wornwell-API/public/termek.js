@@ -9,7 +9,7 @@ oldal(async()=>{
 
   function rajz(){
     if(chosen && !offersFor(t).includes(chosen))chosen=offerFor(t,chosen.Bolt)||offerFor(t);
-    document.title=t.Cim+' | Wornwell';
+    document.title=tr(t.Cim)+' | Wornwell';
     const gallery=uj('div',undefined,'gallery');gallery.append(safeImage(t));
     const info=uj('section',undefined,'buy');
     info.append(link('← '+tr('Bolt'),shop?'/bolt.html?shop='+encodeURIComponent(shop):'/bolt.html'),uj('small',t.Marka),uj('h1',t.Cim),uj('p',tr(t.Tipus)+' · '+tr(t.Szin)));
@@ -58,7 +58,7 @@ oldal(async()=>{
     gombFelirat();
     info.append(fej,lista);
     if(t.Keszleten<1)info.append(uj('p',tr('Ebből a méretből elfogyott. Jelöld kedvencnek ☆, és szólunk, ha újra kapható.'),'keszlet-figyelmeztetes elfogyott'));
-    else if(t.Keszleten<=KEVES_KESZLET)info.append(uj('p',tr('Siess! Ebből a méretből csak')+' '+t.Keszleten+' '+tr('darab maradt.'),'keszlet-figyelmeztetes keves'));
+    else if(t.Keszleten<=KEVES_KESZLET)info.append(uj('p',tr('Siess! Ebből a méretből csak '+t.Keszleten+' darab maradt.'),'keszlet-figyelmeztetes keves'));
     const gombok=uj('div',undefined,'gombsor');gombok.append(add,listaGomb(t,'sajat'),listaGomb(t,'kedvenc'));
     info.append(gombok);
     const bal=uj('div',undefined,'product-left');bal.append(gallery,ertekeles);
@@ -87,7 +87,6 @@ function reviewsSection(getT){
     formBox.replaceChildren();
     if(!vasarolt){
       formBox.append(uj('p',tr('Csak a mi üzletünkben vásárolt termékről írhatsz véleményt.'),'reviews-note'));
-      if(!fiok)formBox.append(link(tr('Jelentkezz be az értékeléshez.'),'/belepes.html'));
       return;
     }
     let pont=own?own.pont:0;

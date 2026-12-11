@@ -34,7 +34,7 @@ async function adminRendelesek() {
       card.append(uj('h3','#' + id + ' · ' + sor.Felhasznalonev), uj('p',sor.Telefonszam + ' · ' + forint(sor.Vegosszeg)), allapotValaszto(sor));
       hely.append(card);
     }
-    card.append(uj('p',sor.Cim + ' · ' + sor.Meret + ' · ' + sor.Mennyiseg + ' db'));
+    card.append(uj('p',tr(sor.Cim) + ' · ' + sor.Meret + ' · ' + sor.Mennyiseg + ' ' + tr('db')));
   }
 }
 
@@ -64,10 +64,14 @@ elem('levetel').onclick = vedett(async () => {
   uzenet('Termék levéve.');
 });
 
+// Frissítés után a kiválasztott termék marad kijelölve (egy levett termék helyén üres lesz a választó,
+// így a következő gomb nem egy másik, véletlenül kijelölt terméken fut le).
 async function termekFrissites() {
+  const valasztott = elem('adminTermek').value;
   termekek = await api('termekek');
   elem('adminTermek').replaceChildren(...termekek.map(t => new Option(t.Cim + ' · ' + t.Meret,t.TermekID)));
   elem('offerProduct').replaceChildren(...termekek.map(t=>new Option(t.Cim+' · '+t.Szin+' · '+t.Meret,t.TermekID)));
+  if (valasztott) elem('adminTermek').value = valasztott;
   adminMezok();
 }
 

@@ -116,7 +116,6 @@ function szurokTiltasa(tilt) {
 }
 
 oldal(async () => {
-  if (kedvencek && !belepesKell()) return;
   szurokTiltasa(true);
   try { await adatok(); } finally { szurokTiltasa(false); }
   // A szűrők (csoport, kollekció, szín, márka) abból épülnek, ami ezen az oldalon látszhat: a kedvenceknél csak a kedvencekből.

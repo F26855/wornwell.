@@ -1,9 +1,7 @@
 // Havi naptár: saját szettek bélyegképpel, barátok kis avatarral; egy napra kattintva tervezhetsz.
 oldal(async () => {
-  if (!belepesKell()) return;
-  elem('naptarOldal').hidden = false;
   await adatok();
-  const lang = document.documentElement.lang;
+  const lang = nyelv;
   const honap = napDatum(MA); honap.setDate(1);
   for (let i=0; i<7; i++) elem('hetNapok').append(uj('span',new Date(2024,0,1+i).toLocaleDateString(lang,{weekday:'short'})));
 
