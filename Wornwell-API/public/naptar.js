@@ -31,8 +31,14 @@ oldal(async () => {
     return { sajat, baratok };
   }
   const lapoz = n => vedett(() => { honap.setMonth(honap.getMonth()+n); return simaValtas(rajz); });
-  elem('elozo').onclick = lapoz(-1); elem('kovetkezo').onclick = lapoz(1);
-  elem('maGomb').onclick = vedett(() => { const m = napDatum(MA); honap.setFullYear(m.getFullYear(),m.getMonth(),1); return simaValtas(rajz); });
+  elem('elozo').onclick = lapoz(-1);
+  elem('kovetkezo').onclick = lapoz(1);
+  // „Ma” gomb: vissza az aktuális hónapra.
+  elem('maGomb').onclick = vedett(() => {
+    const m = napDatum(MA);
+    honap.setFullYear(m.getFullYear(),m.getMonth(),1);
+    return simaValtas(rajz);
+  });
   // ?nap=ÉÉÉÉ-HH-NN: a Set Deckből visszatérve az adott hónap és nap nyílik meg.
   const kert = new URLSearchParams(location.search).get('nap');
   if (kert && /^\d{4}-\d{2}-\d{2}$/.test(kert)) { const d = napDatum(kert); honap.setFullYear(d.getFullYear(),d.getMonth(),1); }

@@ -30,27 +30,49 @@ oldal(async () => {
 
   function bejegyzes(s) {
     const ds = JSON.parse(s.Darabok);
-    const c = uj('article', undefined, 'feed-post'); c.id = 'szett-' + s.Kulcs;
+    const c = uj('article', undefined, 'feed-post');
+    c.id = 'szett-' + s.Kulcs;
     const fej = uj('header', undefined, 'feed-fej');
-    const ki = uj('div'); ki.append(uj('strong', s.Tulaj === fiok.id ? s.Felhasznalonev + ' (' + tr('te') + ')' : s.Felhasznalonev), uj('small', mikor(s.Letrehozva)));
-    const nyit = link(tr('Megnyitás') + ' →', '/szettek.html?id=' + s.Kulcs); nyit.className = 'feed-nyit';
+    const kiNeve = s.Tulaj === fiok.id ? s.Felhasznalonev + ' (' + tr('te') + ')' : s.Felhasznalonev;
+    const ki = uj('div');
+    ki.append(uj('strong', kiNeve), uj('small', mikor(s.Letrehozva)));
+    const nyit = link(tr('Megnyitás') + ' →', '/szettek.html?id=' + s.Kulcs);
+    nyit.className = 'feed-nyit';
     fej.append(avatarKep(s.Tulaj, s.Felhasznalonev), ki, nyit);
-    const babaHely = uj('div', undefined, 'feed-baba'); babaHely._darabok = ds; figyelo.observe(babaHely);
+    // A babát a figyelő csak akkor rajzolja ki, amikor a bejegyzés a képernyőre ér.
+    const babaHely = uj('div', undefined, 'feed-baba');
+    babaHely._darabok = ds;
+    figyelo.observe(babaHely);
     const info = uj('div', undefined, 'feed-info');
     info.append(uj('h2', s.Nev), uj('p', ds.map(d => tr(d.nev)).join(' · '), 'halvany'));
-    const szinek = uj('div', undefined, 'choices'); for (const sz of new Set(ds.map(d => d.szin))) szinek.append(swatch(sz)); info.append(szinek);
+    const szinek = uj('div', undefined, 'choices');
+    for (const sz of new Set(ds.map(d => d.szin))) szinek.append(swatch(sz));
+    info.append(szinek);
 
     const muvelet = uj('div', undefined, 'feed-muvelet');
     const like = gomb('', vedett(async () => {
       like.disabled = true;
       try {
         const r = await api('szettek/' + s.Kulcs + '/kedveles', 'POST', { kedvelem: !s.Kedvelem });
-        s.Kedvelem = r.kedvelem; s.Kedveles = r.kedveles; likeRajz();
-        if (r.kedvelem) { like.classList.remove('pukk'); void like.offsetWidth; like.classList.add('pukk'); }
-      } finally { like.disabled = false; }
+        s.Kedvelem = r.kedvelem;
+        s.Kedveles = r.kedveles;
+        likeRajz();
+        // Kedveléskor a szív egy rövid animációt kap. Az offsetWidth olvasása miatt az animáció újraindul.
+        if (r.kedvelem) {
+          like.classList.remove('pukk');
+          void like.offsetWidth;
+          like.classList.add('pukk');
+        }
+      } finally {
+        like.disabled = false;
+      }
     }));
     like.className = 'like-gomb';
-    const likeRajz = () => { like.textContent = (s.Kedvelem ? '♥' : '♡') + ' ' + s.Kedveles; like.setAttribute('aria-pressed', String(s.Kedvelem)); like.setAttribute('aria-label', tr('Kedvelés') + ' (' + s.Kedveles + ')'); };
+    const likeRajz = () => {
+      like.textContent = (s.Kedvelem ? '♥' : '♡') + ' ' + s.Kedveles;
+      like.setAttribute('aria-pressed', String(s.Kedvelem));
+      like.setAttribute('aria-label', tr('Kedvelés') + ' (' + s.Kedveles + ')');
+    };
     likeRajz();
     const kommentSzam = uj('span', '', 'halvany');
     const szamlalo = () => { kommentSzam.textContent = '💬 ' + s.kommentek.length; };
@@ -60,7 +82,12 @@ oldal(async () => {
     const ul = uj('ul', undefined, 'kommentek');
     for (const k of s.kommentek) komment(k, s, ul, szamlalo);
     const urlap = uj('form', undefined, 'komment-urlap');
-    const mezo = uj('input'); mezo.name = 'szoveg'; mezo.maxLength = 500; mezo.required = true; mezo.placeholder = tr('Írj hozzászólást…'); mezo.setAttribute('aria-label', tr('Hozzászólás'));
+    const mezo = uj('input');
+    mezo.name = 'szoveg';
+    mezo.maxLength = 500;
+    mezo.required = true;
+    mezo.placeholder = tr('Írj hozzászólást…');
+    mezo.setAttribute('aria-label', tr('Hozzászólás'));
     const kuld = uj('button', tr('Küldés'));
     urlap.append(mezo, kuld);
     urlap.onsubmit = vedett(async e => {
