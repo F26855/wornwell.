@@ -1,6 +1,5 @@
 oldal(async()=>{
   const kulcs=urlId();
-  if(!kulcs && !belepesKell())return;
   await adatok();
   const chosenSizes=new Map();
   async function rajz(){
@@ -14,18 +13,18 @@ oldal(async()=>{
       const info=uj('section');info.append(uj('small',s.Felhasznalonev),uj('h2',s.Nev),uj('h3',forint(ds.reduce((sum,d)=>sum+d.ar,0))),uj('p','Mentéskori összár'));
       const palette=uj('div',undefined,'choices');
       for(const color of new Set(ds.map(d=>d.szin)))palette.append(swatch(color));
-      info.append(palette,uj('p',ds.map(d=>d.nev).join(' · ')),uj('p',s.Szavazat?'★ '+Number(s.Atlag).toFixed(1)+' / 5 · '+s.Szavazat+' '+tr('értékelés'):'Még nincs értékelés.'));
+      info.append(palette,uj('p',ds.map(d=>tr(d.nev)).join(' · ')),uj('p',s.Szavazat?'★ '+Number(s.Atlag).toFixed(1)+' / 5 · '+s.Szavazat+' '+tr('értékelés'):'Még nincs értékelés.'));
       const url=location.origin+'/szettek.html?id='+s.Kulcs;
       const muveletek=uj('div',undefined,'look-actions');
-      const masol=gomb('Link másolása',async()=>{try{await navigator.clipboard.writeText(url);uzenet('Link másolva.');}catch{const input=uj('input');input.value=url;info.append(input);input.select();}});masol.className='secondary';
-      if(fiok && fiok.id===s.Tulaj){
+      const masol=gomb('Link másolása',async()=>{try{await navigator.clipboard.writeText(url);uzenet('Link másolva.');}catch{const input=info.querySelector('.link-mezo')??info.appendChild(uj('input',undefined,'link-mezo'));input.readOnly=true;input.value=url;input.select();}});masol.className='secondary';
+      if(fiok.id===s.Tulaj){
         const viselem=gomb(tr('Ma ezt viselem'),vedett(async()=>{await api('naplo/'+MA,'PUT',{darabok:ds.map(d=>({id:d.id,hely:d.hely}))});uzenet(tr('Elmentve a naptáradba.'));}));
         const tervez=link(tr('Betervezem a naptárba')+' →','/naptar.html');
         tervez.classList.add('look-plan');
         muveletek.append(viselem,tervez);
       }
       muveletek.append(masol);info.append(muveletek);
-      if(fiok && fiok.id!==s.Tulaj)info.append(csillagok(Number(s.SajatPont)||0,async pont=>{await api('szettek/'+s.Kulcs+'/pont','POST',{pont});await rajz();}));
+      if(fiok.id!==s.Tulaj)info.append(csillagok(Number(s.SajatPont)||0,async pont=>{await api('szettek/'+s.Kulcs+'/pont','POST',{pont});await rajz();}));
       const selections=[];let unavailable=false;const preview=uj('div',undefined,'set-preview');
       for(const d of ds){
         const original=termekek.find(t=>t.TermekID===d.id);

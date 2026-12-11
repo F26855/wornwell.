@@ -1,10 +1,8 @@
 oldal(async () => {
-  if (!belepesKell()) return;
   let kapcsolatok = [];
   let partner = null;
   let keresek = false;
   let utolsoUzenet = -1;
-  let frissul = false;
   elem('me').textContent = fiok.nev;
 
   // A név mindenhol ott van a kép mellett, ezért itt nem kell buboréksúgó.
@@ -22,7 +20,7 @@ oldal(async () => {
       const row = gomb('', vedett(async () => {
         if (f.Elfogadva) return megnyit(f);
         if (f.Kero === fiok.id) return;
-        await api('baratok','POST',{nev:f.nev});
+        uzenet(tr((await api('baratok','POST',{nev:f.nev})).message));
         keresek = false;
         await baratLista();
         await megnyit(f);
@@ -103,10 +101,12 @@ oldal(async () => {
   const first=kapcsolatok.find(f=>f.Elfogadva);
   if(kert)await megnyit(kert);
   else if(first && !keresek && window.innerWidth>700)await megnyit(first);
-  const timer=setInterval(async()=>{
-    if(document.hidden || frissul)return;
-    frissul=true;
-    try{await baratLista();await uzenetek();}catch(e){uzenet(e.message,true);}finally{frissul=false;}
-  },5000);
-  window.addEventListener('pagehide',()=>clearInterval(timer),{once:true});
+  // Ötmásodpercenként frissül a lista és a nyitott beszélgetés; a lista csak akkor rajzolódik újra, ha változott
+  // (így nem vész el a fókusz, és a profilképek sem töltődnek újra feleslegesen).
+  setInterval(vedett(async()=>{
+    if(document.hidden)return;
+    const friss=await api('baratok');
+    if(JSON.stringify(friss)!==JSON.stringify(kapcsolatok)){kapcsolatok=friss;listaRajz();}
+    await uzenetek();
+  }),5000);
 });

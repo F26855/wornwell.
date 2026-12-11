@@ -1,4 +1,4 @@
-// Szimulált fizetési oldal: Stripe-kulcs nélkül a vásárlás végigpróbálható, valódi terhelés nélkül.
+// Szimulált fizetési oldal: a vásárlás valódi terhelés nélkül végigpróbálható.
 oldal(()=>{
   // A kosár a fizetés indításakor teszi ide a tételeket (lásd ui.js).
   const adat=JSON.parse(sessionStorage.getItem('ww-fizetes'));
@@ -14,7 +14,7 @@ oldal(()=>{
     elem('fizOsszeg').textContent=forint(adat.total-kedvezmeny);
   }
   if(ures){
-    lista.append(uj('li','Nincs fizetésre váró kosár. Nyisd meg a kosarat, és indítsd újra a fizetést.'));
+    lista.append(uj('li','Nincs fizetésre váró kosár. Nyisd meg a kosarat, és indítsd újra a fizetést.','ures'));
     jovahagy.disabled=true;elem('fizOsszeg').textContent='–';elem('kuponForm').hidden=true;
   } else {
     for(const s of adat.osszesito){

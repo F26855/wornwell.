@@ -1,6 +1,10 @@
+-- Wornwell adatbázis (XAMPP / MariaDB). A szerver minden indításkor lefuttatja ezt a fájlt:
+-- a táblák csak akkor jönnek létre, ha még nincsenek, a mintaadatok pedig csak egyszer kerülnek be.
+-- Egy régebbi, 27 táblás adatbázist előtte a database/atalakitas.sql alakít át (az adatok megmaradnak).
 CREATE DATABASE IF NOT EXISTS ruhaaruhaz CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE ruhaaruhaz;
 
+-- Felhasználók. Admin: rendszerkezelő (1); Foto: profilkép (JPEG); Meretek: a méretei ruhacsoportonként (JSON).
 CREATE TABLE IF NOT EXISTS felhasznalok (
   FelhasznaloID int(11) NOT NULL auto_increment,
   Emailcim varchar(100) NOT NULL,
@@ -10,6 +14,9 @@ CREATE TABLE IF NOT EXISTS felhasznalok (
   Jelszo varchar(255) NOT NULL,
   RegisztracioDatum datetime DEFAULT current_timestamp(),
   SzuletesiDatum date DEFAULT NULL,
+  Admin tinyint(1) NOT NULL DEFAULT 0,
+  Foto mediumblob DEFAULT NULL,
+  Meretek text DEFAULT NULL,
   PRIMARY KEY (FelhasznaloID),
   UNIQUE KEY (Emailcim),
   UNIQUE KEY (Felhasznalonev)
@@ -22,6 +29,8 @@ CREATE TABLE IF NOT EXISTS kategoriak (
   PRIMARY KEY (KategoriaID)
 ) ENGINE=InnoDB;
 
+-- Termékek: minden szín és méret külön sor. Stilus: a modell (a színváltozatok közös azonosítója);
+-- SKU: külső cikkszám; MintaTipus: a ruha mintája; Alapruha: minden új fiók ezzel indul a saját ruhái között.
 CREATE TABLE IF NOT EXISTS termekek (
   TermekID int(11) NOT NULL auto_increment,
   Cim varchar(100) NOT NULL,
@@ -38,7 +47,14 @@ CREATE TABLE IF NOT EXISTS termekek (
   FeltoltesDatum datetime DEFAULT current_timestamp(),
   Aktiv tinyint(1) DEFAULT 1,
   KategoriaID int(11) NOT NULL,
+  Stilus varchar(32) DEFAULT NULL,
+  SKU varchar(48) DEFAULT NULL,
+  MintaTipus varchar(45) DEFAULT NULL,
+  StilusCsoport varchar(60) DEFAULT NULL,
+  Alapruha tinyint(1) NOT NULL DEFAULT 0,
   PRIMARY KEY (TermekID),
+  UNIQUE KEY ww_kulso_sku (SKU),
+  KEY ww_stilus_idx (Stilus),
   FOREIGN KEY (KategoriaID) REFERENCES kategoriak(KategoriaID) ON DELETE RESTRICT ON UPDATE RESTRICT
 ) ENGINE=InnoDB;
 
@@ -52,27 +68,40 @@ CREATE TABLE IF NOT EXISTS kuponok (
   UNIQUE KEY (Kod)
 ) ENGINE=InnoDB;
 
+-- Rendelések (valódi fizetés nincs, a rendelés magától halad végig az állapotokon).
+-- Idovonal: az állapotok időrendben (JSON: [{"statusz": ..., "datum": ezredmásodperc}]);
+-- KuponID, Kedvezmeny: a beváltott kupon (felhasználónként egyszer).
 CREATE TABLE IF NOT EXISTS rendelesek (
   RendelesID int(11) NOT NULL auto_increment,
   FelhasznaloID int(11) NOT NULL,
   Datum datetime DEFAULT current_timestamp(),
   Vegosszeg decimal(10,2) NOT NULL,
   Statusz varchar(30) NOT NULL DEFAULT 'Feldolgozás alatt',
+  Idovonal text DEFAULT NULL,
+  KuponID int(11) DEFAULT NULL,
+  Kedvezmeny decimal(10,2) DEFAULT NULL,
   PRIMARY KEY (RendelesID),
-  FOREIGN KEY (FelhasznaloID) REFERENCES felhasznalok(FelhasznaloID) ON DELETE RESTRICT ON UPDATE RESTRICT
+  UNIQUE KEY egy_kupon (FelhasznaloID, KuponID),
+  FOREIGN KEY (FelhasznaloID) REFERENCES felhasznalok(FelhasznaloID) ON DELETE RESTRICT ON UPDATE RESTRICT,
+  CONSTRAINT rendeles_kupon FOREIGN KEY (KuponID) REFERENCES kuponok(KuponID)
 ) ENGINE=InnoDB;
 
+-- Rendelt tételek. Bolt: melyik webshop ajánlatából; Szin: a rendeléskori szín; Erkezes: a várható érkezés napja.
 CREATE TABLE IF NOT EXISTS rendelestetelek (
   TetelID int(11) NOT NULL auto_increment,
   RendelesID int(11) NOT NULL,
   TermekID int(11) NOT NULL,
   Mennyiseg int(11) NOT NULL,
   Egysegar decimal(10,2) NOT NULL,
+  Bolt varchar(80) DEFAULT NULL,
+  Szin varchar(30) DEFAULT NULL,
+  Erkezes date DEFAULT NULL,
   PRIMARY KEY (TetelID),
   FOREIGN KEY (RendelesID) REFERENCES rendelesek(RendelesID) ON DELETE RESTRICT ON UPDATE RESTRICT,
   FOREIGN KEY (TermekID) REFERENCES termekek(TermekID) ON DELETE RESTRICT ON UPDATE RESTRICT
 ) ENGINE=InnoDB;
 
+-- Termékértékelések (egy modellre felhasználónként egy).
 CREATE TABLE IF NOT EXISTS ertekelesek (
   ErtekelesID int(11) NOT NULL auto_increment,
   FelhasznaloID int(11) NOT NULL,
@@ -81,41 +110,111 @@ CREATE TABLE IF NOT EXISTS ertekelesek (
   Szoveg text DEFAULT NULL,
   Datum datetime DEFAULT current_timestamp(),
   PRIMARY KEY (ErtekelesID),
+  UNIQUE KEY ww_ertekeles_egyedi (FelhasznaloID, TermekID),
   FOREIGN KEY (FelhasznaloID) REFERENCES felhasznalok(FelhasznaloID) ON DELETE RESTRICT ON UPDATE RESTRICT,
   FOREIGN KEY (TermekID) REFERENCES termekek(TermekID) ON DELETE RESTRICT ON UPDATE RESTRICT
 ) ENGINE=InnoDB;
 
--- Wornwell adminisztrátorok. A szerepkör csak a szerveren állítható be.
-CREATE TABLE IF NOT EXISTS wornwell_adminok (
-  FelhasznaloID INT PRIMARY KEY,
-  FOREIGN KEY (FelhasznaloID) REFERENCES felhasznalok(FelhasznaloID)
-) ENGINE=InnoDB;
-
-
-CREATE TABLE IF NOT EXISTS gardrob_mintak (
-  Lista VARCHAR(20) NOT NULL,
-  TermekID INT NOT NULL,
-  PRIMARY KEY (Lista,TermekID),
-  FOREIGN KEY (TermekID) REFERENCES termekek(TermekID)
-) ENGINE=InnoDB;
-
+-- Gardrób: a saját ruhák ('sajat') és a kedvencek ('kedvenc'). A kedvenceknél az utoljára látott ár és készlet
+-- (Ar, Keszleten) alapján jön az „akcióban” és az „újra készleten” értesítés.
 CREATE TABLE IF NOT EXISTS gardrob (
-  FelhasznaloID INT NOT NULL,
-  Lista VARCHAR(20) NOT NULL,
-  TermekID INT NOT NULL,
-  Mentve TINYINT NOT NULL DEFAULT 1,
-  PRIMARY KEY (FelhasznaloID,Lista,TermekID),
+  FelhasznaloID int(11) NOT NULL,
+  Lista varchar(20) NOT NULL,
+  TermekID int(11) NOT NULL,
+  Ar decimal(10,2) DEFAULT NULL,
+  Keszleten int(11) DEFAULT NULL,
+  PRIMARY KEY (FelhasznaloID, Lista, TermekID),
   FOREIGN KEY (FelhasznaloID) REFERENCES felhasznalok(FelhasznaloID),
   FOREIGN KEY (TermekID) REFERENCES termekek(TermekID)
 ) ENGINE=InnoDB;
 
-START TRANSACTION;
-UPDATE termekek SET Kep='https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=760&q=85' WHERE Kep='/kepek/tee.png';
-UPDATE termekek SET Kep='https://images.unsplash.com/photo-1551028719-00167b16eac5?w=760&q=85' WHERE Kep='/kepek/jacket.png';
-UPDATE termekek SET Kep='https://images.unsplash.com/photo-1542272604-787c3835535d?w=760&q=85' WHERE Kep='/kepek/denim.png';
-UPDATE termekek SET Kep='https://images.unsplash.com/photo-1523381210434-271e8be1f52b?w=760&q=85' WHERE Kep='/kepek/cream.png';
-UPDATE termekek SET Kep='https://images.unsplash.com/photo-1544923246-77307dd654cb?w=760&q=85' WHERE Kep='/kepek/sand.png';
-UPDATE termekek SET Kep='https://images.unsplash.com/photo-1473966968600-fa801b869a1a?w=760&q=85' WHERE Kep='/kepek/graphite.png';
+-- Webshopajánlatok: egy termék több boltban, más-más áron. Minta=1: generált mintaajánlat, Minta=0: valódi ajánlat.
+CREATE TABLE IF NOT EXISTS ww_ajanlat (
+  TermekID int(11) NOT NULL,
+  Bolt varchar(80) NOT NULL,
+  Ar decimal(10,2) NOT NULL,
+  Url varchar(500) DEFAULT NULL,
+  Minta tinyint(4) NOT NULL DEFAULT 0,
+  PRIMARY KEY (TermekID, Bolt),
+  FOREIGN KEY (TermekID) REFERENCES termekek(TermekID)
+) ENGINE=InnoDB;
+
+-- Szettek és a szettnapló. Darabok: a ruhák a próbababa helyeivel (JSON).
+-- Mentett szett: a Nap üres, a Kulcs a megosztási link azonosítója. Naplóbejegyzés: a Nap az a nap, amikor viselted
+-- (vagy tervezed), mellette az alkalom és egy megjegyzés; naponta egy bejegyzés lehet.
+CREATE TABLE IF NOT EXISTS ww_szettek (
+  ID int(11) NOT NULL auto_increment,
+  Tulaj int(11) NOT NULL,
+  Nev varchar(70) NOT NULL DEFAULT '',
+  Kulcs char(32) DEFAULT NULL,
+  Darabok text NOT NULL,
+  Nap date DEFAULT NULL,
+  Alkalom varchar(20) NOT NULL DEFAULT '',
+  Megjegyzes varchar(200) NOT NULL DEFAULT '',
+  Letrehozva timestamp NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (ID),
+  UNIQUE KEY (Kulcs),
+  UNIQUE KEY egy_nap (Tulaj, Nap),
+  FOREIGN KEY (Tulaj) REFERENCES felhasznalok(FelhasznaloID)
+) ENGINE=InnoDB;
+
+-- A szettek és a naplóbejegyzések értékelései és kedvelései: Pont 1–5 csillag (vagy NULL, ha csak kedvelte), Kedvel 1 = kedveli.
+CREATE TABLE IF NOT EXISTS ww_szavazat (
+  Szett int(11) NOT NULL,
+  Ki int(11) NOT NULL,
+  Pont tinyint(4) DEFAULT NULL,
+  Kedvel tinyint(4) NOT NULL DEFAULT 0,
+  PRIMARY KEY (Szett, Ki),
+  FOREIGN KEY (Szett) REFERENCES ww_szettek(ID) ON DELETE CASCADE,
+  FOREIGN KEY (Ki) REFERENCES felhasznalok(FelhasznaloID)
+) ENGINE=InnoDB;
+
+
+-- Barátságok: egy pár egy sor (Elso < Masodik). Kero: aki jelölt; Elfogadva: 1, ha már barátok.
+CREATE TABLE IF NOT EXISTS ww_barat (
+  Elso int(11) NOT NULL,
+  Masodik int(11) NOT NULL,
+  Kero int(11) NOT NULL,
+  Elfogadva tinyint(4) DEFAULT 0,
+  PRIMARY KEY (Elso, Masodik),
+  FOREIGN KEY (Elso) REFERENCES felhasznalok(FelhasznaloID),
+  FOREIGN KEY (Masodik) REFERENCES felhasznalok(FelhasznaloID)
+) ENGINE=InnoDB;
+
+-- Üzenetek és hozzászólások. Kinek kitöltve: üzenet egy barátnak; Szett kitöltve: hozzászólás egy szetthez.
+CREATE TABLE IF NOT EXISTS ww_uzenet (
+  ID int(11) NOT NULL auto_increment,
+  Kitol int(11) NOT NULL,
+  Kinek int(11) DEFAULT NULL,
+  Szett int(11) DEFAULT NULL,
+  Szoveg text NOT NULL,
+  Datum timestamp NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (ID),
+  KEY (Kitol, Kinek, ID),
+  KEY (Szett, ID),
+  FOREIGN KEY (Kitol) REFERENCES felhasznalok(FelhasznaloID),
+  FOREIGN KEY (Kinek) REFERENCES felhasznalok(FelhasznaloID),
+  CONSTRAINT uzenet_szett FOREIGN KEY (Szett) REFERENCES ww_szettek(ID) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+-- Értesítések. Kulcs: egy eseményhez egy értesítés (az újabb frissíti a régit); Rejtett: törölt, de újra pótolandó.
+CREATE TABLE IF NOT EXISTS ww_ertesites (
+  ID int(11) NOT NULL auto_increment,
+  FelhasznaloID int(11) NOT NULL,
+  Tipus varchar(20) NOT NULL,
+  Szoveg varchar(255) NOT NULL,
+  Link varchar(255) NOT NULL DEFAULT '',
+  Kulcs varchar(80) DEFAULT NULL,
+  Olvasva tinyint(4) NOT NULL DEFAULT 0,
+  Datum timestamp NOT NULL DEFAULT current_timestamp(),
+  Rejtett tinyint(4) NOT NULL DEFAULT 0,
+  PRIMARY KEY (ID),
+  UNIQUE KEY (FelhasznaloID, Kulcs),
+  KEY (FelhasznaloID, Datum),
+  FOREIGN KEY (FelhasznaloID) REFERENCES felhasznalok(FelhasznaloID) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+-- Mintaadatok: kategóriák és az első termékek.
 INSERT INTO kategoriak (Nev) SELECT 'Ingek' WHERE NOT EXISTS (SELECT 1 FROM kategoriak WHERE Nev='Ingek');
 INSERT INTO kategoriak (Nev) SELECT 'Cipők' WHERE NOT EXISTS (SELECT 1 FROM kategoriak WHERE Nev='Cipők');
 INSERT INTO kategoriak (Nev) SELECT 'Pólók' WHERE NOT EXISTS (SELECT 1 FROM kategoriak WHERE Nev='Pólók');
@@ -144,12 +243,6 @@ INSERT INTO termekek (Cim,Szin,Tipus,Meret,Ar,Keszleten,KategoriaID,Kep,Leiras)
 SELECT 'Aorus póló','Grafikus','Pólók','M',7900,10,MIN(KategoriaID),'https://cdn.dummyjson.com/product-images/mens-shirts/gigabyte-aorus-men-tshirt/1.webp','Mintás póló laza, hétvégi összeállításokhoz.' FROM kategoriak WHERE Nev='Pólók'
 HAVING COUNT(*) > 0 AND NOT EXISTS (SELECT 1 FROM termekek WHERE Kep='https://cdn.dummyjson.com/product-images/mens-shirts/gigabyte-aorus-men-tshirt/1.webp');
 
-INSERT IGNORE INTO gardrob_mintak (Lista,TermekID)
-SELECT 'sajat',MIN(TermekID) FROM termekek WHERE Kep IN ('https://cdn.dummyjson.com/product-images/mens-shirts/man-short-sleeve-shirt/1.webp', 'https://cdn.dummyjson.com/product-images/mens-shoes/puma-future-rider-trainers/1.webp', 'https://cdn.dummyjson.com/product-images/mens-shirts/gigabyte-aorus-men-tshirt/1.webp') GROUP BY Kep;
-
-COMMIT;
-
-
 INSERT INTO kategoriak (Nev) SELECT 'Nadrágok' WHERE NOT EXISTS (SELECT 1 FROM kategoriak WHERE Nev='Nadrágok');
 INSERT INTO termekek (Cim,Szin,Tipus,Meret,Ar,Keszleten,KategoriaID,Kep)
 SELECT 'Line farmer','Indigó','Farmer','32',16500,8,MIN(KategoriaID),'https://images.unsplash.com/photo-1542272604-787c3835535d?w=760'
@@ -158,73 +251,13 @@ INSERT INTO termekek (Cim,Szin,Tipus,Meret,Ar,Keszleten,KategoriaID,Kep)
 SELECT 'North kockás ing','Világos kockás','Ingek','M',11900,7,MIN(KategoriaID),'https://cdn.dummyjson.com/product-images/mens-shirts/men-check-shirt/1.webp'
 FROM kategoriak WHERE Nev='Ingek' HAVING COUNT(*)>0 AND NOT EXISTS (SELECT 1 FROM termekek WHERE Cim='North kockás ing' AND Szin='Világos kockás');
 
--- Wornwell Studio: árak, szettek, profilok és barátok.
-CREATE TABLE IF NOT EXISTS ww_ajanlat (
-  TermekID INT NOT NULL, Bolt VARCHAR(80) NOT NULL, Ar DECIMAL(10,2) NOT NULL,
-  Url VARCHAR(500), Minta TINYINT NOT NULL DEFAULT 0, PRIMARY KEY (TermekID,Bolt),
-  FOREIGN KEY (TermekID) REFERENCES termekek(TermekID)
-);
+-- Mintaajánlatok a márka nélküli termékekhez (két boltból).
 INSERT IGNORE INTO ww_ajanlat (TermekID,Bolt,Ar,Minta)
 SELECT TermekID,'Studio Store',COALESCE(AkciosAr,Ar),1 FROM termekek WHERE Marka IS NULL OR Marka='Wornwell';
 INSERT IGNORE INTO ww_ajanlat (TermekID,Bolt,Ar,Minta)
 SELECT TermekID,'Street Market',ROUND(COALESCE(AkciosAr,Ar)*1.12),1 FROM termekek WHERE Marka IS NULL OR Marka='Wornwell';
-CREATE TABLE IF NOT EXISTS ww_profil (
- FelhasznaloID INT PRIMARY KEY, Foto MEDIUMBLOB, Tipus VARCHAR(24), FOREIGN KEY (FelhasznaloID) REFERENCES felhasznalok(FelhasznaloID)
-);
-CREATE TABLE IF NOT EXISTS ww_szettek (
- ID INT AUTO_INCREMENT PRIMARY KEY, Tulaj INT NOT NULL, Nev VARCHAR(70) NOT NULL,
- Kulcs CHAR(32) NOT NULL UNIQUE, Darabok TEXT NOT NULL, FOREIGN KEY (Tulaj) REFERENCES felhasznalok(FelhasznaloID)
-);
-CREATE TABLE IF NOT EXISTS ww_szavazat (
- Szett INT NOT NULL, Ki INT NOT NULL, Pont TINYINT NOT NULL, PRIMARY KEY (Szett,Ki),
- FOREIGN KEY (Szett) REFERENCES ww_szettek(ID) ON DELETE CASCADE, FOREIGN KEY (Ki) REFERENCES felhasznalok(FelhasznaloID)
-);
-CREATE TABLE IF NOT EXISTS ww_barat (
- Elso INT NOT NULL, Masodik INT NOT NULL, Kero INT NOT NULL, Elfogadva TINYINT DEFAULT 0, PRIMARY KEY (Elso,Masodik),
- FOREIGN KEY (Elso) REFERENCES felhasznalok(FelhasznaloID), FOREIGN KEY (Masodik) REFERENCES felhasznalok(FelhasznaloID)
-);
-CREATE TABLE IF NOT EXISTS ww_uzenet (
- ID INT AUTO_INCREMENT PRIMARY KEY, Kitol INT NOT NULL, Kinek INT NOT NULL, Szoveg TEXT NOT NULL,
- Datum TIMESTAMP DEFAULT CURRENT_TIMESTAMP, INDEX (Kitol,Kinek,ID),
- FOREIGN KEY (Kitol) REFERENCES felhasznalok(FelhasznaloID), FOREIGN KEY (Kinek) REFERENCES felhasznalok(FelhasznaloID)
-);
--- A projektben nincs fizetés: a régi fizetési tábla és állapotok eltávolítása.
-DROP TABLE IF EXISTS ww_fizetes;
-UPDATE rendelesek SET Statusz='Feldolgozás alatt' WHERE Statusz='Fizetésre vár';
-UPDATE rendelesek SET Statusz='Lemondva' WHERE Statusz='Fizetés lejárt';
-CREATE TABLE IF NOT EXISTS ww_vetel (
- TetelID INT PRIMARY KEY, Bolt VARCHAR(80) NOT NULL, Szin VARCHAR(30) NOT NULL,
- FOREIGN KEY (TetelID) REFERENCES rendelestetelek(TetelID)
-);
 
-INSERT IGNORE INTO gardrob_mintak (Lista,TermekID) SELECT 'sajat',MIN(TermekID) FROM termekek WHERE Cim='Line farmer' HAVING COUNT(*)>0;
-
-ALTER TABLE termekek ADD COLUMN IF NOT EXISTS Stilus VARCHAR(32) NULL,
- ADD COLUMN IF NOT EXISTS SKU VARCHAR(48) NULL,
- ADD COLUMN IF NOT EXISTS MintaTipus VARCHAR(45) NULL,
- ADD COLUMN IF NOT EXISTS StilusCsoport VARCHAR(60) NULL;
-CREATE UNIQUE INDEX IF NOT EXISTS ww_kulso_sku ON termekek(SKU);
-CREATE UNIQUE INDEX IF NOT EXISTS ww_ertekeles_egyedi ON ertekelesek(FelhasznaloID,TermekID);
-CREATE INDEX IF NOT EXISTS ww_stilus_idx ON termekek(Stilus);
-CREATE TABLE IF NOT EXISTS ww_bolt (
- Bolt VARCHAR(80) PRIMARY KEY, Jel VARCHAR(4) NOT NULL, Pont DECIMAL(2,1) NOT NULL, Nap INT NOT NULL
-);
-CREATE TABLE IF NOT EXISTS ww_meretek (
- FelhasznaloID INT NOT NULL, Tipus VARCHAR(50) NOT NULL, Meretek TEXT NOT NULL,
- PRIMARY KEY (FelhasznaloID,Tipus), FOREIGN KEY (FelhasznaloID) REFERENCES felhasznalok(FelhasznaloID)
-);
-ALTER TABLE ww_vetel ADD COLUMN IF NOT EXISTS Erkezes DATE NULL;
-INSERT IGNORE INTO ww_bolt (Bolt,Jel,Pont,Nap) VALUES
-('Studio Store','ST','4.3','3'),
-('Street Market','SM','3.8','4'),
-('Nord Archive','NA','4.9','2'),
-('Tempo Goods','TG','4.4','4'),
-('Atlas Supply','AS','4.7','3'),
-('Forma House','FH','4.1','5'),
-('Mono Edit','ME','4.8','2'),
-('Orbit Store','OS','3.6','6'),
-('Local Thread','LT','4.6','3'),
-('Arc Outlet','AO','3.1','7');
+-- A H&M-archívum termékei egy ideiglenes táblán keresztül (színenként és méretenként egy sor).
 START TRANSACTION;
 CREATE TEMPORARY TABLE ww_archiv_stage (FotoID CHAR(10),Stilus VARCHAR(32),Cim VARCHAR(100),Tipus VARCHAR(50),Szin VARCHAR(30),Csoport VARCHAR(60),Minta VARCHAR(45),Meret VARCHAR(10),Ar INT);
 INSERT INTO ww_archiv_stage VALUES
@@ -10077,6 +10110,15 @@ DROP TEMPORARY TABLE ww_archiv_stage;
 UPDATE termekek SET Aktiv=0 WHERE Stilus IN ('HM-111586','HM-111593','HM-111609','HM-116379','HM-123173','HM-144993','HM-146730','HM-147339','HM-156289','HM-156610','HM-158340','HM-179208','HM-181160','HM-182909','HM-183815','HM-184121','HM-184123','HM-184583','HM-186266','HM-186267','HM-186595','HM-189626','HM-189955','HM-190252','HM-192460','HM-192960','HM-194902','HM-199119','HM-200182','HM-202017','HM-205225','HM-213690','HM-215248','HM-215324','HM-936594','HM-936610','HM-936622','HM-936819','HM-936862','HM-936879','HM-936965','HM-936979','HM-936981','HM-936988','HM-936990','HM-937052','HM-937056','HM-937066','HM-937080','HM-937138','HM-937249','HM-937252','HM-937271','HM-937666','HM-937667','HM-937716','HM-937997','HM-938143','HM-938153','HM-938169','HM-938182','HM-938208','HM-938281','HM-938303','HM-938318','HM-938520','HM-938523','HM-938552','HM-938621','HM-938622','HM-938624','HM-938632','HM-938667','HM-938804','HM-938952','HM-939152','HM-939243','HM-939279','HM-939492','HM-939501','HM-939503','HM-939544','HM-939657','HM-939812','HM-939845','HM-939927','HM-940483','HM-940532','HM-940640','HM-940874','HM-941075','HM-941189','HM-941310','HM-941358','HM-941601','HM-941658','HM-942022','HM-942029','HM-942035','HM-942036','HM-942040','HM-942042','HM-942053','HM-942062','HM-942064','HM-942069','HM-942083','HM-942090','HM-942106','HM-942187','HM-942188','HM-942223','HM-942506','HM-942596','HM-942684','HM-942733','HM-942749','HM-942937','HM-942939','HM-942941','HM-942987','HM-943024','HM-943060','HM-943097','HM-943212','HM-943454','HM-943674','HM-943879','HM-944000','HM-944131','HM-944231','HM-944233','HM-944241','HM-944506','HM-944637','HM-944989','HM-945304','HM-945600','HM-945995','HM-946095','HM-946282','HM-946387','HM-946475','HM-946476','HM-946504','HM-946527','HM-946763','HM-946795','HM-947060','HM-947168','HM-947235','HM-947253','HM-947310','HM-947509','HM-947528','HM-947538','HM-947599','HM-948758','HM-948766','HM-948997','HM-949143','HM-949198','HM-949323','HM-949594','HM-952937','HM-952938','HM-953450','HM-953763','HM-956217','HM-959461');
 UPDATE termekek SET Aktiv=0 WHERE SKU REGEXP '^(0241602023|0212629004|0272591001|0179208001|0212042043|0212042066|0215324023|0268305006|0357792006|0218354021|0148033001|0156231002|0194037001|0194037002|0111565003|0148033006|0111565001|0156227002|0156227001|0156231001|0201219001|0201219003|0201219011|0201219012|0228257005|0228257001|0228257003|0228257008|0234421001|0234421002|0234421004|0301687013|0301687009|0305775024|0432566001|0432566004|0432566006|0537896001|0537896002|0537896003|0542413007|0542413001|0542413002|0578752001|0578752003|0578752006|0771716001|0771716002|0771716003|0938946001|0943256001|0945308001|0947934001|0952267001)-';
 UPDATE termekek SET Aktiv=0 WHERE Stilus IS NULL AND (Kep LIKE 'https://images.unsplash.com/%' OR Kep LIKE '/kepek/%') AND Cim IN ('Studio póló','Field munkakabát','Line farmer','Forma póló','Atelier kabát','Daily nadrág');
+-- Egy modellen belül egy színnévhez egy fotó tartozhat. Ahol a H&M-adatban két cikknek ugyanaz a színneve,
+-- a kevesebb méretben kapható cikk kikerül a kínálatból, így a kiválasztott színhez mindig ugyanaz a kép jön.
+UPDATE termekek t JOIN (
+  SELECT Stilus, Szin, Kep FROM (
+    SELECT Stilus, Szin, Kep, ROW_NUMBER() OVER (PARTITION BY Stilus, Szin ORDER BY COUNT(*) DESC, Kep) AS Sorrend
+    FROM termekek WHERE Aktiv = 1 AND Stilus IS NOT NULL GROUP BY Stilus, Szin, Kep
+  ) x WHERE Sorrend > 1
+) d ON d.Stilus = t.Stilus AND d.Szin = t.Szin AND d.Kep = t.Kep
+SET t.Aktiv = 0;
 UPDATE termekek SET Marka='Nike' WHERE Cim='Air Jordan 1' AND Marka IS NULL;
 UPDATE termekek SET Marka='Puma' WHERE Cim='Future Rider' AND Marka IS NULL;
 UPDATE termekek SET Marka='Gigabyte' WHERE Cim='Aorus póló' AND Marka IS NULL;
@@ -10088,70 +10130,22 @@ FROM termekek t JOIN (
 ) v ON v.csoport=IF(t.Tipus='Cipők','cipő','felső')
 WHERE t.SKU IS NULL AND t.Aktiv=1 AND t.Kep LIKE 'https://cdn.dummyjson.com/product-images/mens-%' AND t.Meret<>v.Meret;
 
+-- Mintaajánlatok a boltokból. A boltok jele, értékelése és szállítási ideje a seged.js BOLTOK listájában van.
 INSERT IGNORE INTO ww_ajanlat (TermekID,Bolt,Ar,Minta)
 SELECT t.TermekID,b.Bolt,ROUND(COALESCE(t.AkciosAr,t.Ar)*(0.91+MOD(CRC32(CONCAT(COALESCE(t.Stilus,t.Cim),b.Bolt)),25)/100)),1
- FROM termekek t CROSS JOIN ww_bolt b WHERE t.Aktiv=1 AND (t.Stilus IS NOT NULL OR t.Kep LIKE 'https://cdn.dummyjson.com/%')
- AND (MOD(FIELD(b.Jel,'ST','SM','NA','TG','AS','FH','ME','OS','LT','AO')+CRC32(COALESCE(t.Stilus,t.Cim)),10) >= MOD(CRC32(COALESCE(t.Stilus,t.Cim)),3));
-INSERT IGNORE INTO gardrob_mintak (Lista,TermekID)
-SELECT 'sajat',MIN(TermekID) FROM termekek WHERE Stilus IS NOT NULL AND Tipus IN ('Trousers','Sweater','Necklace','Watch','Dress') GROUP BY Tipus;
+ FROM termekek t CROSS JOIN (
+  SELECT 1 AS Sorszam,'Studio Store' AS Bolt UNION ALL SELECT 2,'Street Market' UNION ALL SELECT 3,'Nord Archive'
+  UNION ALL SELECT 4,'Tempo Goods' UNION ALL SELECT 5,'Atlas Supply' UNION ALL SELECT 6,'Forma House'
+  UNION ALL SELECT 7,'Mono Edit' UNION ALL SELECT 8,'Orbit Store' UNION ALL SELECT 9,'Local Thread' UNION ALL SELECT 10,'Arc Outlet'
+ ) b WHERE t.Aktiv=1 AND (t.Stilus IS NOT NULL OR t.Kep LIKE 'https://cdn.dummyjson.com/%')
+ AND (MOD(b.Sorszam+CRC32(COALESCE(t.Stilus,t.Cim)),10) >= MOD(CRC32(COALESCE(t.Stilus,t.Cim)),3));
 
--- Szettnapló: mit viseltél / mit tervezel egy adott napra, és a barátok értékelései.
-CREATE TABLE IF NOT EXISTS ww_naplo (
- ID INT AUTO_INCREMENT PRIMARY KEY, FelhasznaloID INT NOT NULL, Nap DATE NOT NULL,
- Darabok TEXT NOT NULL, Alkalom VARCHAR(20) NOT NULL DEFAULT '', Megjegyzes VARCHAR(200) NOT NULL DEFAULT '',
- UNIQUE KEY (FelhasznaloID,Nap),
- FOREIGN KEY (FelhasznaloID) REFERENCES felhasznalok(FelhasznaloID) ON DELETE CASCADE
-);
-CREATE TABLE IF NOT EXISTS ww_naplo_pont (
- Naplo INT NOT NULL, Ki INT NOT NULL, Pont TINYINT NOT NULL, PRIMARY KEY (Naplo,Ki),
- FOREIGN KEY (Naplo) REFERENCES ww_naplo(ID) ON DELETE CASCADE,
- FOREIGN KEY (Ki) REFERENCES felhasznalok(FelhasznaloID) ON DELETE CASCADE
-);
--- A méretek ruhacsoportonként tárolódnak (a régi, típusonkénti beállítások törlődnek).
-DELETE FROM ww_meretek WHERE Tipus NOT IN ('felso','also','ruha','kabat','cipo','fehernemu');
--- Mikor készült a naplóbejegyzés (az előre tervezett napokra emlékeztetünk).
-ALTER TABLE ww_naplo ADD COLUMN IF NOT EXISTS Letrehozva TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP;
--- Értesítések: barátjelölés, üzenet, értékelés, rendelés állapota, a ruhák érkezése.
-CREATE TABLE IF NOT EXISTS ww_ertesites (
- ID INT AUTO_INCREMENT PRIMARY KEY, FelhasznaloID INT NOT NULL, Tipus VARCHAR(20) NOT NULL,
- Szoveg VARCHAR(255) NOT NULL, Link VARCHAR(255) NOT NULL DEFAULT '', Kulcs VARCHAR(80) NULL,
- Olvasva TINYINT NOT NULL DEFAULT 0, Datum TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
- UNIQUE KEY (FelhasznaloID,Kulcs), INDEX (FelhasznaloID,Datum),
- FOREIGN KEY (FelhasznaloID) REFERENCES felhasznalok(FelhasznaloID) ON DELETE CASCADE
-);
--- A törölt, de lekéréskor újra pótolandó értesítések (napi emlékeztető, érkezés) csak rejtve maradnak.
-ALTER TABLE ww_ertesites ADD COLUMN IF NOT EXISTS Rejtett TINYINT NOT NULL DEFAULT 0;
-COMMIT;
--- Rendelés állapotainak idővonala (Feldolgozás alatt → Szállítás alatt → Kézbesítve).
-ALTER TABLE rendelesek ADD COLUMN IF NOT EXISTS Szimulalt TINYINT NOT NULL DEFAULT 0;
-CREATE TABLE IF NOT EXISTS ww_rendeles_allapot (
- ID INT AUTO_INCREMENT PRIMARY KEY, RendelesID INT NOT NULL, Statusz VARCHAR(30) NOT NULL,
- Datum TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP, INDEX (RendelesID,ID),
- FOREIGN KEY (RendelesID) REFERENCES rendelesek(RendelesID)
-);
+-- Alapruhák: minden új fiók ezekkel indul a saját ruhái között (három mintatermék és öt típus első elérhető H&M-darabja).
+UPDATE termekek SET Alapruha = TermekID IN (SELECT id FROM (
+  SELECT MIN(TermekID) AS id FROM termekek WHERE Kep IN ('https://cdn.dummyjson.com/product-images/mens-shirts/man-short-sleeve-shirt/1.webp','https://cdn.dummyjson.com/product-images/mens-shoes/puma-future-rider-trainers/1.webp','https://cdn.dummyjson.com/product-images/mens-shirts/gigabyte-aorus-men-tshirt/1.webp') GROUP BY Kep
+  UNION SELECT MIN(TermekID) FROM termekek WHERE Aktiv = 1 AND Stilus IS NOT NULL AND Tipus IN ('Trousers','Sweater','Necklace','Watch','Dress') GROUP BY Tipus
+) alap);
+
 -- Kuponok: felhasználónként egyszer válthatók be.
 INSERT IGNORE INTO kuponok (Kod,Kedvezmeny,Lejarat,Aktiv) VALUES ('WELCOME10',10,'2030-12-31',1),('WORNWELL15',15,'2030-12-31',1);
-CREATE TABLE IF NOT EXISTS ww_kupon_hasznalat (
- RendelesID INT PRIMARY KEY, FelhasznaloID INT NOT NULL, KuponID INT NOT NULL, Kedvezmeny DECIMAL(10,2) NOT NULL,
- UNIQUE KEY (FelhasznaloID,KuponID),
- FOREIGN KEY (RendelesID) REFERENCES rendelesek(RendelesID), FOREIGN KEY (FelhasznaloID) REFERENCES felhasznalok(FelhasznaloID),
- FOREIGN KEY (KuponID) REFERENCES kuponok(KuponID)
-);
--- Kedvencek figyelése: az utoljára látott ár és készlet, ebből jön az akció- és újra-készleten értesítés.
-CREATE TABLE IF NOT EXISTS ww_figyelo (
- FelhasznaloID INT NOT NULL, TermekID INT NOT NULL, Ar DECIMAL(10,2) NULL, Keszleten INT NOT NULL,
- PRIMARY KEY (FelhasznaloID,TermekID),
- FOREIGN KEY (FelhasznaloID) REFERENCES felhasznalok(FelhasznaloID) ON DELETE CASCADE,
- FOREIGN KEY (TermekID) REFERENCES termekek(TermekID)
-);
--- Hírfolyam: a szettek ideje, kedvelések és hozzászólások.
-ALTER TABLE ww_szettek ADD COLUMN IF NOT EXISTS Letrehozva TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP;
-CREATE TABLE IF NOT EXISTS ww_kedveles (
- Szett INT NOT NULL, Ki INT NOT NULL, Datum TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP, PRIMARY KEY (Szett,Ki),
- FOREIGN KEY (Szett) REFERENCES ww_szettek(ID) ON DELETE CASCADE, FOREIGN KEY (Ki) REFERENCES felhasznalok(FelhasznaloID) ON DELETE CASCADE
-);
-CREATE TABLE IF NOT EXISTS ww_komment (
- ID INT AUTO_INCREMENT PRIMARY KEY, Szett INT NOT NULL, Ki INT NOT NULL, Szoveg VARCHAR(500) NOT NULL,
- Datum TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP, INDEX (Szett,ID),
- FOREIGN KEY (Szett) REFERENCES ww_szettek(ID) ON DELETE CASCADE, FOREIGN KEY (Ki) REFERENCES felhasznalok(FelhasznaloID) ON DELETE CASCADE
-);
+COMMIT;

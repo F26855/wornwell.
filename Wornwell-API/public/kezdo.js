@@ -1,17 +1,4 @@
-// Kezdőlap: vendégnek bemutató, belépve a mai szett, a heted és a barátaid.
-function vendegOldal() {
-  elem('eredeti').hidden = false;
-  // Egy ing, egy nadrág és egy cipő a bemutató tábláján.
-  const set = [['Ingek','Shirt'],['Trousers'],['Cipők','Sneakers']]
-    .map(tipusok => termekek.find(t => t.Kep && tipusok.includes(t.Tipus))).filter(Boolean);
-  document.querySelectorAll('.pins li').forEach((li,i) => {
-    const t = set[i];
-    if (!t) { li.hidden = true; return; }
-    const img = li.querySelector('img'); img.src = t.Kep; img.alt = t.Cim;
-    li.querySelector('p').textContent = '0'+(i+1)+' · '+tr(t.Tipus);
-  });
-  elem('heroBaba').append(baba(set.map(darab)));
-}
+// Kezdőlap: a mai szett, a heted, a barátaid és ötletek a gardróbodból.
 
 function udvozles() {
   const ora = new Date().getHours();
@@ -124,8 +111,6 @@ function otletek(sajat) {
 
 oldal(async () => {
   await adatok();
-  if (!fiok) { vendegOldal(); return; }
-  elem('ma').hidden = false;
   elem('udv').textContent = udvozles();
   elem('maiNap').textContent = napFelirat(MA);
   async function frissit() {

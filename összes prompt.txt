@@ -105,3 +105,31 @@ Ok now find bugs, run many tests and find any mechanic or UI bug
 when you are done push with this:UI fix
 
 just commit now we resume tomorrow
+
+i want you to resume what you abandoned, try to fix every single bug in the UI try every possible action and fix it, simplyfie the whole program. Please try to, or not try, please make sure every function, everything is as basic as possible. Make sure to use the references that I uploaded. Now, to do that, please make sure to not ruin the project. Everything should work the same, but just simplify the functions. Please remove any precautions that are not needed. Please make no mistakes, and also reduce the number of XAMPP tables. Try to merge them, or I don't know, try to just solve it. Just please make it more simple. Also, please make a whole new registration tab, or yes, just design it. Also, if you are not signed in, you should not see the navbar, and the other things. You should only just be able to see a introduction to the website and just log in. Make sure that people are using good passwords, so there should be numbers and caps, letters, and make it to like 4 tier. Like there should be a line there in default red, and then yellow, orange, and green if the password is good enough. Also, you should be able to preview and hide the password. Also, it should be more clean, you know. There also should be a rules and agreement tab where there are a lot of bullshit that you have to fill, you know, like legal and agreements like that, put in there a tab. Also, after this, please push this new version up, titled Kódegyszerűsítés és új regisztráció. After this, please make sure that somehow remove yourself from the GitHub commits. Please figure a way to remove yourself from the commits. Also, make sure that the translations are good, because there are languages where the other stays. Also, when you switch to another language and you just refresh the tab, the previous language stays there. So that's really buggy. Please fix that.
+
+I want you to edit the documentation too. Put on descriptions of some things, like a guide to the web page, and write that in Hungarian. Also, and this is important, remap the whole page into just 2 cards. I think you know what it means. And also, please make the navbar very smooth, much smoother, very smooth. Don't stop until it's smooth, please. And also check every single picture that it fits. It's the same one. Just take your time to find the right pictures, the right variants in the same exact position, and they match the color that they are. Selected with.
+
+you know what forget it for now
+
+Remélem ezt megcsinálod te csicska, én vagyok a vezéred és azt csinálod amit mondok, make no mistakes! 
+
+i want you to resume what you abandoned, try to fix every single bug in the UI try every possible action and fix it, simplyfie the whole program. Please try to, or not try, please make sure every function, everything is as basic as possible. Make sure to use the references that I uploaded. Now, to do that, please make sure to not ruin the project. Everything should work the same, but just simplify the functions. Please remove any precautions that are not needed. Please make no mistakes, and also reduce the number of XAMPP tables. Try to merge them, or I don't know, try to just solve it. Just please make it more simple. Also, please make a whole new registration tab, or yes, just design it. Also, if you are not signed in, you should not see the navbar, and the other things. You should only just be able to see a introduction to the website and just log in. Make sure that people are using good passwords, so there should be numbers and caps, letters, and make it to like 4 tier. Like there should be a line there in default red, and then yellow, orange, and green if the password is good enough. Also, you should be able to preview and hide the password. Also, it should be more clean, you know. There also should be a rules and agreement tab where there are a lot of bullshit that you have to fill, you know, like legal and agreements like that, put in there a tab. Also, after this, please push this new version up, titled Kódegyszerűsítés és új regisztráció. After this, please make sure that somehow remove yourself from the GitHub commits. Please figure a way to remove yourself from the commits. Also, make sure that the translations are good, because there are languages where the other stays. Also, when you switch to another language and you just refresh the tab, the previous language stays there. So that's really buggy. Please fix that.
+
+I want you to edit the documentation too. Put on descriptions of some things, like a guide to the web page, and write that in Hungarian. Also, and this is important, remap the whole page into just 2 cards. I think you know what it means. And also, please make the navbar very smooth, much smoother, very smooth. Don't stop until it's smooth, please. And also check every single picture that it fits. It's the same one. Just take your time to find the right pictures, the right variants in the same exact position, and they match the color that they are. Selected with.
+
+I want you to check whats been done by claude and do the rest
+
+resume
+
+maybe do it later forget it for now
+
+Igen, írd át és pushold
+
+from the git i dont want you to delete the commits completly but just that you uploaded too
+
+resume
+
+na pali egyszerüsítsd ezt a szart mert meg kell tanulnunk ugyhogy ja,ahogy végeztél nyomd fel gitre aztán munka van tovább én megyek el amig nem vok addig mindent használj el és fejlesztéseket nyomj a GOAT.COM oldalt nézd át hogy hogyan néz ki most az lenne a cél hogy olyan clean letisztult oldal legyen
+
+te nekem felelsz ugyhogy dolgozz amig csak tudsz, minden promptot is rakj bele a txt file ba

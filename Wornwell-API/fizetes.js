@@ -1,159 +1,89 @@
-const { hiba, belepve, tranzakcio, ELERHETO_AJANLAT } = require('./seged');
+// Fizetés: kuponok és szimulált fizetés. Valódi terhelés nincs: a rendelés a jóváhagyáskor jön létre,
+// és magától halad végig az állapotokon (lásd rendelesek.js).
+const router = require('express').Router();
+const { db, tranzakcio } = require('./adatbazis');
+const { hiba, belepve, BOLTOK, ELERHETO_AJANLAT } = require('./seged');
+const { ertesit } = require('./ertesites');
+const { listaTorles } = require('./termekek');
 
-module.exports = function fizetes(app, db, env) {
-  const key = env.STRIPE_SECRET_KEY;
-  const base = (env.PUBLIC_URL || ('http://localhost:' + (env.PORT || 3000))).replace(/\/$/,'');
-  async function stripe(path, params) {
-    const options = {headers:{Authorization:'Bearer '+key},signal:AbortSignal.timeout(15000)};
-    if (params) { options.method='POST'; options.body=new URLSearchParams(params); }
-    const response=await fetch('https://api.stripe.com/v1/checkout/sessions'+path,options);
-    if (!response.ok) hiba(502,'A fizetési szolgáltató jelenleg nem elérhető.');
-    return response.json();
-  }
-
-  // A visszatérés és az időzített ellenőrzés ugyanazt a tranzakciót használja.
-  async function frissit(kulcs) {
-    const session=await stripe('/'+encodeURIComponent(kulcs));
-    const paid=session.payment_status==='paid';
-    if (!paid && session.status!=='expired') return 'pending';
-    const conn=await db.getConnection();
-    try {
-      await conn.beginTransaction();
-      const [[p]]=await conn.execute('SELECT p.*,r.Vegosszeg FROM ww_fizetes p JOIN rendelesek r USING(RendelesID) WHERE Kulcs=? FOR UPDATE',[kulcs]);
-      if (!p) hiba(404,'Ismeretlen fizetés.');
-      if (p.Allapot==='pending') {
-        if (paid && (session.currency!=='huf' || session.amount_total!==Math.round(Number(p.Vegosszeg)*100))) hiba(409,'Eltérő fizetési összeg.');
-        if (!paid) await conn.execute(`UPDATE termekek t JOIN (SELECT TermekID,SUM(Mennyiseg) AS db FROM rendelestetelek WHERE RendelesID=? GROUP BY TermekID) r ON r.TermekID=t.TermekID
-          SET t.Keszleten=t.Keszleten+r.db`,[p.RendelesID]);
-        await conn.execute('UPDATE ww_fizetes SET Allapot=? WHERE RendelesID=?',[paid?'paid':'expired',p.RendelesID]);
-        await conn.execute('UPDATE rendelesek SET Statusz=? WHERE RendelesID=?',[paid?'Feldolgozás alatt':'Fizetés lejárt',p.RendelesID]);
-      }
-      await conn.commit();
-      if (p.Allapot==='pending') {
-        const [[r]]=await db.execute('SELECT FelhasznaloID FROM rendelesek WHERE RendelesID=?',[p.RendelesID]);
-        await app.locals.ertesit(r.FelhasznaloID,'rendeles',paid?'Sikeres fizetés! A #'+p.RendelesID+' rendelésed feldolgozás alatt van.':'A #'+p.RendelesID+' rendelés fizetése lejárt.','/profil.html#rendelesek','rendeles:'+p.RendelesID);
-      }
-      return paid?'paid':'expired';
-    } catch (e) { await conn.rollback(); throw e; } finally { conn.release(); }
-  }
-
-  function tetelek(lista) {
-    if (!Array.isArray(lista) || !lista.length || lista.length>50) hiba(400,'Érvénytelen kosár.');
-    const seen=new Set();
-    for (const t of lista) {
-      if (!t || !Number.isInteger(t.id) || !Number.isInteger(t.db) || t.db<1 || t.db>99 || typeof t.bolt!=='string' || t.bolt.length>80 || seen.has(t.id+'|'+t.bolt)) hiba(400,'Érvénytelen tétel.');
-      seen.add(t.id+'|'+t.bolt);
+// A kosár tételei: termék, darabszám és bolt; egy termék egy boltból csak egyszer szerepelhet.
+function tetelek(lista) {
+  if (!Array.isArray(lista) || !lista.length || lista.length > 50) hiba(400, 'Érvénytelen kosár.');
+  const latott = new Set();
+  for (const t of lista) {
+    if (!t || !Number.isInteger(t.id) || !Number.isInteger(t.db) || t.db < 1 || t.db > 99 ||
+        typeof t.bolt !== 'string' || latott.has(t.id + '|' + t.bolt)) {
+      hiba(400, 'Érvénytelen tétel.');
     }
-    return lista;
+    latott.add(t.id + '|' + t.bolt);
   }
-  // A rendelés felvétele egy nyitott tranzakcióban: tételek, bolt, készletcsökkentés.
-  async function rendelesFelvetel(conn,userId,lista,statusz) {
-    const [r]=await conn.execute('INSERT INTO rendelesek (FelhasznaloID,Vegosszeg,Statusz) VALUES (?,0,?)',[userId,statusz]);
-    let total=0;const sorok=[];
-    for (const t of [...lista].sort((a,b)=>a.id-b.id)) {
-      const [[p]]=await conn.execute('SELECT * FROM termekek WHERE TermekID=? AND Aktiv=1 FOR UPDATE',[t.id]);
-      if (!p || p.Keszleten<t.db) hiba(409,'Megváltozott a készlet.');
-      const [[offer]]=await conn.execute(`SELECT a.*,b.Nap FROM ww_ajanlat a LEFT JOIN ww_bolt b USING(Bolt) WHERE a.TermekID=? AND a.Bolt=? AND ${ELERHETO_AJANLAT}`,[t.id,t.bolt]);
-      if(!offer) hiba(409,'Az ajánlat már nem elérhető.');
-      const price=Number(offer.Ar ?? p.AkciosAr ?? p.Ar), shop=offer.Bolt || 'Wornwell';
-      if (price!==t.ar || shop!==t.bolt) hiba(409,'Az ajánlat változott. Nyisd meg újra a kosarat.');
-      if (key && key.startsWith('sk_live_') && offer.Minta) hiba(409,'Mintaajánlat csak tesztfizetéssel használható.');
-      total+=Math.round(price*100)*t.db;
-      sorok.push({nev:p.Cim+' · '+p.Szin+' · '+p.Meret+' · '+shop,ar:price,db:t.db});
-      const [item]=await conn.execute('INSERT INTO rendelestetelek (RendelesID,TermekID,Mennyiseg,Egysegar) VALUES (?,?,?,?)',[r.insertId,t.id,t.db,price]);
-      await conn.execute('INSERT INTO ww_vetel (TetelID,Bolt,Szin,Erkezes) VALUES (?,?,?,DATE_ADD(CURRENT_DATE, INTERVAL ? DAY))',[item.insertId,shop,p.Szin,offer.Nap ?? null]);
-      await conn.execute('UPDATE termekek SET Keszleten=Keszleten-? WHERE TermekID=?',[t.db,t.id]);
-    }
-    await conn.execute('UPDATE rendelesek SET Vegosszeg=? WHERE RendelesID=?',[total/100,r.insertId]);
-    return {id:r.insertId,total,sorok};
+  return lista;
+}
+
+// A rendelés felvétele egy nyitott tranzakcióban: tételek a bolttal és az érkezéssel, készletcsökkentés.
+// A kosárban látott árnak egyeznie kell a mostani ajánlattal.
+async function rendelesFelvetel(conn, felhasznaloId, lista) {
+  const [uj] = await conn.execute('INSERT INTO rendelesek (FelhasznaloID, Vegosszeg) VALUES (?, 0)', [felhasznaloId]);
+  let osszesFiller = 0;
+  // Termékazonosító szerint zárolunk, így két egyszerre futó rendelés nem akad össze.
+  for (const t of [...lista].sort((a, b) => a.id - b.id)) {
+    const [[termek]] = await conn.execute('SELECT * FROM termekek WHERE TermekID = ? AND Aktiv = 1 FOR UPDATE', [t.id]);
+    if (!termek || termek.Keszleten < t.db) hiba(409, 'Megváltozott a készlet.');
+    const [[ajanlat]] = await conn.execute(`SELECT * FROM ww_ajanlat a WHERE a.TermekID = ? AND a.Bolt = ? AND ${ELERHETO_AJANLAT}`, [t.id, t.bolt]);
+    if (!ajanlat) hiba(409, 'Az ajánlat már nem elérhető.');
+    const ar = Number(ajanlat.Ar);
+    if (ar !== t.ar) hiba(409, 'Az ajánlat változott. Nyisd meg újra a kosarat.');
+    osszesFiller += Math.round(ar * 100) * t.db;
+    await conn.execute(`INSERT INTO rendelestetelek (RendelesID, TermekID, Mennyiseg, Egysegar, Bolt, Szin, Erkezes)
+      VALUES (?, ?, ?, ?, ?, ?, CURRENT_DATE + INTERVAL ? DAY)`, [uj.insertId, t.id, t.db, ar, ajanlat.Bolt, termek.Szin, BOLTOK[ajanlat.Bolt]?.Nap ?? null]);
+    await conn.execute('UPDATE termekek SET Keszleten = Keszleten - ? WHERE TermekID = ?', [t.db, t.id]);
   }
+  await conn.execute('UPDATE rendelesek SET Vegosszeg = ? WHERE RendelesID = ?', [osszesFiller / 100, uj.insertId]);
+  return { id: uj.insertId, osszeg: osszesFiller / 100 };
+}
 
-  // Kupon: létező, aktív, le nem járt, és ez a felhasználó még nem váltotta be.
-  async function kuponKell(conn,userId,kod) {
-    if (typeof kod!=='string' || !kod.trim() || kod.length>30) hiba(400,'Adj meg egy kuponkódot.');
-    const [[k]]=await conn.execute('SELECT KuponID,Kod,Kedvezmeny FROM kuponok WHERE Kod=? AND Aktiv=1 AND Lejarat>=CURRENT_DATE',[kod.trim().toUpperCase()]);
-    if (!k) hiba(404,'Ismeretlen vagy lejárt kuponkód.');
-    const [[hasznalt]]=await conn.execute('SELECT 1 AS van FROM ww_kupon_hasznalat WHERE FelhasznaloID=? AND KuponID=?',[userId,k.KuponID]);
-    if (hasznalt) hiba(409,'Ezt a kupont már beváltottad.');
-    return {id:k.KuponID,kod:k.Kod,szazalek:Number(k.Kedvezmeny)};
-  }
-  app.post('/api/kupon',belepve,async(req,res)=>{
-    const k=await kuponKell(db,req.session.user.id,req.body.kod);
-    res.json({kod:k.kod,szazalek:k.szazalek});
-  });
+// Kupon: létező, aktív, le nem járt, és ez a felhasználó még nem váltotta be.
+async function kuponKell(conn, felhasznaloId, kod) {
+  if (typeof kod !== 'string' || !kod.trim() || kod.length > 30) hiba(400, 'Adj meg egy kuponkódot.');
+  const [[k]] = await conn.execute('SELECT KuponID, Kod, Kedvezmeny FROM kuponok WHERE Kod = ? AND Aktiv = 1 AND Lejarat >= CURRENT_DATE', [kod.trim().toUpperCase()]);
+  if (!k) hiba(404, 'Ismeretlen vagy lejárt kuponkód.');
+  const [[hasznalt]] = await conn.execute('SELECT 1 AS van FROM rendelesek WHERE FelhasznaloID = ? AND KuponID = ?', [felhasznaloId, k.KuponID]);
+  if (hasznalt) hiba(409, 'Ezt a kupont már beváltottad.');
+  return { id: k.KuponID, kod: k.Kod, szazalek: Number(k.Kedvezmeny) };
+}
 
-  app.post('/api/fizetes',belepve,async(req,res)=>{
-    const lista=tetelek(req.body.tetelek);
-    // Stripe-kulcs nélkül szimulált fizetés: itt csak ellenőrzünk (próbatranzakció, amit visszagörgetünk),
-    // a rendelés a szimulált fizetési oldalon, a jóváhagyáskor jön létre.
-    if (!key) {
-      await tranzakcio(db,conn=>rendelesFelvetel(conn,req.session.user.id,lista,'Feldolgozás alatt'),false);
-      return res.json({url:'/fizetes.html',szimulalt:true});
-    }
-    const conn=await db.getConnection();
-    let session;
-    try {
-      await conn.beginTransaction();
-      const rendeles=await rendelesFelvetel(conn,req.session.user.id,lista,'Fizetésre vár');
-      const params={mode:'payment','payment_method_types[0]':'card',client_reference_id:String(rendeles.id),
-        success_url:base+'/profil.html?fizetes={CHECKOUT_SESSION_ID}',cancel_url:base+'/kosar.html',
-        expires_at:String(Math.floor(Date.now()/1000)+1860)};
-      rendeles.sorok.forEach((s,i)=>{
-        const prefix='line_items['+i+']';
-        params[prefix+'[price_data][currency]']='huf';
-        params[prefix+'[price_data][unit_amount]']=String(Math.round(s.ar*100));
-        params[prefix+'[price_data][product_data][name]']=s.nev;
-        params[prefix+'[quantity]']=String(s.db);
-      });
-      session=await stripe('',params);
-      await conn.execute("INSERT INTO ww_fizetes VALUES (?,?,'pending')",[rendeles.id,session.id]);
-      await conn.commit();
-      res.json({url:session.url});
-    } catch (e) {
-      await conn.rollback();
-      if (session) await stripe('/'+session.id+'/expire',{}).catch(()=>{});
-      throw e;
-    } finally {conn.release();}
-  });
+router.post('/api/kupon', belepve, async (req, res) => {
+  const k = await kuponKell(db, req.session.user.id, req.body.kod);
+  res.json({ kod: k.kod, szazalek: k.szazalek });
+});
 
-  // Szimulált fizetés jóváhagyása: valódi terhelés nincs, a rendelés azonnal feldolgozás alá kerül.
-  app.post('/api/fizetes/szimulalt',belepve,async(req,res)=>{
-    if (key) hiba(404,'A szimulált fizetés csak Stripe-kulcs nélkül érhető el.');
-    const lista=tetelek(req.body.tetelek),userId=req.session.user.id;
-    const {rendeles,kedvezmeny}=await tranzakcio(db,async conn=>{
-      const kupon=req.body.kupon ? await kuponKell(conn,userId,req.body.kupon) : null;
-      const rendeles=await rendelesFelvetel(conn,userId,lista,'Feldolgozás alatt');
-      let kedvezmeny=0;
-      if (kupon) {
-        kedvezmeny=Math.round(rendeles.total/100*kupon.szazalek/100);
-        await conn.execute('UPDATE rendelesek SET Vegosszeg=Vegosszeg-? WHERE RendelesID=?',[kedvezmeny,rendeles.id]);
-        // Az egyedi kulcs miatt egy kupon párhuzamos kérésekkel sem váltható be kétszer.
-        await conn.execute('INSERT INTO ww_kupon_hasznalat (RendelesID,FelhasznaloID,KuponID,Kedvezmeny) VALUES (?,?,?,?)',[rendeles.id,userId,kupon.id,kedvezmeny]);
-      }
-      // A szimulált rendelés magától halad végig az állapotokon (lásd rendelesek.js).
-      await conn.execute('UPDATE rendelesek SET Szimulalt=1 WHERE RendelesID=?',[rendeles.id]);
-      await conn.execute("INSERT INTO ww_rendeles_allapot (RendelesID,Statusz) VALUES (?,'Feldolgozás alatt')",[rendeles.id]);
-      return {rendeles,kedvezmeny};
-    }).catch(e=>{ if (e.code==='ER_DUP_ENTRY') hiba(409,'Ezt a kupont már beváltottad.'); throw e; });
-    await app.locals.ertesit(userId,'rendeles','Sikeres fizetés (szimuláció)! A #'+rendeles.id+' rendelésed feldolgozás alatt van.','/profil.html#rendelesek','rendeles:'+rendeles.id);
-    res.json({id:rendeles.id,osszeg:rendeles.total/100-kedvezmeny,kedvezmeny});
-  });
-  app.get('/api/fizetes/:kulcs',belepve,async(req,res)=>{
-    const [[p]]=await db.execute('SELECT Kulcs FROM ww_fizetes JOIN rendelesek USING(RendelesID) WHERE Kulcs=? AND FelhasznaloID=?',[req.params.kulcs,req.session.user.id]);
-    if (!p) hiba(404,'Ismeretlen fizetés.');
-    res.json({allapot:await frissit(p.Kulcs)});
-  });
+// A kosár ellenőrzése a fizetési oldal előtt: a rendelést próbaként felvesszük, majd visszavonjuk,
+// így a kosárban azonnal kiderül, ha közben változott az ár vagy a készlet.
+router.post('/api/fizetes', belepve, async (req, res) => {
+  const lista = tetelek(req.body.tetelek);
+  await tranzakcio(conn => rendelesFelvetel(conn, req.session.user.id, lista), false);
+  res.json({ url: '/fizetes.html' });
+});
 
-  if (key) {
-    let fut=false;
-    setInterval(async()=>{
-      if (fut) return;
-      fut=true;
-      try {
-        const [lista]=await db.query("SELECT Kulcs FROM ww_fizetes WHERE Allapot='pending' ORDER BY RendelesID");
-        for (const p of lista) await frissit(p.Kulcs).catch(()=>{});
-      } catch (e) { console.error('Fizetések ellenőrzése:',e.code); }
-      finally {fut=false;}
-    },60000).unref();
-  }
-};
+// A fizetés jóváhagyása: a rendelés feldolgozás alá kerül, a beváltott kupon levonódik.
+router.post('/api/fizetes/szimulalt', belepve, async (req, res) => {
+  const lista = tetelek(req.body.tetelek);
+  const en = req.session.user.id;
+  const { rendeles, kedvezmeny } = await tranzakcio(async conn => {
+    const kupon = req.body.kupon ? await kuponKell(conn, en, req.body.kupon) : null;
+    const rendeles = await rendelesFelvetel(conn, en, lista);
+    const kedvezmeny = kupon ? Math.round(rendeles.osszeg * kupon.szazalek / 100) : 0;
+    // A felhasználó + kupon egyedi kulcsa miatt egy kupon párhuzamos kérésekkel sem váltható be kétszer.
+    await conn.execute('UPDATE rendelesek SET Vegosszeg = Vegosszeg - ?, KuponID = ?, Kedvezmeny = ?, Idovonal = ? WHERE RendelesID = ?',
+      [kedvezmeny, kupon ? kupon.id : null, kupon ? kedvezmeny : null, JSON.stringify([{ statusz: 'Feldolgozás alatt', datum: Date.now() }]), rendeles.id]);
+    return { rendeles, kedvezmeny };
+  }).catch(err => {
+    if (err.code === 'ER_DUP_ENTRY') hiba(409, 'Ezt a kupont már beváltottad.');
+    throw err;
+  });
+  listaTorles(); // a készlet változott
+  await ertesit(en, 'rendeles', 'Sikeres fizetés (szimuláció)! A #' + rendeles.id + ' rendelésed feldolgozás alatt van.', '/profil.html#rendelesek', 'rendeles:' + rendeles.id);
+  res.json({ id: rendeles.id, osszeg: rendeles.osszeg - kedvezmeny, kedvezmeny });
+});
+
+module.exports = router;

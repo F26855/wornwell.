@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hu">
+<html lang="hu" translate="no">
 <head>
   <meta charset="utf-8">
   <link rel="preload" href="/fonts/586e5da7-7dc7-4214-8e71-f4bb0ca84693.woff2" as="font" type="font/woff2" crossorigin>
@@ -7,48 +7,119 @@
   <script src="/tema.js"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Belépés | Wornwell</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/style.css">
   <script defer src="/script.js"></script>
-<script defer src="/locale.js"></script><script defer src="/szabas.js"></script><script defer src="/felvetel.js"></script><script defer src="/atelier.js"></script><script defer src="/ui.js"></script>
+  <script defer blocking="render" src="/locale.js"></script>
   <script defer src="/belepes.js"></script>
-<link rel="stylesheet" href="/eredeti.css"></head>
-<body>
-  <header><nav aria-label="Főmenü"><a class="brand" href="/">wornwell<span>.</span></a><div class="menu"><a href="/">Ma</a><a href="/naptar.html">Naptár</a><a href="/szettek.html">Szettjeim</a><a href="/baratok.html">Barátok</a><a href="/hirfolyam.html">Hírfolyam</a><a href="/bolt.html">Bolt</a></div><button type="button" class="icon-btn" id="keresoNyit" aria-label="Keresés" title="Keresés (Ctrl+K)"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button><button type="button" class="bag" id="cartOpen">Kosár <b id="darab">0</b></button><div class="account"><a id="fiokLink" href="/belepes.html">Belépés</a><div id="accountMenu" hidden><a href="/profil.html">Profilom</a><a href="/kedvencek.html">Kedvencek</a><a href="/profil.html#rendelesek">Rendeléseim</a><a id="adminNav" href="/private/admin/" hidden>Rendszerkezelés</a><button id="kilepNav">Kijelentkezés</button></div></div></nav></header>
-  <main>
-    <p id="uzenet" role="status" hidden></p>
-    <h1>Fiókom</h1><div class="columns"><form id="belepes">
-              <h2>Bejelentkezés</h2>
-              <label>
-                E-mail-cím
-                <input name="email" type="email" autocomplete="email" required>
-              </label>
-              <label>
-                Jelszó
-                <input name="jelszo" type="password" autocomplete="current-password" required>
-              </label>
-              <button>Belépek</button>
-            </form><form id="regisztracio">
-              <h2>Új fiók</h2>
-              <label>
-                Felhasználónév
-                <input name="nev" type="text" maxlength="50" autocomplete="username" required>
-              </label>
-              <label>
-                E-mail-cím
-                <input name="email" type="email" maxlength="100" autocomplete="email" required>
-              </label>
-              <label>
-                Telefonszám
-                <input name="telefon" type="tel" maxlength="20" autocomplete="tel" required>
-              </label>
-              <label>
-                Jelszó (legalább 6 karakter)
-                <input name="jelszo" type="password" minlength="6" autocomplete="new-password" required>
-              </label>
-              <label>Nem (opcionális)<select name="nem"><option value="">Nem adom meg</option><option value="1">Nő</option><option value="2">Férfi</option><option value="3">Egyéb</option></select></label>
-              <button>Regisztrálok</button>
-            </form></div>
+</head>
+<body class="belepo">
+  <main class="belepo-racs">
+    <section class="bemutato" aria-labelledby="bemutatoCim">
+      <a class="brand" href="/belepes.html">wornwell<span>.</span></a>
+      <p class="kicker"><span aria-hidden="true"></span>Szettnapló · Gardrób · Barátok</p>
+      <h1 id="bemutatoCim">Wear what you own — <em>well.</em></h1>
+      <p class="lead">Jegyezd fel, mit viselsz ma, tervezd meg a heted, és nézd meg, mit hordanak a barátaid. A bolt csak a hiányzó darabokhoz kell.</p>
+      <ul class="elonyok">
+        <li><b aria-hidden="true">📅</b><div><strong>Szettnapló és naptár</strong><span>Egy kattintás, és megvan, mit viseltél ma. A hetedet előre is megtervezheted.</span></div></li>
+        <li><b aria-hidden="true">🧍</b><div><strong>Set Deck próbababa</strong><span>Húzd a ruháidat a próbababára, és mentsd el a kedvenc szettjeidet.</span></div></li>
+        <li><b aria-hidden="true">👋</b><div><strong>Barátok és hírfolyam</strong><span>Nézd meg, mit hordanak a barátaid, és értékeld a szettjeiket.</span></div></li>
+        <li><b aria-hidden="true">🛍️</b><div><strong>Bolt több ajánlattal</strong><span>Ha valami hiányzik, a legjobb bolti ajánlatból választhatsz.</span></div></li>
+      </ul>
+    </section>
+
+    <section class="fiok-kartya">
+      <div class="fulek" role="tablist" aria-label="Fiók">
+        <button type="button" role="tab" id="fulBelepes" aria-controls="belepes" aria-selected="true" data-ful="belepes">Belépés</button>
+        <button type="button" role="tab" id="fulRegisztracio" aria-controls="regisztracio" aria-selected="false" data-ful="regisztracio">Regisztráció</button>
+        <button type="button" role="tab" id="fulSzabalyzat" aria-controls="szabalyzat" aria-selected="false" data-ful="szabalyzat">Szabályzat</button>
+      </div>
+      <p id="uzenet" role="status" hidden></p>
+
+      <form id="belepes" role="tabpanel" aria-labelledby="fulBelepes">
+        <h2>Üdv újra!</h2>
+        <p class="halvany">Lépj be az e-mail-címeddel és a jelszavaddal.</p>
+        <label>E-mail-cím<input name="email" type="email" maxlength="100" autocomplete="email" required></label>
+        <label>Jelszó<span class="jelszo-mezo"><input name="jelszo" type="password" autocomplete="current-password" required><button type="button" class="szem" aria-label="Jelszó megjelenítése" aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/><path class="athuzas" d="m4 4 16 16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></span></label>
+        <button type="submit">Belépek</button>
+        <p class="valto">Még nincs fiókod? <button type="button" class="link-gomb" data-ful="regisztracio">Regisztrálj!</button></p>
+      </form>
+
+      <form id="regisztracio" role="tabpanel" aria-labelledby="fulRegisztracio" hidden>
+        <h2>Új fiók</h2>
+        <div class="mezo-par">
+          <label>Felhasználónév<input name="nev" type="text" maxlength="50" autocomplete="username" required></label>
+          <label>Telefonszám<input name="telefon" type="tel" maxlength="20" autocomplete="tel" placeholder="+36 30 123 4567" required></label>
+        </div>
+        <label>E-mail-cím<input name="email" type="email" maxlength="100" autocomplete="email" required></label>
+        <label>Nem (nem kötelező)<select name="nem"><option value="">Nem adom meg</option><option value="1">Nő</option><option value="2">Férfi</option><option value="3">Egyéb</option></select></label>
+        <label>Jelszó<span class="jelszo-mezo"><input name="jelszo" id="ujJelszo" type="password" maxlength="72" autocomplete="new-password" required><button type="button" class="szem" aria-label="Jelszó megjelenítése" aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/><path class="athuzas" d="m4 4 16 16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></span></label>
+        <div class="jelszo-mero" id="jelszoMero"></div>
+        <label>Jelszó még egyszer<span class="jelszo-mezo"><input name="jelszo2" id="ujJelszo2" type="password" maxlength="72" autocomplete="new-password" required><button type="button" class="szem" aria-label="Jelszó megjelenítése" aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/><path class="athuzas" d="m4 4 16 16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></span></label>
+        <fieldset class="beleegyezes">
+          <legend>Nyilatkozatok</legend>
+          <label class="pipa"><input type="checkbox" name="aszf" required><span>Elolvastam és elfogadom az Általános Szerződési Feltételeket.</span></label>
+          <label class="pipa"><input type="checkbox" name="adatkezeles" required><span>Hozzájárulok, hogy az adataimat az Adatkezelési tájékoztató szerint kezeljék.</span></label>
+          <label class="pipa"><input type="checkbox" name="kor" required><span>Elmúltam 16 éves.</span></label>
+          <p class="halvany">A teljes szöveget itt olvashatod: <button type="button" class="link-gomb" data-ful="szabalyzat">Szabályzat</button></p>
+        </fieldset>
+        <button type="submit">Regisztrálok</button>
+        <p class="valto">Van már fiókod? <button type="button" class="link-gomb" data-ful="belepes">Lépj be!</button></p>
+      </form>
+
+      <section id="szabalyzat" class="szabalyzat" role="tabpanel" aria-labelledby="fulSzabalyzat" hidden>
+        <h2>Szabályzat</h2>
+        <p class="halvany">Hatályos: 2026. december 10. A Wornwell iskolai projekt: a fizetés szimulált, valódi terhelés nem történik.</p>
+        <details open>
+          <summary>Általános Szerződési Feltételek</summary>
+          <ol>
+            <li>A Wornwell egy iskolai projektként működő online gardrób- és divatbolt-alkalmazás. Az oldal használatával elfogadod ezeket a feltételeket.</li>
+            <li>A regisztrációhoz nevet vagy becenevet, működő e-mail-címet és telefonszámot kell megadnod. Egy személy egy fiókot használhat.</li>
+            <li>A jelszavad titokban tartása a te felelősséged. Ha úgy gondolod, hogy más is hozzáfért a fiókodhoz, azonnal változtasd meg a jelszavad.</li>
+            <li>A boltban megjelenő árak forintban értendők. A partnerboltok ajánlatai tájékoztató jellegűek.</li>
+            <li>A fizetés szimulált: valódi terhelés nem történik, a rendelések állapota automatikusan halad.</li>
+            <li>A kuponkódok fiókonként egyszer válthatók be, és készpénzre nem válthatók.</li>
+            <li>A szolgáltatás karbantartás vagy hiba miatt átmenetileg elérhetetlen lehet; az ebből eredő károkért nem vállalunk felelősséget.</li>
+            <li>A feltételeket bármikor módosíthatjuk; a változásokról az oldalon tájékoztatunk.</li>
+          </ol>
+        </details>
+        <details>
+          <summary>Adatkezelési tájékoztató</summary>
+          <ol>
+            <li>Az adatkezelő a Wornwell projektcsapata.</li>
+            <li>A kezelt adatok: felhasználónév, e-mail-cím, telefonszám, a nemed (ha megadod), profilkép, méretek, szettek, naplóbejegyzések, üzenetek és rendelések.</li>
+            <li>Az adatkezelés célja a fiók működtetése, a rendelések teljesítése és a közösségi funkciók biztosítása. A jogalap a hozzájárulásod és a szerződés teljesítése.</li>
+            <li>A jelszavadat csak titkosítva (bcrypt-lenyomatként) tároljuk, így azt senki sem láthatja.</li>
+            <li>Az adataidat nem adjuk el, és harmadik félnek csak a rendelés teljesítéséhez szükséges mértékben adjuk át.</li>
+            <li>Jogod van az adataidhoz hozzáférni, azokat helyesbíteni vagy töröltetni, és a hozzájárulásodat bármikor visszavonhatod.</li>
+            <li>Az adatokat a fiók törléséig vagy a projekt lezárásáig őrizzük meg.</li>
+          </ol>
+        </details>
+        <details>
+          <summary>Sütik és helyi tárolás</summary>
+          <ol>
+            <li>Egyetlen munkamenet-sütit használunk, hogy belépve maradj; ez legfeljebb 8 óráig érvényes.</li>
+            <li>A böngésződben tároljuk a kosarad, a választott nyelvet és a témát, hogy legközelebb is megmaradjanak.</li>
+            <li>Reklám- vagy követő sütiket nem használunk.</li>
+          </ol>
+        </details>
+        <details>
+          <summary>Közösségi irányelvek</summary>
+          <ol>
+            <li>Légy kedves a többiekkel: a sértő, gyűlölködő vagy zaklató tartalom tilos.</li>
+            <li>Csak olyan képet tölts fel, amelynek a felhasználására jogod van.</li>
+            <li>Ne oszd meg mások személyes adatait az engedélyük nélkül.</li>
+            <li>A szabályokat megszegő fiókokat felfüggeszthetjük vagy törölhetjük.</li>
+          </ol>
+        </details>
+        <button type="button" data-ful="regisztracio">Tovább a regisztrációhoz</button>
+      </section>
+    </section>
   </main>
-  <footer><a class="brand" href="/">wornwell<span>.</span></a><a href="/stab.html">Stáblista</a></footer>
+  <footer class="belepo-lab">
+    <small>© 2026 Wornwell · Iskolai projekt</small>
+    <label>Nyelv<select id="nyelvValaszto"></select></label>
+    <button type="button" class="theme-toggle" id="themeToggle" aria-label="Sötét" title="Téma" aria-pressed="false"><span class="sun" aria-hidden="true">☀</span><span class="moon" aria-hidden="true">☾</span></button>
+  </footer>
 </body>
 </html>
