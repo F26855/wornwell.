@@ -69,24 +69,44 @@ async function napDialog(nap,{bejegyzes,baratok=[],kesz,elore}) {
   const elonezet = uj('div',undefined,'nap-baba');
   const mentes = gomb(tr(nap<MA ? 'Mentés' : nap===MA ? 'Ma ezt viselem' : 'Betervezem'),vedett(async()=>{
     await api('naplo/'+nap,'PUT',{darabok:valasztas.map(x=>({id:x.id,hely:x.hely})),alkalom,megjegyzes:megj.value});
-    d.close(); await kesz(); uzenet(tr('Elmentve a naptáradba.'));
+    d.close();
+    await kesz();
+    uzenet(tr('Elmentve a naptáradba.'));
   }));
   function rajz() {
-    elonezet.replaceChildren(valasztas.length ? baba(valasztas,h=>{ valasztas=valasztas.filter(x=>x.hely!==h); rajz(); }) : uj('p',tr('Válassz egy szettet, vagy dobj egyet!'),'ures'));
+    if (valasztas.length) {
+      // A babán egy darabra kattintva az lekerül a szettből.
+      elonezet.replaceChildren(baba(valasztas,h=>{
+        valasztas=valasztas.filter(x=>x.hely!==h);
+        rajz();
+      }));
+    } else {
+      elonezet.replaceChildren(uj('p',tr('Válassz egy szettet, vagy dobj egyet!'),'ures'));
+    }
     mentes.disabled = !valasztas.length;
   }
 
   const jobb = uj('div',undefined,'nap-valaszto');
   const szettek = uj('div',undefined,'szett-valaszto');
   for (const s of mentettSzettek) {
-    const b = gomb('',()=>simaValtas(()=>{ valasztas=darabjai(s); rajz(); }));
-    b.append(miniSzett(darabjai(s),3),uj('span',s.Nev)); szettek.append(b);
+    const b = gomb('',()=>simaValtas(()=>{
+      valasztas=darabjai(s);
+      rajz();
+    }));
+    b.append(miniSzett(darabjai(s),3),uj('span',s.Nev));
+    szettek.append(b);
   }
   if (!mentettSzettek.length) szettek.append(uj('p',tr('Még nincs mentett szetted.'),'ures'));
   const dob = gomb('🎲 '+tr('Dobj egy szettet'),()=>{
     const uj_ = veletlenSzett();
-    if (!uj_.length) { uzenet(tr('Jelölj meg néhány saját ruhát a boltban!'),true); return; }
-    simaValtas(()=>{ valasztas=uj_; rajz(); });
+    if (!uj_.length) {
+      uzenet(tr('Jelölj meg néhány saját ruhát a boltban!'),true);
+      return;
+    }
+    simaValtas(()=>{
+      valasztas=uj_;
+      rajz();
+    });
   });
   dob.className='secondary';
   const muveletek = uj('div',undefined,'gombsor');
@@ -94,15 +114,32 @@ async function napDialog(nap,{bejegyzes,baratok=[],kesz,elore}) {
 
   const chipek = uj('div',undefined,'chipek');
   for (const a of ALKALMAK) {
-    const b = gomb(tr(a),()=>{ alkalom = alkalom===a ? '' : a; for (const x of chipek.children) x.setAttribute('aria-pressed',String(x.dataset.a===alkalom)); });
-    b.dataset.a=a; b.className='chip'; b.setAttribute('aria-pressed',String(a===alkalom)); chipek.append(b);
+    // Alkalom: egyszerre egy választható, a kijelöltre újra kattintva kikapcsol.
+    const b = gomb(tr(a),()=>{
+      alkalom = alkalom===a ? '' : a;
+      for (const x of chipek.children) x.setAttribute('aria-pressed',String(x.dataset.a===alkalom));
+    });
+    b.dataset.a=a;
+    b.className='chip';
+    b.setAttribute('aria-pressed',String(a===alkalom));
+    chipek.append(b);
   }
-  const megj = uj('input'); megj.maxLength=200; megj.value=bejegyzes?.Megjegyzes||'';
-  megj.placeholder=tr('Megjegyzés (pl. hova mész)'); megj.setAttribute('aria-label',megj.placeholder);
-  const gombok = uj('div',undefined,'gombsor'); gombok.append(mentes);
+  const megj = uj('input');
+  megj.maxLength=200;
+  megj.value=bejegyzes?.Megjegyzes||'';
+  megj.placeholder=tr('Megjegyzés (pl. hova mész)');
+  megj.setAttribute('aria-label',megj.placeholder);
+  const gombok = uj('div',undefined,'gombsor');
+  gombok.append(mentes);
   if (bejegyzes) {
-    const torles = gomb(tr('Törlés'),vedett(async()=>{ await api('naplo/'+nap,'DELETE'); d.close(); await kesz(); uzenet(tr('Törölve a naptáradból.')); }));
-    torles.className='secondary'; gombok.append(torles);
+    const torles = gomb(tr('Törlés'),vedett(async()=>{
+      await api('naplo/'+nap,'DELETE');
+      d.close();
+      await kesz();
+      uzenet(tr('Törölve a naptáradból.'));
+    }));
+    torles.className='secondary';
+    gombok.append(torles);
   }
   jobb.append(uj('h3',tr('Mentett szettjeid')),szettek,muveletek,uj('h3',tr('Alkalom')),chipek,megj,gombok);
   const torzs = uj('div',undefined,'nap-torzs'); torzs.append(elonezet,jobb);
