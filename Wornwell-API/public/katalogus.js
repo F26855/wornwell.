@@ -24,16 +24,30 @@ function kartya(csalad, fav, shop) {
   const csillagHely = uj('span');
   function mutat() {
     a.href = '/termek.html?id='+most.TermekID+(shop ? '&shop='+encodeURIComponent(shop) : '');
-    kep.replaceChildren(safeImage(most)); ar.textContent = forint(offerFor(most,shop).Ar);
-    const jel = keszletJel(most); if (jel) kep.append(jel);
+    kep.replaceChildren(safeImage(most));
+    ar.textContent = forint(offerFor(most,shop).Ar);
+    const jel = keszletJel(most);
+    if (jel) kep.append(jel);
     c.classList.toggle('elfogyott', most.Keszleten < 1);
     for (const b of dots.children) b.setAttribute('aria-pressed',String(b.dataset.szin===most.Szin));
     csillagHely.replaceChildren(listaGomb(most,'kedvenc'));
   }
   for (const szin of szinek.slice(0,8)) {
-    const b = gomb('',() => { if (most.Szin===szin) return; kep.style.viewTransitionName = 'kartya-kep'; simaValtas(() => { most = valtozat(szin); mutat(); }).finally(() => kep.style.viewTransitionName = ''); });
-    b.className = 'dot-button'; b.dataset.szin = szin; b.title = tr(szin); b.setAttribute('aria-label',tr(szin));
-    b.append(swatch(szin)); dots.append(b);
+    // Színváltáskor a kártya képe simán vált át az új színre.
+    const b = gomb('',() => {
+      if (most.Szin===szin) return;
+      kep.style.viewTransitionName = 'kartya-kep';
+      simaValtas(() => {
+        most = valtozat(szin);
+        mutat();
+      }).finally(() => kep.style.viewTransitionName = '');
+    });
+    b.className = 'dot-button';
+    b.dataset.szin = szin;
+    b.title = tr(szin);
+    b.setAttribute('aria-label',tr(szin));
+    b.append(swatch(szin));
+    dots.append(b);
   }
   if (szinek.length>8) dots.append(uj('small','+'+(szinek.length-8)));
   a.append(kep, uj('small',most.Marka || tr(most.Kategoria)), uj('h3',most.Cim));
@@ -67,7 +81,15 @@ function kirajzol() {
   // A „nincs kedvenced” csak akkor igaz, ha tényleg nincs; ha csak a szűrők rejtik el őket, akkor „nincs találat”.
   const nincsKedvenc = kedvencek && !termekek.some(t => fav.has(t.TermekID) && offerFor(t,shop));
   if (!groups.length) cards.append(uj('p',tr(nincsKedvenc ? 'Még nincs kedvenced – a csillaggal jelölheted meg őket.' : 'Nincs találat.'),'ures'));
-  if (groups.length>limit) { const tobb = gomb(tr('További termékek'),() => { limit+=24; kirajzol(); }); tobb.className='secondary tobb'; cards.append(tobb); }
+  // Egyszerre 24 termék látszik, a gomb a következő 24-et is kirajzolja.
+  if (groups.length>limit) {
+    const tobb = gomb(tr('További termékek'),() => {
+      limit+=24;
+      kirajzol();
+    });
+    tobb.className='secondary tobb';
+    cards.append(tobb);
+  }
   aktivRajz(groups.length);
 }
 
@@ -94,7 +116,20 @@ function aktivRajz(db) {
   for (const m of szuro.markak) pirula(m,() => szuro.markak.delete(m));
   for (const s of szuro.szinek) pirula(tr(s),() => szuro.szinek.delete(s));
   if (elem('max').value) pirula('≤ '+forint(elem('max').value),() => elem('max').value='');
-  if (box.children.length>2 || elem('sort').value!=='id') { const b = gomb(tr('Szűrők törlése'),() => { elem('search').value=''; elem('max').value=''; elem('sort').value='id'; Object.assign(szuro,{csoport:'',kollekcio:''}); szuro.markak.clear(); szuro.szinek.clear(); frissit(); }); b.className='link-gomb'; box.append(b); }
+  // A „Szűrők törlése” mindent alaphelyzetbe állít: keresés, ár, rendezés, csoport, kollekció, márkák és színek.
+  if (box.children.length>2 || elem('sort').value!=='id') {
+    const b = gomb(tr('Szűrők törlése'),() => {
+      elem('search').value='';
+      elem('max').value='';
+      elem('sort').value='id';
+      Object.assign(szuro,{csoport:'',kollekcio:''});
+      szuro.markak.clear();
+      szuro.szinek.clear();
+      frissit();
+    });
+    b.className='link-gomb';
+    box.append(b);
+  }
 }
 
 // A gombok állapota a szűrőkből, utána új lista.
@@ -130,15 +165,36 @@ oldal(async () => {
   for (const [k,nev] of Object.entries(CSOPORT_NEVEK)) if (csoportok.has(k)) chip(elem('csoportok'),k,tr(nev),'csoport');
   for (const k of [...new Set(kinalat.map(t => t.StilusCsoport).filter(Boolean))].sort()) chip(elem('kollekciok'),k,tr(k),'kollekcio');
   for (const c of new Set(kinalat.map(t => szinCsalad(t.Szin)))) {
-    const b = gomb('',() => { szuro.szinek.has(c) ? szuro.szinek.delete(c) : szuro.szinek.add(c); frissit(); });
-    b.className='dot-button'; b.dataset.ertek=c; b.title=tr(c); b.setAttribute('aria-label',tr(c)); b.append(swatch(c)); elem('szinek').append(b);
+    const b = gomb('',() => {
+      if (szuro.szinek.has(c)) szuro.szinek.delete(c);
+      else szuro.szinek.add(c);
+      frissit();
+    });
+    b.className='dot-button';
+    b.dataset.ertek=c;
+    b.title=tr(c);
+    b.setAttribute('aria-label',tr(c));
+    b.append(swatch(c));
+    elem('szinek').append(b);
   }
   for (const m of [...new Set(kinalat.map(t => t.Marka).filter(Boolean))].sort()) {
-    const l = uj('label'), i = uj('input'); i.type='checkbox'; i.value=m;
-    i.onchange = () => { i.checked ? szuro.markak.add(m) : szuro.markak.delete(m); frissit(); };
-    l.append(i,uj('span',m)); elem('markak').append(l);
+    const l = uj('label');
+    const i = uj('input');
+    i.type='checkbox';
+    i.value=m;
+    i.onchange = () => {
+      if (i.checked) szuro.markak.add(m);
+      else szuro.markak.delete(m);
+      frissit();
+    };
+    l.append(i,uj('span',m));
+    elem('markak').append(l);
   }
-  elem('markaKereso').oninput = () => { const q = elem('markaKereso').value.toLowerCase(); for (const l of elem('markak').children) l.hidden = !l.textContent.toLowerCase().includes(q); };
+  // Márkakereső: csak azok a márkák látszanak, amelyek nevében benne van a beírt szöveg.
+  elem('markaKereso').oninput = () => {
+    const q = elem('markaKereso').value.toLowerCase();
+    for (const l of elem('markak').children) l.hidden = !l.textContent.toLowerCase().includes(q);
+  };
   // Az „én méreteim” a boltban alapból be van kapcsolva, ha már megadtál méreteket. A kedvenceknél nem: ott
   // minden megjelölt darab látszódjon, akkor is, ha más méretben jelölted meg.
   szuro.sajatMeret = !kedvencek && vanMeretem();
