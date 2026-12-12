@@ -3,10 +3,6 @@ const kedvencek = location.pathname.endsWith('/kedvencek.html');
 const szuro = { csoport:'', markak:new Set(), szinek:new Set(), kollekcio:'', sajatMeret:false };
 let limit = 24;
 
-// Egyszerű ruhacsoportok a chipekhez (a méretcsoportok mellé a kiegészítők).
-function ruhaCsoport(t) { return meretCsoport(t.Tipus) || 'kieg'; }
-const CSOPORT_NEVEK = { felso:'Felsők', also:'Nadrágok és szoknyák', ruha:'Ruhák és overálok', kabat:'Kabátok és zakók', cipo:'Cipők', fehernemu:'Fehérnemű és fürdőruha', kieg:'Kiegészítők' };
-
 function talal(t, kerdes) {
   if (!kerdes) return true;
   return [t.Cim, t.Marka, t.Tipus, tr(t.Tipus), t.Szin, tr(t.Szin)].some(v => v && v.toLowerCase().includes(kerdes));
@@ -208,6 +204,11 @@ oldal(async () => {
   elem('search').oninput = () => { clearTimeout(varakozas); varakozas = setTimeout(frissit,150); };
   elem('max').oninput = elem('search').oninput;
   elem('sort').onchange = frissit;
-  const q = new URLSearchParams(location.search).get('q'); if (q) elem('search').value = q;
+  // Indítás a címből: ?q= keresés, ?csoport= ruhacsoport, ?marka= márka, ?kollekcio= kollekció (a kereső és a termékoldal linkjei).
+  const cim = new URLSearchParams(location.search);
+  if (cim.get('q')) elem('search').value = cim.get('q');
+  if (Object.hasOwn(CSOPORT_NEVEK, cim.get('csoport'))) szuro.csoport = cim.get('csoport');
+  if (cim.get('marka')) szuro.markak.add(cim.get('marka'));
+  if (cim.get('kollekcio')) szuro.kollekcio = cim.get('kollekcio');
   frissit();
 });

@@ -531,6 +531,51 @@ Studio póló|Studio T-shirt|Studio T-Shirt|T-shirt Studio|Camiseta Studio
 Atelier kockás ing|Atelier check shirt|Atelier Karohemd|Chemise à carreaux Atelier|Camisa de cuadros Atelier
 North kockás ing|North check shirt|North Karohemd|Chemise à carreaux North|Camisa de cuadros North
 Studio rövid ujjú ing|Studio short-sleeve shirt|Studio Kurzarmhemd|Chemise à manches courtes Studio|Camisa de manga corta Studio
+Részletek|Details|Details|Détails|Detalles
+Illeszkedés|Fit|Passform|Coupe|Ajuste
+Passzos|Good fit|Passt gut|Bien ajusté|Bien ajustado
+Termékadatok|Product details|Produktdetails|Détails du produit|Detalles del producto
+Útvonal|Breadcrumb|Navigationspfad|Fil d’Ariane|Ruta de navegación
+Válassz méretet|Choose a size|Größe wählen|Choisis une taille|Elige una talla
+A te méreted|Your size|Deine Größe|Ta taille|Tu talla
+Méretek és ajánlatok|Sizes and offers|Größen und Angebote|Tailles et offres|Tallas y ofertas
+Panel elrejtése|Hide panel|Bereich ausblenden|Masquer le panneau|Ocultar el panel
+Panel megjelenítése|Show panel|Bereich einblenden|Afficher le panneau|Mostrar el panel
+Minta|Pattern|Muster|Motif|Estampado
+Cikkszám|Item number|Artikelnummer|Référence|Referencia
+Ugyanettől a márkától|From the same brand|Von derselben Marke|De la même marque|De la misma marca
+Hasonló darabok|Similar pieces|Ähnliche Teile|Pièces similaires|Prendas similares
+A méreteid|Your sizes|Deine Größen|Tes tailles|Tus tallas
+Ebben a ruhacsoportban még nem adtad meg a méreteidet.|You haven’t set your sizes for this group yet.|Für diese Gruppe hast du noch keine Größen angegeben.|Tu n’as pas encore indiqué tes tailles pour ce groupe.|Aún no has indicado tus tallas para este grupo.
+Méreteim megadása|Set my sizes|Meine Größen angeben|Indiquer mes tailles|Indicar mis tallas
+A próbababádon|On your mannequin|An deiner Figur|Sur ton mannequin|En tu maniquí
+A próbababád alkatához mérve. Az alkatot a profilodban vagy a Set Deck oldalon állíthatod.|Based on your mannequin’s body type. You can change it in your profile or on the Set Deck page.|Gemessen am Körperbau deiner Figur. Du kannst ihn im Profil oder auf der Set-Deck-Seite ändern.|D’après la silhouette de ton mannequin. Tu peux la modifier dans ton profil ou sur la page Set Deck.|Según la complexión de tu maniquí. Puedes cambiarla en tu perfil o en la página Set Deck.
+Ennél a méretezésnél nincs illeszkedési becslés.|There is no fit estimate for this sizing.|Für diese Größenangabe gibt es keine Passform-Schätzung.|Aucune estimation de coupe pour ce type de taille.|No hay estimación de ajuste para estas tallas.
+Figyeljük az árát és a készletét: szólunk, ha olcsóbb lesz, vagy ha újra kapható.|We keep an eye on its price and stock: we’ll tell you when it gets cheaper or is back in stock.|Wir behalten Preis und Bestand im Blick und melden uns, wenn es günstiger oder wieder verfügbar ist.|Nous surveillons son prix et son stock : nous te préviendrons s’il baisse ou revient en stock.|Vigilamos su precio y stock: te avisaremos si baja de precio o vuelve a estar disponible.
+Ha már megvan, a Set Deck próbababáján is felpróbálhatod a többi ruháddal.|If you already own it, try it on the Set Deck mannequin with your other clothes.|Wenn du es schon hast, probiere es an der Set-Deck-Figur mit deiner anderen Kleidung an.|Si tu l’as déjà, essaie-le sur le mannequin du Set Deck avec tes autres vêtements.|Si ya lo tienes, pruébalo en el maniquí de Set Deck con el resto de tu ropa.
+Előző méret|Previous size|Vorherige Größe|Taille précédente|Talla anterior
+Következő méret|Next size|Nächste Größe|Taille suivante|Talla siguiente
+Új|New|Neu|Neuf|Nuevo
+Ajánlatot teszek|Make an offer|Angebot machen|Faire une offre|Hacer una oferta
+Kiválaszt|Select|Auswählen|Choisir|Elegir
+Legmagasabb ajánlat|Highest offer|Höchstes Angebot|Offre la plus haute|Oferta más alta
+Utolsó eladás|Last sale|Letzter Verkauf|Dernière vente|Última venta
+Legjobb ár most|Best price now|Bester Preis jetzt|Meilleur prix actuel|Mejor precio ahora
+Mennyit adnál érte? (Ft)|How much would you pay? (Ft)|Wie viel würdest du zahlen? (Ft)|Combien paierais-tu ? (Ft)|¿Cuánto pagarías? (Ft)
+Ajánlat|Offer|Angebot|Offre|Oferta
+Ajánlat módosítása|Update offer|Angebot ändern|Modifier l’offre|Cambiar la oferta
+Az ajánlatod|Your offer|Dein Angebot|Ton offre|Tu oferta
+Visszavonás|Withdraw|Zurückziehen|Retirer|Retirar
+Szólunk, ha valamelyik bolt ennyiért vagy olcsóbban adja.|We’ll let you know when a shop sells it for this price or less.|Wir sagen dir Bescheid, wenn ein Shop es zu diesem Preis oder günstiger anbietet.|Nous te préviendrons dès qu’une boutique le propose à ce prix ou moins.|Te avisaremos cuando una tienda lo venda a este precio o menos.
+Az ajánlatod mentve. Szólunk, ha valamelyik bolt ennyiért adja.|Your offer is saved. We’ll let you know when a shop sells it for this price.|Dein Angebot ist gespeichert. Wir melden uns, wenn ein Shop es zu diesem Preis anbietet.|Ton offre est enregistrée. Nous te préviendrons quand une boutique le proposera à ce prix.|Tu oferta se ha guardado. Te avisaremos cuando una tienda lo venda a este precio.
+Az ajánlatod visszavonva.|Your offer has been withdrawn.|Dein Angebot wurde zurückgezogen.|Ton offre a été retirée.|Tu oferta se ha retirado.
+Ennyiért már most megveheted: válaszd az Új fülön.|You can already buy it for this price: pick it on the New tab.|Zu diesem Preis kannst du es schon jetzt kaufen: Wähle es im Tab „Neu“.|Tu peux déjà l’acheter à ce prix : choisis-le dans l’onglet Neuf.|Ya puedes comprarlo a este precio: elígelo en la pestaña Nuevo.
+Adj meg egy érvényes árat (egész forint).|Enter a valid price (whole forints).|Gib einen gültigen Preis ein (ganze Forint).|Saisis un prix valide (en forints entiers).|Introduce un precio válido (en forints enteros).
+Teljes kínálat|All products|Gesamtes Sortiment|Tout le catalogue|Todo el catálogo
+Javaslatok|Suggestions|Vorschläge|Suggestions|Sugerencias
+Márkák|Brands|Marken|Marques|Marcas
+Legutóbbi kereséseid|Your recent searches|Deine letzten Suchen|Tes recherches récentes|Tus búsquedas recientes
+Összes találat a boltban|All results in the shop|Alle Treffer im Shop|Tous les résultats de la boutique|Todos los resultados de la tienda
 `.split('\n')) {
   const cols = line.split('|');
   nyelviTabla.set(cols[0], cols);
@@ -687,6 +732,7 @@ const MINTAK = [
   [/^(.+) kedveli a\(z\) „(.+)” szettedet\.$/, '$1 likes your outfit “$2”.', '$1 gefällt dein Outfit „$2“.', '$1 aime ta tenue « $2 ».', 'A $1 le gusta tu conjunto «$2».'],
   [/^(.+) hozzászólt a\(z\) „(.+)” szettedhez: ([\s\S]*)$/, '$1 commented on your outfit “$2”: $3', '$1 hat dein Outfit „$2“ kommentiert: $3', '$1 a commenté ta tenue « $2 » : $3', '$1 comentó tu conjunto «$2»: $3'],
   [/^(.+) feljegyezte a mai szettjét – nézd meg és értékeld!$/, '$1 logged today’s outfit – take a look and rate it!', '$1 hat das heutige Outfit eingetragen – schau es dir an und bewerte es!', '$1 a noté sa tenue du jour – va la voir et la noter !', '$1 registró su conjunto de hoy: ¡míralo y valóralo!'],
+  [/^Teljesült az ajánlatod: (.+) \((.+)\) most (.+), te (.+)-ot ajánlottál\.$/, 'Your offer came through: $1 ($2) is now $3, you offered $4.', 'Dein Angebot hat geklappt: $1 ($2) kostet jetzt $3, du hast $4 geboten.', 'Ton offre est atteinte : $1 ($2) est à $3, tu avais proposé $4.', 'Tu oferta se ha cumplido: $1 ($2) ahora cuesta $3, ofreciste $4.'],
   [/^Csak (\d+) maradt$/, 'Only $1 left', 'Nur noch $1', 'Plus que $1', 'Solo quedan $1'],
   [/^Siess! Ebből a méretből csak (\d+) darab maradt\.$/, 'Hurry! Only $1 left in this size.', 'Schnell! Von dieser Größe sind nur noch $1 Stück da.', 'Vite ! Plus que $1 pièce(s) dans cette taille.', '¡Date prisa! Solo quedan $1 unidades de esta talla.']
 ];

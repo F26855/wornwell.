@@ -14,6 +14,9 @@ const MERET_CSOPORTOK = {
   fehernemu: { nev:'Fehérnemű és fürdőruha', tipusok:['Bra','Underwear bottom','Underwear Tights','Bikini top','Swimwear bottom','Swimsuit','Socks'] }
 };
 function meretCsoport(tipus) { return Object.keys(MERET_CSOPORTOK).find(k=>MERET_CSOPORTOK[k].tipusok.includes(tipus)) || ''; }
+// Egyszerű ruhacsoportok a bolt chipjeihez, a termékoldalhoz és a keresőhöz (a méretcsoportok mellé a kiegészítők).
+function ruhaCsoport(t) { return meretCsoport(t.Tipus) || 'kieg'; }
+const CSOPORT_NEVEK = { felso:'Felsők', also:'Nadrágok és szoknyák', ruha:'Ruhák és overálok', kabat:'Kabátok és zakók', cipo:'Cipők', fehernemu:'Fehérnemű és fürdőruha', kieg:'Kiegészítők' };
 function matchesSize(t) {
   const valasztott = meretek[meretCsoport(t.Tipus)];
   return !valasztott || !valasztott.length || valasztott.includes(t.Meret);

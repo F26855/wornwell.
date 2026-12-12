@@ -147,6 +147,7 @@ async function kijelentkezes() {
   await api('auth/logout', 'POST');
   kosarTorles();
   localStorage.removeItem('ww-fiok');
+  localStorage.removeItem(KERESES_KULCS);
   location.href = '/belepes.html';
 }
 try { fiokGomb(JSON.parse(localStorage.getItem('ww-fiok'))); } catch {}
@@ -265,45 +266,151 @@ addEventListener('storage', e => {
 });
 
 // ---- Fejléc: keresés ----
-// Oldalak, szettek, barátok és termékek egy helyen (Ctrl+K vagy /).
+// Oldalak, szettek, barátok és termékek egy helyen (Ctrl+K vagy /). Üres mezőnél javaslatok (teljes kínálat,
+// ruhacsoportok, márkák) és a legutóbbi kereséseid látszanak, gépeléskor a találatok csoportonként.
 const kereso = uj('dialog', undefined, 'kereso');
-const keresoMezo = uj('input'), keresoLista = uj('ul');
+const keresoBelso = uj('div', undefined, 'kereso-belso');
+const keresoFej = uj('div', undefined, 'kereso-fej');
+const keresoMezo = uj('input');
+const keresoZar = gomb('×', () => kereso.close());
+const keresoUres = uj('div', undefined, 'kereso-ures');
+const keresoLista = uj('ul', undefined, 'kereso-lista');
 keresoMezo.type = 'search';
 keresoMezo.autocomplete = 'off';
 keresoMezo.placeholder = 'Oldal, szett, barát vagy termék…';
 keresoMezo.setAttribute('aria-label', 'Keresés');
+keresoZar.className = 'icon-btn';
+keresoZar.setAttribute('aria-label', 'Bezárás');
 keresoLista.setAttribute('role', 'listbox');
-kereso.append(keresoMezo, keresoLista, uj('p', '↑ ↓ · Enter · Esc', 'kereso-tipp'));
+keresoFej.append(keresoMezo, keresoZar);
+keresoBelso.append(keresoFej, keresoUres, keresoLista, uj('p', '↑ ↓ · Enter · Esc', 'kereso-tipp'));
+kereso.append(keresoBelso);
 document.body.append(kereso);
 const OLDALAK = [['Ma', '/'], ['Naptár', '/naptar.html'], ['Szettjeim', '/szettek.html'], ['Set Deck', '/deck.html'], ['Barátok', '/baratok.html'], ['Hírfolyam', '/hirfolyam.html'], ['Bolt', '/bolt.html'], ['Kedvencek', '/kedvencek.html'], ['Profilom', '/profil.html'], ['Rendeléseim', '/profil.html#rendelesek']];
 let keresoAdat = null, talalatok = [], kijelolt = 0;
+
+// A legutóbbi keresések a böngészőben (legfeljebb 6, a legújabb elöl); kijelentkezéskor törlődnek.
+const KERESES_KULCS = 'ww-keresesek';
+function korabbiKeresesek() {
+  try {
+    const lista = JSON.parse(localStorage.getItem(KERESES_KULCS));
+    return Array.isArray(lista) ? lista.filter(x => typeof x === 'string') : [];
+  } catch {
+    return [];
+  }
+}
+function keresesMentes(szoveg) {
+  if (szoveg.length < 2) return;
+  const tobbi = korabbiKeresesek().filter(x => x.toLowerCase() !== szoveg.toLowerCase());
+  localStorage.setItem(KERESES_KULCS, JSON.stringify([szoveg, ...tobbi].slice(0, 6)));
+}
+function keresesTorles(szoveg) {
+  localStorage.setItem(KERESES_KULCS, JSON.stringify(korabbiKeresesek().filter(x => x !== szoveg)));
+}
+
+// Üres mező: javaslatok chipekben (a boltba visznek), alattuk a legutóbbi kereséseid, mindegyik törölhető.
+function keresoJavaslatok() {
+  const javaslatok = uj('div', undefined, 'chipek');
+  javaslatok.append(link(tr('Teljes kínálat'), '/bolt.html'));
+  for (const [kulcs, nev] of Object.entries(CSOPORT_NEVEK)) javaslatok.append(link(tr(nev), '/bolt.html?csoport=' + kulcs));
+  const elemek = [uj('h3', tr('Javaslatok')), javaslatok];
+  // A márkák a modelljeik száma szerint, amint a termékek betöltődtek.
+  const modellek = new Map();
+  for (const t of termekek) {
+    if (!t.Marka || !ajanlhato(t)) continue;
+    if (!modellek.has(t.Marka)) modellek.set(t.Marka, new Set());
+    modellek.get(t.Marka).add(modelKey(t));
+  }
+  if (modellek.size) {
+    const markak = uj('div', undefined, 'chipek');
+    const sorrend = [...modellek].sort((a, b) => b[1].size - a[1].size).slice(0, 8);
+    for (const [marka] of sorrend) markak.append(link(marka, '/bolt.html?marka=' + encodeURIComponent(marka)));
+    elemek.push(uj('h3', tr('Márkák')), markak);
+  }
+  const korabbiak = korabbiKeresesek();
+  if (korabbiak.length) {
+    const lista = uj('ul', undefined, 'kereso-elozmenyek');
+    for (const szoveg of korabbiak) {
+      // A keresésre kattintva újra lefut, a × törli a listából.
+      const ujra = gomb(szoveg, () => {
+        keresoMezo.value = szoveg;
+        kijelolt = 0;
+        keresoRajz();
+        keresoMezo.focus();
+      });
+      ujra.className = 'kereso-elozmeny';
+      const torol = gomb('×', () => {
+        keresesTorles(szoveg);
+        keresoRajz();
+        keresoMezo.focus();
+      });
+      torol.className = 'icon-btn';
+      torol.setAttribute('aria-label', tr('Törlés') + ': ' + szoveg);
+      const li = uj('li');
+      li.append(ujra, torol);
+      lista.append(li);
+    }
+    elemek.push(uj('h3', tr('Legutóbbi kereséseid')), lista);
+  }
+  return elemek;
+}
+
 function keresoRajz() {
-  const q = keresoMezo.value.trim().toLowerCase();
+  const szoveg = keresoMezo.value.trim();
+  const q = szoveg.toLowerCase();
+  // Üres mezőnél a javaslatok, gépeléskor a találatok látszanak.
+  keresoUres.hidden = Boolean(q);
+  keresoLista.hidden = !q;
+  talalatok = [];
+  keresoLista.replaceChildren();
+  if (!q) {
+    keresoUres.replaceChildren(...keresoJavaslatok());
+    return;
+  }
   const egyezik = (...mezok) => mezok.some(v => v && (String(v).toLowerCase().includes(q) || String(tr(v)).toLowerCase().includes(q)));
-  talalatok = OLDALAK.filter(([nev]) => !q || egyezik(nev)).map(([nev, href]) => ({ csoport: 'Oldalak', nev: tr(nev), href }));
-  if (q && keresoAdat) {
+  talalatok = OLDALAK.filter(([nev]) => egyezik(nev)).map(([nev, href]) => ({ csoport: 'Oldalak', nev: tr(nev), href }));
+  if (keresoAdat) {
     for (const s of keresoAdat.szettek) if (egyezik(s.Nev)) talalatok.push({ csoport: 'Szettjeim', nev: s.Nev, href: '/szettek.html?id=' + s.Kulcs });
     for (const b of keresoAdat.baratok) if (egyezik(b.nev)) talalatok.push({ csoport: 'Barátok', nev: b.nev, href: '/baratok.html?barat=' + b.id });
-    const latott = new Set();
-    for (const t of termekek) {
-      if (latott.size >= 8) break;
-      if (latott.has(modelKey(t)) || !ajanlhato(t) || !offersFor(t).length || !egyezik(t.Cim, t.Marka, t.Tipus)) continue;
-      latott.add(modelKey(t));
-      talalatok.push({ csoport: 'Bolt', nev: t.Cim, info: [t.Marka, tr(t.Tipus)].filter(Boolean).join(' · '), href: '/termek.html?id=' + t.TermekID, kep: t.Kep });
-    }
   }
+  // Termékek: modellenként egy, legfeljebb 8; utánuk egy sor a bolt összes találatához.
+  const latott = new Set();
+  for (const t of termekek) {
+    if (latott.size >= 8) break;
+    if (latott.has(modelKey(t)) || !ajanlhato(t) || !offersFor(t).length || !egyezik(t.Cim, t.Marka, t.Tipus)) continue;
+    latott.add(modelKey(t));
+    talalatok.push({ csoport: 'Bolt', nev: t.Cim, info: [t.Marka, tr(t.Tipus)].filter(Boolean).join(' · '), href: '/termek.html?id=' + t.TermekID, kep: t.Kep });
+  }
+  if (latott.size) talalatok.push({ csoport: 'Bolt', nev: tr('Összes találat a boltban') + ' →', href: '/bolt.html?q=' + encodeURIComponent(szoveg) });
   kijelolt = Math.min(kijelolt, Math.max(0, talalatok.length - 1));
-  keresoLista.replaceChildren();
   let csoport;
   talalatok.forEach((x, i) => {
-    if (x.csoport !== csoport) { csoport = x.csoport; keresoLista.append(uj('li', tr(csoport), 'kereso-csoport')); }
+    if (x.csoport !== csoport) {
+      csoport = x.csoport;
+      keresoLista.append(uj('li', tr(csoport), 'kereso-csoport'));
+    }
     const a = link('', x.href);
     a.id = 'talalat' + i;
     a.setAttribute('role', 'option');
-    if (x.kep) { const img = foto(x.kep, ''); img.loading = 'lazy'; img.onerror = () => img.remove(); a.append(img); }
+    if (x.kep) {
+      const img = foto(x.kep, '');
+      img.loading = 'lazy';
+      img.onerror = () => img.remove();
+      a.append(img);
+    }
     a.append(uj('span', x.nev));
     if (x.info) a.append(uj('small', x.info));
-    a.onmousemove = () => { if (kijelolt !== i) { kijelolt = i; keresoJelol(); } };
+    a.onmousemove = () => {
+      if (kijelolt !== i) {
+        kijelolt = i;
+        keresoJelol();
+      }
+    };
+    // A találatra kattintva a keresés a legutóbbiak közé kerül.
+    a.onclick = () => {
+      keresesMentes(szoveg);
+      kereso.close();
+    };
     const li = uj('li');
     li.append(a);
     keresoLista.append(li);
@@ -331,7 +438,10 @@ async function keresoNyit() {
   }
   if (kereso.open) keresoRajz();
 }
-keresoMezo.addEventListener('input', () => { kijelolt = 0; keresoRajz(); });
+keresoMezo.addEventListener('input', () => {
+  kijelolt = 0;
+  keresoRajz();
+});
 keresoMezo.addEventListener('keydown', e => {
   if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && talalatok.length) {
     e.preventDefault();
@@ -340,11 +450,14 @@ keresoMezo.addEventListener('keydown', e => {
   }
   if (e.key === 'Enter' && talalatok[kijelolt]) {
     e.preventDefault();
+    keresesMentes(keresoMezo.value.trim());
     kereso.close();
     location.href = talalatok[kijelolt].href;
   }
 });
-kereso.addEventListener('click', e => { if (e.target === kereso) kereso.close(); });
+kereso.addEventListener('click', e => {
+  if (e.target === kereso) kereso.close();
+});
 elem('keresoNyit').addEventListener('click', keresoNyit);
 document.addEventListener('keydown', e => {
   if ((e.key === 'k' && (e.ctrlKey || e.metaKey)) || (e.key === '/' && !e.target.closest('input,textarea,select,[contenteditable]'))) {
@@ -355,7 +468,7 @@ document.addEventListener('keydown', e => {
 
 // ---- Fejléc: értesítések ----
 // Harang a fejlécben, olvasatlan-számláló és lenyíló lista. Félpercenként frissül.
-const ERTESITES_IKON = { barat: '👋', uzenet: '💬', ertekeles: '★', rendeles: '📦', naplo: '📅', udv: '✨', kedvenc: '🏷️', kedveles: '♥', komment: '💬' };
+const ERTESITES_IKON = { barat: '👋', uzenet: '💬', ertekeles: '★', rendeles: '📦', naplo: '📅', udv: '✨', kedvenc: '🏷️', licit: '🤝', kedveles: '♥', komment: '💬' };
 const harang = elem('ertesitesNyit'), ertesitesPanel = elem('ertesitesPanel');
 let ertesitesek = { lista: [], olvasatlan: Number(sessionStorage.getItem('ww-olvasatlan')) || 0 };
 // Az olvasatlanok száma az előző oldalról azonnal látszik; a friss adat félpercenként jön.

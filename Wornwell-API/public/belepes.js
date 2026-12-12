@@ -8,8 +8,9 @@ const ujJelszo2 = elem('ujJelszo2');
 const vissza = new URLSearchParams(location.search).get('vissza') || '';
 const cel = /^\/(?![\/\\])/.test(vissza) ? vissza : '/';
 
-// Aki ide jut, az nincs belépve: a fejléc előző fiókja és számlálója törlődik.
+// Aki ide jut, az nincs belépve: a fejléc előző fiókja, számlálója és a legutóbbi keresései törlődnek.
 localStorage.removeItem('ww-fiok');
+localStorage.removeItem('ww-keresesek');
 sessionStorage.removeItem('ww-olvasatlan');
 document.documentElement.classList.remove('toltes');
 nyelvValaszto(elem('nyelvValaszto'));

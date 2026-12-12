@@ -1,9 +1,12 @@
-// Értesítések: barátjelölés, üzenet, értékelés, rendelés állapota, a ruhák érkezése és a kedvencek.
+// Értesítések: barátjelölés, üzenet, értékelés, rendelés állapota, a ruhák érkezése, a kedvencek és az árajánlatok.
 // Egy esemény a Kulcs alapján csak egyszer kerül be: az újabb ugyanolyan esemény (pl. újabb üzenet
 // ugyanattól a baráttól) a régit frissíti és újra olvasatlanná teszi, így a lista nem telik meg.
 const router = require('express').Router();
 const { sorok } = require('./adatbazis');
 const { hiba, belepve, ELERHETO_AJANLAT } = require('./seged');
+
+// Ár forintban az értesítések szövegéhez (pl. 12 990 Ft).
+const ft = n => Math.round(Number(n)).toLocaleString('hu-HU') + ' Ft';
 
 // csakEgyszer: a már meglévő értesítést nem frissíti (pl. az érkezést minden lekéréskor ellenőrizzük).
 async function ertesit(kinek, tipus, szoveg, link = '', kulcs = null, csakEgyszer = false) {
@@ -61,7 +64,6 @@ async function kedvencFigyeles(id) {
       COALESCE((SELECT MIN(a.Ar) FROM ww_ajanlat a WHERE a.TermekID = t.TermekID AND ${ELERHETO_AJANLAT}), t.AkciosAr, t.Ar) AS Ar
     FROM gardrob g JOIN termekek t ON t.TermekID = g.TermekID AND t.Aktiv = 1
     WHERE g.FelhasznaloID = ? AND g.Lista = 'kedvenc'`, [id]);
-  const ft = n => Math.round(Number(n)).toLocaleString('hu-HU') + ' Ft';
   for (const t of lista) {
     const ar = Number(t.Ar);
     const regiAr = t.RegiAr === null ? null : Number(t.RegiAr);
@@ -78,10 +80,25 @@ async function kedvencFigyeles(id) {
   }
 }
 
+// Árajánlatok (licitek): ha egy változat már annyiért vagy olcsóbban kapható (és van készleten), amennyit
+// ajánlottál, értesítünk, az ajánlatod pedig teljesül (töröljük), hogy ne jöjjön újra ugyanaz az értesítés.
+async function licitFigyeles(id) {
+  const lista = await sorok(`SELECT l.TermekID, l.Ar AS Licit, t.Cim, t.Meret,
+      (SELECT MIN(a.Ar) FROM ww_ajanlat a WHERE a.TermekID = t.TermekID AND ${ELERHETO_AJANLAT}) AS Ar
+    FROM ww_licit l JOIN termekek t ON t.TermekID = l.TermekID AND t.Aktiv = 1 AND t.Keszleten > 0
+    WHERE l.FelhasznaloID = ?`, [id]);
+  for (const l of lista) {
+    if (l.Ar === null || Number(l.Ar) > Number(l.Licit)) continue;
+    await ertesit(id, 'licit', `Teljesült az ajánlatod: ${l.Cim} (${l.Meret}) most ${ft(l.Ar)}, te ${ft(l.Licit)}-ot ajánlottál.`, '/termek.html?id=' + l.TermekID, 'licit:' + l.TermekID);
+    await sorok('DELETE FROM ww_licit WHERE FelhasznaloID = ? AND TermekID = ?', [id, l.TermekID]);
+  }
+}
+
 router.get('/api/ertesitesek', belepve, async (req, res) => {
   const id = req.session.user.id;
   try {
     await kedvencFigyeles(id);
+    await licitFigyeles(id);
     await erkezesek(id);
     await napiSzett(id);
   } catch (err) {

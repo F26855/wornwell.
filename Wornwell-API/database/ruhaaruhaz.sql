@@ -214,6 +214,19 @@ CREATE TABLE IF NOT EXISTS ww_ertesites (
   FOREIGN KEY (FelhasznaloID) REFERENCES felhasznalok(FelhasznaloID) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
+-- Árajánlatok (licitek): mennyit adna a vásárló egy változatért (egy szín, egy méret). Ha egy bolt ennyiért
+-- vagy olcsóbban kínálja (és van készleten), értesítést kap, az ajánlata pedig teljesül, és törlődik.
+CREATE TABLE IF NOT EXISTS ww_licit (
+  FelhasznaloID int(11) NOT NULL,
+  TermekID int(11) NOT NULL,
+  Ar decimal(10,2) NOT NULL,
+  Datum timestamp NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (FelhasznaloID, TermekID),
+  KEY (TermekID, Ar),
+  FOREIGN KEY (FelhasznaloID) REFERENCES felhasznalok(FelhasznaloID) ON DELETE CASCADE,
+  FOREIGN KEY (TermekID) REFERENCES termekek(TermekID)
+) ENGINE=InnoDB;
+
 -- Mintaadatok: kategóriák és az első termékek.
 INSERT INTO kategoriak (Nev) SELECT 'Ingek' WHERE NOT EXISTS (SELECT 1 FROM kategoriak WHERE Nev='Ingek');
 INSERT INTO kategoriak (Nev) SELECT 'Cipők' WHERE NOT EXISTS (SELECT 1 FROM kategoriak WHERE Nev='Cipők');

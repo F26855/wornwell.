@@ -135,3 +135,5 @@ na pali egyszerüsítsd ezt a szart mert meg kell tanulnunk ugyhogy ja,ahogy vé
 te nekem felelsz ugyhogy dolgozz amig csak tudsz, minden promptot is rakj bele a txt file ba
 
 csináld meg a UI-t sokkal cleanebre, legyen olyan apple UI liquid glass type, kerekítéseket is rakj bele meg kis effekteket
+
+azt akarom hogy amikor rányomsz egy termékre akkor igy nézzen ki, search bar is ilyen féle, ha végeztél adjál innetől mindig egy parancs sort amivel megtudom nézni [+5 kép: egy sneakerbolt termékoldala, méretválasztója, ajánlattétele, használt kínálata és keresője]

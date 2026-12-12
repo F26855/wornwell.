@@ -36,16 +36,16 @@ Node.js 22 vagy újabb kell. Az adatbázist nem kell kézzel importálni: a szer
 | Barátok | Barátjelölés felhasználónévvel, üzenetek, szett megosztása. |
 | Hírfolyam | A barátok szettjei, kedvelés, hozzászólás. |
 | Bolt, Kedvencek | A kínálat szűrőkkel. A csillag kedvencnek jelöl, az „Ez megvan nekem” saját ruhának. |
-| Termékoldal | Szín és méret, a webshopok ajánlatai, „Teljes szett” ajánló, értékelések. |
+| Termékoldal | Nagy kép a színekkel, méretek a legjobb árral, panel (részletek, illeszkedés, értékelések, mentés). Egy méretre kattintva a méretlap: a webshopok ajánlatai és árajánlat („Ajánlatot teszek”). Alatta „Teljes szett” ajánló. |
 | Fizetés | Kupon (WELCOME10, WORNWELL15) és szimulált fizetés, valódi terhelés nélkül. |
 | Profil | Profilkép, méretek, nyelv és téma, adatok, jelszócsere, rendelések. |
 | Rendszerkezelés (`/private/admin/`) | Csak adminoknak: felhasználók, rendelések állapota, webshopajánlatok, termékek. |
 
 A felület öt nyelven érhető el (magyar, angol, német, francia, spanyol), világos és sötét témával. A választott nyelv frissítés után is megmarad.
 
-## Adatbázis (14 tábla)
+## Adatbázis (15 tábla)
 
-`felhasznalok`, `kategoriak`, `termekek`, `ww_ajanlat`, `kuponok`, `rendelesek`, `rendelestetelek`, `gardrob`, `ww_szettek`, `ww_szavazat`, `ertekelesek`, `ww_barat`, `ww_uzenet`, `ww_ertesites`
+`felhasznalok`, `kategoriak`, `termekek`, `ww_ajanlat`, `kuponok`, `rendelesek`, `rendelestetelek`, `gardrob`, `ww_szettek`, `ww_szavazat`, `ertekelesek`, `ww_barat`, `ww_uzenet`, `ww_ertesites`, `ww_licit`
 
 A mezők leírása, a korábbi tervek és a felhasználói útmutató a `Trió Dokumentáció.docx` fájlban van.
 
@@ -63,5 +63,6 @@ A mezők leírása, a korábbi tervek és a felhasználói útmutató a `Trió D
 ## Jó tudni
 
 - Az árak, a készletek és a webshopok adatai mintaadatok. A fizetés szimulált, valódi terhelés nincs.
+- Árajánlat: ha egy bolt annyiért vagy olcsóbban adja a terméket (és van készleten), amennyit ajánlottál, értesítést kapsz, és az ajánlatod teljesül.
 - A rendelés állapota magától lép: Feldolgozás alatt, 1 perc múlva Szállítás alatt, újabb 2 perc múlva Kézbesítve.
 - A belépések a szerver memóriájában vannak, ezért a szerver újraindítása után újra be kell lépni.
