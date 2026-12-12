@@ -133,3 +133,5 @@ resume
 na pali egyszerüsítsd ezt a szart mert meg kell tanulnunk ugyhogy ja,ahogy végeztél nyomd fel gitre aztán munka van tovább én megyek el amig nem vok addig mindent használj el és fejlesztéseket nyomj a GOAT.COM oldalt nézd át hogy hogyan néz ki most az lenne a cél hogy olyan clean letisztult oldal legyen
 
 te nekem felelsz ugyhogy dolgozz amig csak tudsz, minden promptot is rakj bele a txt file ba
+
+csináld meg a UI-t sokkal cleanebre, legyen olyan apple UI liquid glass type, kerekítéseket is rakj bele meg kis effekteket
