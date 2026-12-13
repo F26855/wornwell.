@@ -33,8 +33,8 @@ router.post('/api/szettek', belepve, async (req, res) => {
   for (const d of darabok) {
     const t = d && ruhak.find(r => r.TermekID === d.id);
     if (!t || !HELYEK.includes(d.hely) || mentett.some(m => m.hely === d.hely)) hiba(400, 'Érvénytelen ruhadarab.');
-    const [ajanlat] = await sorok('SELECT Ar FROM ww_ajanlat WHERE TermekID = ? ORDER BY Minta, Ar, Bolt LIMIT 1', [t.TermekID]);
-    mentett.push({ ...darab(t, d.hely), ar: Number(ajanlat?.Ar ?? t.AkciosAr ?? t.Ar) });
+    // A darab a mostani eladási árával kerül a szettbe (akciós ár, ha van).
+    mentett.push({ ...darab(t, d.hely), ar: Number(t.AkciosAr ?? t.Ar) });
   }
   const kulcs = crypto.randomBytes(16).toString('hex');
   await sorok('INSERT INTO ww_szettek (Tulaj, Nev, Kulcs, Darabok) VALUES (?, ?, ?, ?)', [req.session.user.id, nev.trim(), kulcs, JSON.stringify(mentett)]);

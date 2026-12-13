@@ -3,7 +3,7 @@
 // ugyanattól a baráttól) a régit frissíti és újra olvasatlanná teszi, így a lista nem telik meg.
 const router = require('express').Router();
 const { sorok } = require('./adatbazis');
-const { hiba, belepve, ELERHETO_AJANLAT } = require('./seged');
+const { hiba, belepve } = require('./seged');
 
 // Ár forintban az értesítések szövegéhez (pl. 12 990 Ft).
 const ft = n => Math.round(Number(n)).toLocaleString('hu-HU') + ' Ft';
@@ -59,9 +59,10 @@ async function napiSzett(id) {
 
 // Kedvencek figyelése: az utoljára látott árhoz és készlethez hasonlítunk. Az első alkalommal csak
 // megjegyezzük az állapotot; ha később olcsóbb lett vagy újra készleten van, értesítést küldünk.
+// Az ár az eladási ár: az akciós ár, ha van, különben a rendes ár.
 async function kedvencFigyeles(id) {
   const lista = await sorok(`SELECT t.TermekID, t.Cim, t.Meret, t.Keszleten, g.Ar AS RegiAr, g.Keszleten AS RegiKeszlet,
-      COALESCE((SELECT MIN(a.Ar) FROM ww_ajanlat a WHERE a.TermekID = t.TermekID AND ${ELERHETO_AJANLAT}), t.AkciosAr, t.Ar) AS Ar
+      COALESCE(t.AkciosAr, t.Ar) AS Ar
     FROM gardrob g JOIN termekek t ON t.TermekID = g.TermekID AND t.Aktiv = 1
     WHERE g.FelhasznaloID = ? AND g.Lista = 'kedvenc'`, [id]);
   for (const t of lista) {
@@ -83,12 +84,10 @@ async function kedvencFigyeles(id) {
 // Árajánlatok (licitek): ha egy változat már annyiért vagy olcsóbban kapható (és van készleten), amennyit
 // ajánlottál, értesítünk, az ajánlatod pedig teljesül (töröljük), hogy ne jöjjön újra ugyanaz az értesítés.
 async function licitFigyeles(id) {
-  const lista = await sorok(`SELECT l.TermekID, l.Ar AS Licit, t.Cim, t.Meret,
-      (SELECT MIN(a.Ar) FROM ww_ajanlat a WHERE a.TermekID = t.TermekID AND ${ELERHETO_AJANLAT}) AS Ar
+  const lista = await sorok(`SELECT l.TermekID, l.Ar AS Licit, t.Cim, t.Meret, COALESCE(t.AkciosAr, t.Ar) AS Ar
     FROM ww_licit l JOIN termekek t ON t.TermekID = l.TermekID AND t.Aktiv = 1 AND t.Keszleten > 0
-    WHERE l.FelhasznaloID = ?`, [id]);
+    WHERE l.FelhasznaloID = ? AND COALESCE(t.AkciosAr, t.Ar) <= l.Ar`, [id]);
   for (const l of lista) {
-    if (l.Ar === null || Number(l.Ar) > Number(l.Licit)) continue;
     await ertesit(id, 'licit', `Teljesült az ajánlatod: ${l.Cim} (${l.Meret}) most ${ft(l.Ar)}, te ${ft(l.Licit)}-ot ajánlottál.`, '/termek.html?id=' + l.TermekID, 'licit:' + l.TermekID);
     await sorok('DELETE FROM ww_licit WHERE FelhasznaloID = ? AND TermekID = ?', [id, l.TermekID]);
   }

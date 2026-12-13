@@ -17,7 +17,7 @@ const LAPOK = [
   ['kollekcio', 'Kollekció', t => t.StilusCsoport, 'kollekciok']
 ];
 const BETUMERETEK = ['XS', 'S', 'M', 'L', 'XL', 'XXL'];
-let limit = 24, alapTermekek = [], fav = new Set(), shop = '', szamlalok = new Map(), nemSzamok = {};
+let limit = 24, alapTermekek = [], fav = new Set(), szamlalok = new Map(), nemSzamok = {};
 
 // Egy változat melyik szűrőn akad fenn (a kihagyott lap nélkül). Az üres lista azt jelenti: minden szűrőnek megfelel.
 function fennakad(t) {
@@ -28,7 +28,7 @@ function fennakad(t) {
   if (szuro.markak.size && !szuro.markak.has(t.Marka)) hibak.push('marka');
   if (szuro.tipusok.size && !szuro.tipusok.has(t.Tipus)) hibak.push('tipus');
   if (szuro.kollekciok.size && !szuro.kollekciok.has(t.StilusCsoport)) hibak.push('kollekcio');
-  const ar = Number(offerFor(t, shop).Ar);
+  const ar = eladasiAr(t);
   if ((szuro.min && ar < Number(szuro.min)) || (szuro.max && ar > Number(szuro.max))) hibak.push('ar');
   // Ezek nem lapok, hanem mindig érvényes feltételek.
   if (szuro.sajatMeret && !matchesSize(t)) hibak.push('*');
@@ -48,9 +48,9 @@ function kartya(csalad, elso) {
   const a = link('', ''), kep = uj('div', undefined, 'kartya-kep'), ar = uj('p'), dots = uj('div', undefined, 'dots');
   const csillagHely = uj('span');
   function mutat() {
-    a.href = '/termek.html?id=' + most.TermekID + (shop ? '&shop=' + encodeURIComponent(shop) : '');
+    a.href = '/termek.html?id=' + most.TermekID;
     kep.replaceChildren(safeImage(most));
-    ar.textContent = forint(offerFor(most, shop).Ar);
+    ar.textContent = forint(eladasiAr(most));
     const jel = keszletJel(most);
     if (jel) kep.append(jel);
     c.classList.toggle('elfogyott', most.Keszleten < 1);
@@ -111,7 +111,7 @@ function szamol() {
 function nemSzamolas() {
   const latott = { noi: new Set(), ferfi: new Set(), mind: new Set() };
   for (const t of termekek) {
-    if (!offerFor(t, shop) || fennakad(t).length) continue;
+    if (fennakad(t).length) continue;
     for (const nem in latott) if (nemhezIllik(t, nem)) latott[nem].add(modelKey(t));
   }
   return { noi: latott.noi.size, ferfi: latott.ferfi.size, mind: latott.mind.size };
@@ -122,7 +122,7 @@ function kirajzol() {
   cards.replaceChildren();
   const groups = szamol();
   for (const g of groups) {
-    g.egyezo.sort((a, b) => (b.Keszleten > 0) - (a.Keszleten > 0) || offerFor(a, shop).Ar - offerFor(b, shop).Ar);
+    g.egyezo.sort((a, b) => (b.Keszleten > 0) - (a.Keszleten > 0) || eladasiAr(a) - eladasiAr(b));
     g.elso = g.egyezo.find(v => fav.has(v.TermekID)) || g.egyezo[0];
   }
   rendez(groups, elem('sort').value);
@@ -162,7 +162,7 @@ function kirajzol() {
 
 // Rendezés: kiemelt (a sokszínű modellek elöl), ár vagy név szerint.
 function rendez(groups, mod) {
-  const ar = g => Number(offerFor(g.elso, shop).Ar), nev = g => g.elso.Cim || '';
+  const ar = g => eladasiAr(g.elso), nev = g => g.elso.Cim || '';
   const abc = (a, b) => nev(a).localeCompare(nev(b), document.documentElement.lang || 'hu', { sensitivity: 'base', numeric: true });
   const szinSzam = g => Math.min(5, new Set(g.csalad.map(v => v.Szin)).size);
   switch (mod) {
@@ -304,7 +304,7 @@ function lapTartalom(lap) {
       return lista.length ? [racs] : [];
     }
     case 'ar': {
-      const arak = alapTermekek.map(t => Number(offerFor(t, shop).Ar)).filter(Boolean);
+      const arak = alapTermekek.map(eladasiAr).filter(Boolean);
       const sor = uj('div', undefined, 'ar-sor');
       const mezo = (kulcs, cimke, hely) => {
         const l = uj('label');
@@ -401,7 +401,6 @@ function aktivRajz() {
 // A címsor a szűrőket is tárolja, így a nézet megosztható, és a visszalépés is ugyanide hoz.
 function cimFrissites() {
   const p = new URLSearchParams();
-  if (shop) p.set('shop', shop);
   if (!kedvencek) p.set('nem', szuro.nem);
   if (szuro.q) p.set('q', szuro.q);
   if (szuro.csoport) p.set('csoport', szuro.csoport);
@@ -414,7 +413,7 @@ function cimFrissites() {
 
 // Ami az oldalon egyáltalán látszhat: a boltban a választott nem kínálata, a kedvenceknél a kedvencek.
 function alapLista() {
-  alapTermekek = termekek.filter(t => offerFor(t, shop) && (kedvencek ? fav.has(t.TermekID) : nemhezIllik(t, szuro.nem)));
+  alapTermekek = termekek.filter(t => kedvencek ? fav.has(t.TermekID) : nemhezIllik(t, szuro.nem));
 }
 
 function frissit() {
@@ -437,8 +436,6 @@ oldal(async () => {
   elem('sort').disabled = true;
   try { await adatok(); } finally { elem('sort').disabled = false; }
   fav = new Set(listaim.filter(x => x.Lista === 'kedvenc').map(x => x.TermekID));
-  shop = shopPage();
-  if (shop) elem('cim').textContent = shop;
   // Indítás a címből: nem, keresés, ruhacsoport, kategória, méret, szín, márka, típus, kollekció, ár.
   const cim = new URLSearchParams(location.search);
   szuro.nem = BOLT_NEMEK.some(([k]) => k === cim.get('nem')) ? cim.get('nem') : boltNeme();

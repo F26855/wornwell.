@@ -1,7 +1,5 @@
 let meretek = {};
-let offersById = new Map();
 const modelKey = t => t.Stilus || (t.Marka || '') + '|' + t.Cim;
-function offersFor(t) { return offersById.get(t.TermekID) || []; }
 function variantsOf(t) { return termekek.filter(v=>modelKey(v)===modelKey(t)); }
 
 // Méretek ruhacsoportonként: elég egyszer megadni, pl. „Nadrágok és szoknyák: M, L”.
@@ -165,16 +163,6 @@ function swatch(name) {
   if(/multicolor|többszín/i.test(name))dot.classList.add('tobbszinu'); // szivárványos pötty, a nyelvtől függetlenül
   dot.title=tr(name);dot.setAttribute('aria-label',tr(name));return dot;
 }
-function badge(a) {
-  const b=uj('span',a.Jel || a.Bolt.slice(0,2).toUpperCase(),'seller-badge');
-  const hue=[...a.Bolt].reduce((n,c)=>n+c.charCodeAt(0),0)%360;
-  b.style.setProperty('--badge-hue',String(hue));return b;
-}
-function sellerLink(a) {
-  const x=link('', '/bolt.html?shop='+encodeURIComponent(a.Bolt));
-  x.className='seller-link';x.append(badge(a),uj('strong',a.Bolt));return x;
-}
-function delivery(a){return a.Nap?tr('Várható szállítás')+' · '+a.Nap+' '+tr('nap'):tr('Egyeztetés a bolttal');}
 // Termékkép. Amíg töltődik, a helyén csillogó váz látszik (a „toltodik” osztály, style.css: Apró mozgások),
 // utána a kép elmosódva érkezik és kiélesedik. A gyorsítótárból jövő kép rögtön, mozgás nélkül jelenik meg.
 function safeImage(t) {
@@ -200,14 +188,12 @@ function keszletJel(t) {
   if (t.Keszleten <= KEVES_KESZLET) return uj('span', tr('Csak '+t.Keszleten+' maradt'), 'keszlet-jel keves');
   return null;
 }
-function offerFor(t,shop) { const offers=offersFor(t);return shop?offers.find(a=>a.Bolt===shop):offers[0]; }
-function addLine(t,offer,cart=kosar){
-  if(!offer)throw new Error(tr('Az ajánlat már nem elérhető.'));
-  const count=cart.filter(x=>x.id===t.TermekID).reduce((n,x)=>n+x.db,0);
-  if(count>=Math.min(t.Keszleten,99))throw new Error(tr('Nincs több készleten.'));
-  const existing=cart.find(x=>x.id===t.TermekID && (x.bolt||ajanlat(t).Bolt)===offer.Bolt);
-  if(existing){existing.bolt=offer.Bolt;existing.db++;}
-  else cart.push({id:t.TermekID,db:1,bolt:offer.Bolt});
+// Egy darab a kosárba: termékenként egy sor, a darabszám legfeljebb a készlet (és 99).
+function addLine(t, cart = kosar) {
+  const sor = cart.find(x => x.id === t.TermekID);
+  const db = sor ? sor.db : 0;
+  if (db >= Math.min(t.Keszleten, 99)) throw new Error(tr('Nincs több készleten.'));
+  if (sor) sor.db++;
+  else cart.push({ id: t.TermekID, db: 1 });
 }
-function shopPage(){return new URLSearchParams(location.search).get('shop')||'';}
 

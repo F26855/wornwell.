@@ -17,7 +17,6 @@ Profilkép feltöltése|Upload photo|Foto hochladen|Importer une photo|Subir fot
 Bejelentkezés|Sign in|Anmeldung|Connexion|Inicio de sesión
 Belépek|Sign in|Anmelden|Se connecter|Entrar
 Húzz egy ruhát a próbababára, vagy kattints a képére. A felöltött darabra kattintva leveheted.|Drag a garment onto the mannequin or tap its picture. Tap a worn piece to remove it.|Ziehe Kleidung auf die Figur oder tippe auf ihr Bild. Tippe auf ein getragenes Teil, um es auszuziehen.|Glissez un vêtement sur le mannequin ou touchez sa photo. Touchez une pièce portée pour la retirer.|Arrastra una prenda al maniquí o toca su foto. Toca una prenda puesta para quitarla.
-Hasonlítsd össze a boltok árait, majd próbáld össze a saját ruháidat a Set Deck próbababáján.|Compare prices, then try your own clothes on the Set Deck mannequin.|Vergleiche Preise und probiere deine Kleidung auf der Set-Deck-Figur an.|Comparez les prix et essayez vos vêtements sur le mannequin Set Deck.|Compara precios y prueba tu ropa en el maniquí de Set Deck.
 Összeállítom a szettem|Create my outfit|Mein Outfit erstellen|Créer ma tenue|Crear mi conjunto
 Munkára, hétvégére és esti programokra.|For work, weekends and evenings.|Für Arbeit, Wochenende und Abend.|Pour le travail, le week-end et les soirées.|Para el trabajo, el fin de semana y la noche.
 Mai összeállítás|Today's outfit|Heutiges Outfit|Tenue du jour|Conjunto de hoy
@@ -27,7 +26,6 @@ Gardróbom →|My wardrobe →|Meine Garderobe →|Ma garde-robe →|Mi armario 
 Felhasználók|Users|Benutzer|Utilisateurs|Usuarios
 Név vagy e-mail-cím|Name or email|Name oder E-Mail|Nom ou e-mail|Nombre o correo
 Beérkezett rendelések|Incoming orders|Eingegangene Bestellungen|Commandes reçues|Pedidos recibidos
-Webshopajánlat|Shop offer|Händlerangebot|Offre de boutique|Oferta de tienda
 Termék|Product|Produkt|Produit|Producto
 Webshop neve|Shop name|Shopname|Nom de la boutique|Nombre de tienda
 Aktuális ár (Ft)|Current price (Ft)|Aktueller Preis (Ft)|Prix actuel (Ft)|Precio actual (Ft)
@@ -58,7 +56,6 @@ Hibás e-mail-cím vagy jelszó.|Incorrect email or password.|E-Mail oder Passwo
 Hibás jelenlegi jelszó.|Incorrect current password.|Aktuelles Passwort falsch.|Mot de passe actuel incorrect.|Contraseña actual incorrecta.
 Jelszó módosítva.|Password updated.|Passwort geändert.|Mot de passe modifié.|Contraseña actualizada.
 Ez a név vagy e-mail-cím már foglalt.|Name or email already in use.|Name oder E-Mail bereits vergeben.|Nom ou e-mail déjà utilisé.|El nombre o correo ya está en uso.
-Az ajánlat már nem elérhető.|Offer no longer available.|Angebot nicht mehr verfügbar.|Offre indisponible.|Oferta no disponible.
 Az ajánlat változott. Nyisd meg újra a kosarat.|The offer changed. Reopen your cart.|Das Angebot hat sich geändert. Öffne den Warenkorb erneut.|L’offre a changé. Rouvrez votre panier.|La oferta cambió. Vuelve a abrir la cesta.
 Megváltozott a készlet.|Stock has changed.|Der Bestand hat sich geändert.|Le stock a changé.|Han cambiado las existencias.
 Érvénytelen méret.|Invalid size.|Ungültige Größe.|Taille incorrecte.|Talla no válida.
@@ -105,10 +102,8 @@ Mindegyik|All|Alle|Tous|Todos
 Nincs találat.|No results.|Keine Treffer.|Aucun résultat.|Sin resultados.
 További termékek|More products|Mehr Produkte|Plus de produits|Más productos
 Bolti ajánlatok|Shop offers|Händlerangebote|Offres des boutiques|Ofertas de tiendas
-Mintaajánlat|Sample offer|Beispielangebot|Offre fictive|Oferta de ejemplo
 Várható szállítás|Estimated delivery|Voraussichtliche Lieferung|Livraison prévue|Entrega estimada
 nap|days|Tage|jours|días
-Egyeztetés a bolttal|Contact the shop|Beim Händler erfragen|Contacter la boutique|Consultar con la tienda
 Kosárba|Add to cart|In den Warenkorb|Ajouter au panier|Añadir a la cesta
 Ez megvan nekem|I own this|Das besitze ich|Je possède cet article|Tengo esta prenda
 ✓ Saját ruhám|✓ Owned|✓ In meinem Besitz|✓ Dans ma garde-robe|✓ En mi armario
@@ -293,14 +288,8 @@ Nadrágok|Trousers|Hosen|Pantalons|Pantalones
 Ruhák|Dresses|Kleider|Robes|Vestidos
 Kabátok|Coats|Mäntel|Manteaux|Abrigos
 Engedd el a babán|Drop it on the mannequin|Auf der Figur loslassen|Lâche-le sur le mannequin|Suéltalo en el maniquí
-bolt kínálja|shops offer it|Shops bieten es an|boutiques le proposent|tiendas lo ofrecen
-Jelenleg nincs ajánlat.|No offers right now.|Derzeit keine Angebote.|Aucune offre pour le moment.|No hay ofertas ahora.
-Legolcsóbb|Cheapest|Am günstigsten|Le moins cher|Más barato
-Leggyorsabb|Fastest|Am schnellsten|Le plus rapide|Más rápido
-Legjobb értékelés|Top rated|Am besten bewertet|Mieux noté|Mejor valorado
 Még nincs rendelésed.|No orders yet.|Noch keine Bestellungen.|Aucune commande.|Aún no hay pedidos.
 A fizetési szolgáltató jelenleg nem elérhető.|Payment provider unavailable.|Zahlungsdienst nicht erreichbar.|Service de paiement indisponible.|Servicio de pago no disponible.
-Mintaajánlat csak tesztfizetéssel használható.|Sample offers support test payments only.|Beispielangebote erlauben nur Testzahlungen.|Les offres fictives nécessitent un paiement test.|Las ofertas de ejemplo solo admiten pagos de prueba.
 Sikeres fizetés. A rendelésedet rögzítettük.|Payment received. Your order is confirmed.|Zahlung erhalten. Bestellung bestätigt.|Paiement reçu. Commande enregistrée.|Pago recibido. Pedido confirmado.
 Fizetésre vár|Awaiting payment|Zahlung ausstehend|En attente de paiement|Pago pendiente
 Tovább a kártyás fizetéshez|Pay by card|Mit Karte bezahlen|Payer par carte|Pagar con tarjeta
@@ -364,7 +353,6 @@ Nem található|Not found|Nicht gefunden|Introuvable|No encontrado
 Az oldal nem található|Page not found|Seite nicht gefunden|Page introuvable|Página no encontrada
 Ez az oldal nem létezik, vagy elköltözött.|This page doesn’t exist or has moved.|Diese Seite existiert nicht oder wurde verschoben.|Cette page n’existe pas ou a été déplacée.|Esta página no existe o se ha movido.
 Vissza a főoldalra|Back to the home page|Zurück zur Startseite|Retour à l’accueil|Volver al inicio
-Webshop|Online shop|Onlineshop|Boutique en ligne|Tienda online
 Rendelés állapota|Order status|Bestellstatus|Statut de la commande|Estado del pedido
 Állapot mentve.|Status saved.|Status gespeichert.|Statut enregistré.|Estado guardado.
 Még nincs beérkezett rendelés.|No orders yet.|Noch keine Bestellungen.|Aucune commande pour l’instant.|Aún no hay pedidos.
@@ -373,7 +361,6 @@ Termék mentve.|Product saved.|Produkt gespeichert.|Produit enregistré.|Product
 Leveszed a kiválasztott terméket a kínálatból?|Remove the selected product from the range?|Das ausgewählte Produkt aus dem Sortiment nehmen?|Retirer le produit sélectionné de l’offre ?|¿Retirar el producto seleccionado del catálogo?
 Termék levéve.|Product removed.|Produkt entfernt.|Produit retiré.|Producto retirado.
 Vásárló|Customer|Kunde|Client|Cliente
-Webshopajánlat mentve.|Shop offer saved.|Shop-Angebot gespeichert.|Offre de boutique enregistrée.|Oferta de tienda guardada.
 Jelszó megjelenítése|Show password|Passwort anzeigen|Afficher le mot de passe|Mostrar contraseña
 Jelszó elrejtése|Hide password|Passwort verbergen|Masquer le mot de passe|Ocultar contraseña
 A két jelszó nem egyezik.|The two passwords don’t match.|Die beiden Passwörter stimmen nicht überein.|Les deux mots de passe ne correspondent pas.|Las dos contraseñas no coinciden.
@@ -427,8 +414,8 @@ Set Deck próbababa|Set Deck mannequin|Set-Deck-Puppe|Mannequin Set Deck|Maniqu�
 Húzd a ruháidat a próbababára, és mentsd el a kedvenc szettjeidet.|Drag your clothes onto the mannequin and save your favourite outfits.|Zieh deine Kleidung auf die Puppe und speichere deine Lieblingsoutfits.|Fais glisser tes vêtements sur le mannequin et enregistre tes tenues préférées.|Arrastra tu ropa al maniquí y guarda tus conjuntos favoritos.
 Barátok és hírfolyam|Friends and feed|Freunde und Feed|Amis et fil d’actualité|Amigos y novedades
 Nézd meg, mit hordanak a barátaid, és értékeld a szettjeiket.|See what your friends wear and rate their outfits.|Sieh dir an, was deine Freunde tragen, und bewerte ihre Outfits.|Regarde ce que portent tes amis et note leurs tenues.|Mira lo que llevan tus amigos y valora sus conjuntos.
-Bolt több ajánlattal|A shop with several offers|Shop mit mehreren Angeboten|Une boutique aux offres multiples|Tienda con varias ofertas
-Ha valami hiányzik, a legjobb bolti ajánlatból választhatsz.|If something is missing, you can pick the best shop offer.|Wenn etwas fehlt, wählst du das beste Shop-Angebot.|S’il te manque quelque chose, choisis la meilleure offre.|Si te falta algo, puedes elegir la mejor oferta.
+Vásárlás és ajánlat|Buy or make an offer|Kaufen oder Angebot machen|Acheter ou faire une offre|Comprar o hacer una oferta
+Ha valami hiányzik, megveheted, vagy ajánlatot tehetsz rá. Szólunk, ha annyiért a tiéd lehet.|If something is missing, buy it or make an offer. We’ll let you know when it can be yours for that price.|Wenn etwas fehlt, kauf es oder mach ein Angebot. Wir sagen dir Bescheid, sobald es zu diesem Preis dir gehören kann.|S’il te manque quelque chose, achète-le ou fais une offre. On te prévient quand il peut être à toi à ce prix.|Si te falta algo, cómpralo o haz una oferta. Te avisaremos cuando pueda ser tuyo a ese precio.
 Fiók|Account|Konto|Compte|Cuenta
 Regisztráció|Sign up|Registrieren|Inscription|Registro
 Szabályzat|Rules|Regeln|Règlement|Normas
@@ -450,7 +437,7 @@ Hatályos: 2026. december 10. A Wornwell iskolai projekt: a fizetés szimulált,
 A Wornwell egy iskolai projektként működő online gardrób- és divatbolt-alkalmazás. Az oldal használatával elfogadod ezeket a feltételeket.|Wornwell is an online wardrobe and fashion shop app run as a school project. By using the site you accept these terms.|Wornwell ist eine Online-Kleiderschrank- und Modeshop-App, die als Schulprojekt betrieben wird. Mit der Nutzung der Seite akzeptierst du diese Bedingungen.|Wornwell est une application de garde-robe et de boutique de mode en ligne réalisée dans le cadre d’un projet scolaire. En utilisant le site, tu acceptes ces conditions.|Wornwell es una aplicación de armario y tienda de moda en línea creada como proyecto escolar. Al usar el sitio, aceptas estas condiciones.
 A regisztrációhoz nevet vagy becenevet, működő e-mail-címet és telefonszámot kell megadnod. Egy személy egy fiókot használhat.|To register, you need to give a name or nickname, a working email address and a phone number. Each person may use one account.|Für die Registrierung brauchst du einen Namen oder Spitznamen, eine funktionierende E-Mail-Adresse und eine Telefonnummer. Jede Person darf ein Konto nutzen.|Pour t’inscrire, tu dois indiquer un nom ou un pseudo, une adresse e-mail valide et un numéro de téléphone. Chaque personne ne peut utiliser qu’un seul compte.|Para registrarte debes indicar un nombre o apodo, un correo electrónico válido y un número de teléfono. Cada persona puede usar una sola cuenta.
 A jelszavad titokban tartása a te felelősséged. Ha úgy gondolod, hogy más is hozzáfért a fiókodhoz, azonnal változtasd meg a jelszavad.|Keeping your password secret is your responsibility. If you think someone else has accessed your account, change your password immediately.|Du bist dafür verantwortlich, dein Passwort geheim zu halten. Wenn du glaubst, dass jemand anderes auf dein Konto zugegriffen hat, ändere sofort dein Passwort.|Tu es responsable de la confidentialité de ton mot de passe. Si tu penses qu’une autre personne a accédé à ton compte, change immédiatement ton mot de passe.|Mantener tu contraseña en secreto es tu responsabilidad. Si crees que otra persona ha accedido a tu cuenta, cambia la contraseña de inmediato.
-A boltban megjelenő árak forintban értendők. A partnerboltok ajánlatai tájékoztató jellegűek.|Prices in the shop are in Hungarian forints. Partner shop offers are for information only.|Die Preise im Shop verstehen sich in Forint. Die Angebote der Partnershops dienen nur zur Information.|Les prix de la boutique sont indiqués en forints. Les offres des boutiques partenaires sont données à titre indicatif.|Los precios de la tienda están en forintos. Las ofertas de las tiendas asociadas son orientativas.
+A boltban megjelenő árak forintban értendők.|Prices in the shop are in Hungarian forints.|Die Preise im Shop sind in ungarischen Forint angegeben.|Les prix de la boutique sont en forints hongrois.|Los precios de la tienda están en forintos húngaros.
 A fizetés szimulált: valódi terhelés nem történik, a rendelések állapota automatikusan halad.|Payment is simulated: no real charge is made, and order statuses advance automatically.|Die Zahlung ist simuliert: Es wird nichts wirklich abgebucht, und der Bestellstatus läuft automatisch weiter.|Le paiement est simulé : aucun débit réel n’a lieu et le statut des commandes avance automatiquement.|El pago es simulado: no se realiza ningún cargo real y el estado de los pedidos avanza automáticamente.
 A kuponkódok fiókonként egyszer válthatók be, és készpénzre nem válthatók.|Coupon codes can be redeemed once per account and cannot be exchanged for cash.|Gutscheincodes können pro Konto einmal eingelöst und nicht in Bargeld umgetauscht werden.|Les codes promo sont utilisables une fois par compte et ne sont pas échangeables contre de l’argent.|Los códigos de cupón se pueden canjear una vez por cuenta y no se pueden cambiar por dinero.
 A szolgáltatás karbantartás vagy hiba miatt átmenetileg elérhetetlen lehet; az ebből eredő károkért nem vállalunk felelősséget.|The service may be temporarily unavailable because of maintenance or errors; we accept no liability for any resulting damage.|Der Dienst kann wegen Wartung oder Fehlern vorübergehend nicht erreichbar sein; für daraus entstehende Schäden übernehmen wir keine Haftung.|Le service peut être temporairement indisponible pour cause de maintenance ou de panne ; nous déclinons toute responsabilité pour les dommages qui en résulteraient.|El servicio puede no estar disponible temporalmente por mantenimiento o errores; no nos hacemos responsables de los daños derivados.
@@ -504,7 +491,6 @@ HTTPS képlinket adj meg.|Enter an HTTPS image link.|Gib einen HTTPS-Bildlink an
 Érvénytelen ár vagy készlet.|Invalid price or stock.|Ungültiger Preis oder Bestand.|Prix ou stock invalide.|Precio o existencias no válidos.
 A termék nem található.|Product not found.|Produkt nicht gefunden.|Produit introuvable.|Producto no encontrado.
 Termék levéve a kínálatból.|Product removed from the range.|Produkt aus dem Sortiment genommen.|Produit retiré de l’offre.|Producto retirado del catálogo.
-Adj meg terméket, boltnevet, árat és HTTPS terméklinket.|Enter a product, shop name, price and HTTPS product link.|Gib Produkt, Shopname, Preis und HTTPS-Produktlink an.|Indique un produit, un nom de boutique, un prix et un lien produit HTTPS.|Introduce producto, nombre de tienda, precio y enlace HTTPS del producto.
 Érvénytelen gardróbadat.|Invalid wardrobe data.|Ungültige Kleiderschrankdaten.|Données de garde-robe invalides.|Datos de armario no válidos.
 A termék nem elérhető.|The product is not available.|Das Produkt ist nicht verfügbar.|Le produit n’est pas disponible.|El producto no está disponible.
 Gardrób mentve.|Wardrobe saved.|Kleiderschrank gespeichert.|Garde-robe enregistrée.|Armario guardado.
@@ -555,21 +541,22 @@ Figyeljük az árát és a készletét: szólunk, ha olcsóbb lesz, vagy ha újr
 Ha már megvan, a Set Deck próbababáján is felpróbálhatod a többi ruháddal.|If you already own it, try it on the Set Deck mannequin with your other clothes.|Wenn du es schon hast, probiere es an der Set-Deck-Figur mit deiner anderen Kleidung an.|Si tu l’as déjà, essaie-le sur le mannequin du Set Deck avec tes autres vêtements.|Si ya lo tienes, pruébalo en el maniquí de Set Deck con el resto de tu ropa.
 Előző méret|Previous size|Vorherige Größe|Taille précédente|Talla anterior
 Következő méret|Next size|Nächste Größe|Taille suivante|Talla siguiente
-Új|New|Neu|Neuf|Nuevo
+Vásárlás|Buy|Kaufen|Acheter|Comprar
+Még nem volt eladás.|No sales yet.|Noch keine Verkäufe.|Aucune vente pour l’instant.|Aún no hay ventas.
+Az ár változott. Nyisd meg újra a kosarat.|The price has changed. Open your cart again.|Der Preis hat sich geändert. Öffne den Warenkorb erneut.|Le prix a changé. Rouvre ton panier.|El precio ha cambiado. Vuelve a abrir la cesta.
 Ajánlatot teszek|Make an offer|Angebot machen|Faire une offre|Hacer una oferta
-Kiválaszt|Select|Auswählen|Choisir|Elegir
 Legmagasabb ajánlat|Highest offer|Höchstes Angebot|Offre la plus haute|Oferta más alta
-Utolsó eladás|Last sale|Letzter Verkauf|Dernière vente|Última venta
-Legjobb ár most|Best price now|Bester Preis jetzt|Meilleur prix actuel|Mejor precio ahora
+Előző eladás|Previous sale|Vorheriger Verkauf|Vente précédente|Venta anterior
+Mostani ár|Current price|Aktueller Preis|Prix actuel|Precio actual
 Mennyit adnál érte? (Ft)|How much would you pay? (Ft)|Wie viel würdest du zahlen? (Ft)|Combien paierais-tu ? (Ft)|¿Cuánto pagarías? (Ft)
 Ajánlat|Offer|Angebot|Offre|Oferta
 Ajánlat módosítása|Update offer|Angebot ändern|Modifier l’offre|Cambiar la oferta
 Az ajánlatod|Your offer|Dein Angebot|Ton offre|Tu oferta
 Visszavonás|Withdraw|Zurückziehen|Retirer|Retirar
-Szólunk, ha valamelyik bolt ennyiért vagy olcsóbban adja.|We’ll let you know when a shop sells it for this price or less.|Wir sagen dir Bescheid, wenn ein Shop es zu diesem Preis oder günstiger anbietet.|Nous te préviendrons dès qu’une boutique le propose à ce prix ou moins.|Te avisaremos cuando una tienda lo venda a este precio o menos.
-Az ajánlatod mentve. Szólunk, ha valamelyik bolt ennyiért adja.|Your offer is saved. We’ll let you know when a shop sells it for this price.|Dein Angebot ist gespeichert. Wir melden uns, wenn ein Shop es zu diesem Preis anbietet.|Ton offre est enregistrée. Nous te préviendrons quand une boutique le proposera à ce prix.|Tu oferta se ha guardado. Te avisaremos cuando una tienda lo venda a este precio.
+Szólunk, ha ennyiért vagy olcsóbban megveheted.|We’ll let you know when you can buy it for this price or less.|Wir sagen dir Bescheid, wenn du es zu diesem Preis oder günstiger kaufen kannst.|On te prévient quand tu pourras l’acheter à ce prix ou moins.|Te avisaremos cuando puedas comprarlo a este precio o menos.
+Az ajánlatod mentve. Szólunk, ha ennyiért megveheted.|Your offer is saved. We’ll let you know when you can buy it for this price.|Dein Angebot ist gespeichert. Wir sagen dir Bescheid, wenn du es zu diesem Preis kaufen kannst.|Ton offre est enregistrée. On te prévient quand tu pourras l’acheter à ce prix.|Tu oferta está guardada. Te avisaremos cuando puedas comprarlo a este precio.
 Az ajánlatod visszavonva.|Your offer has been withdrawn.|Dein Angebot wurde zurückgezogen.|Ton offre a été retirée.|Tu oferta se ha retirado.
-Ennyiért már most megveheted: válaszd az Új fülön.|You can already buy it for this price: pick it on the New tab.|Zu diesem Preis kannst du es schon jetzt kaufen: Wähle es im Tab „Neu“.|Tu peux déjà l’acheter à ce prix : choisis-le dans l’onglet Neuf.|Ya puedes comprarlo a este precio: elígelo en la pestaña Nuevo.
+Ennyiért már most megveheted: válaszd a Vásárlás fület.|You can already buy it for this price: open the Buy tab.|Zu diesem Preis kannst du es schon jetzt kaufen: Öffne den Tab „Kaufen“.|Tu peux déjà l’acheter à ce prix : ouvre l’onglet « Acheter ».|Ya puedes comprarlo a este precio: abre la pestaña «Comprar».
 Adj meg egy érvényes árat (egész forint).|Enter a valid price (whole forints).|Gib einen gültigen Preis ein (ganze Forint).|Saisis un prix valide (en forints entiers).|Introduce un precio válido (en forints enteros).
 Teljes kínálat|All products|Gesamtes Sortiment|Tout le catalogue|Todo el catálogo
 Javaslatok|Suggestions|Vorschläge|Suggestions|Sugerencias

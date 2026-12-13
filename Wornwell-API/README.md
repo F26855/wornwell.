@@ -1,6 +1,6 @@
 # Wornwell
 
-Ruhatár, szettnapló és bolt egy helyen. A saját ruháidból szetteket rakhatsz össze egy próbababán, naplózhatod, mit mikor viseltél, megoszthatod a barátaiddal, és a boltban webshopok ajánlatai közül vásárolhatsz (szimulált fizetéssel).
+Ruhatár, szettnapló és bolt egy helyen. A saját ruháidból szetteket rakhatsz össze egy próbababán, naplózhatod, mit mikor viseltél, megoszthatod a barátaiddal, és a boltban vásárolhatsz, vagy ajánlatot tehetsz (szimulált fizetéssel).
 
 A szerver Node.js és Express, az adatbázis MySQL (XAMPP / MariaDB). A felület sima HTML, CSS és JavaScript, keretrendszer nélkül.
 
@@ -37,16 +37,16 @@ Node.js 22 vagy újabb kell. Az adatbázist nem kell kézzel importálni: a szer
 | Hírfolyam | A barátok szettjei, kedvelés, hozzászólás. |
 | Bolt, Kedvencek | Felül Nők / Férfiak / Mind választó (a választás megmarad), balra szűrősáv: kategóriák, méret, szín, ár, márka, ruhatípus és kollekció, mindegyik mellett a találatok számával. Telefonon a szűrők kihúzható fiókban vannak. A csillag kedvencnek jelöl, az „Ez megvan nekem” saját ruhának. |
 | Keresés | A fejléc keresősávja (vagy Ctrl+K, /) teljes képernyős keresőt nyit: gépelés közben termékek képpel, árral és színekkel; név, kategória, márka, szín és nem szerint is keres („black men hoodie”). Esc zárja be. |
-| Termékoldal | Nagy kép a színekkel, méretek a legjobb árral, panel (részletek, illeszkedés, értékelések, mentés). Egy méretre kattintva a méretlap: a webshopok ajánlatai és árajánlat („Ajánlatot teszek”). Alatta „Teljes szett” ajánló. |
+| Termékoldal | Nagy kép a színekkel, méretek az árukkal, panel (részletek, illeszkedés, értékelések, mentés). Egy méretre kattintva a méretlap: „Vásárlás” (ár, várható szállítás, Kosárba gomb) és „Ajánlatot teszek” (az előző eladás, a mostani ár, a legmagasabb ajánlat és a saját árajánlatod). Alatta „Teljes szett” ajánló. |
 | Fizetés | Kupon (WELCOME10, WORNWELL15) és szimulált fizetés, valódi terhelés nélkül. |
 | Profil | Profilkép, méretek, nyelv és téma, adatok, jelszócsere, rendelések. |
-| Rendszerkezelés (`/private/admin/`) | Csak adminoknak: felhasználók, rendelések állapota, webshopajánlatok, termékek. |
+| Rendszerkezelés (`/private/admin/`) | Csak adminoknak: felhasználók, rendelések állapota, termékek. |
 
 A felület öt nyelven érhető el (magyar, angol, német, francia, spanyol), világos és sötét témával. A választott nyelv frissítés után is megmarad.
 
-## Adatbázis (15 tábla)
+## Adatbázis (14 tábla)
 
-`felhasznalok`, `kategoriak`, `termekek`, `ww_ajanlat`, `kuponok`, `rendelesek`, `rendelestetelek`, `gardrob`, `ww_szettek`, `ww_szavazat`, `ertekelesek`, `ww_barat`, `ww_uzenet`, `ww_ertesites`, `ww_licit`
+`felhasznalok`, `kategoriak`, `termekek`, `kuponok`, `rendelesek`, `rendelestetelek`, `gardrob`, `ww_szettek`, `ww_szavazat`, `ertekelesek`, `ww_barat`, `ww_uzenet`, `ww_ertesites`, `ww_licit`
 
 A mezők leírása, a korábbi tervek és a felhasználói útmutató a `Trió Dokumentáció.docx` fájlban van.
 
@@ -64,7 +64,7 @@ A mezők leírása, a korábbi tervek és a felhasználói útmutató a `Trió D
 ## Jó tudni
 
 - A termékképek helyben vannak a `public/kepek` mappában (átlátszó hátterű WebP, 900×1200, középre igazítva). A kínálatban csak felnőtt termékek vannak, modellenként 3–5 színnel, és minden színnek saját képe van. A `ruhaaruhaz.sql` minden indításkor ennek megfelelően frissíti a meglévő adatbázist is; a kivezetett termékek csak inaktívak lesznek, így a régi rendelések megmaradnak.
-- Az árak, a készletek és a webshopok adatai mintaadatok. A fizetés szimulált, valódi terhelés nincs.
-- Árajánlat: ha egy bolt annyiért vagy olcsóbban adja a terméket (és van készleten), amennyit ajánlottál, értesítést kapsz, és az ajánlatod teljesül.
+- Az árak és a készletek mintaadatok. Minden terméknek egy ára van: az akciós ár (`AkciosAr`), ha van, különben a rendes ár (`Ar`). A fizetés szimulált, valódi terhelés nincs.
+- Árajánlat: ha a termék ára annyira vagy az alá csökken (és van készleten), amennyit ajánlottál, értesítést kapsz, és az ajánlatod teljesül. Az „Előző eladás” a valódi rendelésekből jön: ha az adott méretből még nem vettek, a modell legutóbb eladott mérete vagy színe látszik.
 - A rendelés állapota magától lép: Feldolgozás alatt, 1 perc múlva Szállítás alatt, újabb 2 perc múlva Kézbesítve.
 - A belépések a szerver memóriájában vannak, ezért a szerver újraindítása után újra be kell lépni.

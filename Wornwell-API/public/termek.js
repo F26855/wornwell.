@@ -1,20 +1,19 @@
 // Termékoldal: középen a nagy kép (a bal felső sarokban a színváltozatok), alatta a név, az útvonal és a méretek
-// a legjobb árral, jobbra a fülekkel váltható panel (részletek, illeszkedés, értékelések, mentés).
-// Egy méretre kattintva felugrik a méretlap: a boltok ajánlatai (Új) és az árajánlat (Ajánlatot teszek).
+// az árukkal, jobbra a fülekkel váltható panel (részletek, illeszkedés, értékelések, mentés).
+// Egy méretre kattintva felugrik a méretlap: Vásárlás (ár és Kosárba gomb) és Ajánlatot teszek (az előző eladással).
 // A szín és a méret helyben vált, újratöltés nélkül (az URL is követi).
 oldal(async () => {
   await adatok();
   let t = termekek.find(v => v.TermekID === Number(urlId()));
   if (!t) throw new Error(tr('Ez a termék már nem elérhető.'));
-  const shop = shopPage();
   const variants = variantsOf(t);
   const ertekeles = reviewsSection(() => t);
-  let ful = 'reszletek';    // a panel látható füle
-  let panelNyitva = true;   // a panelt a nyíl gomb becsukja és kinyitja
-  let lapFul = 'uj';        // a méretlap füle: 'uj' (a boltok ajánlatai) vagy 'licit' (árajánlat)
-  let lapUzenet = '';       // visszajelzés a méretlap alján
+  let ful = 'reszletek';     // a panel látható füle
+  let panelNyitva = true;    // a panelt a nyíl gomb becsukja és kinyitja
+  let lapFul = 'vasarlas';   // a méretlap füle: 'vasarlas' vagy 'licit' (árajánlat)
+  let lapUzenet = '';        // visszajelzés a méretlap alján
 
-  // A változatok kiegészítő adatai (leírás, cikkszám, árajánlatok, utolsó eladás) változatonként.
+  // A változatok kiegészítő adatai (leírás, cikkszám, előző eladás, árajánlatok, érkezés) változatonként.
   const reszletek = new Map();
   async function reszletBetoltes(v) {
     reszletek.set(v.TermekID, await api('termekek/' + v.TermekID + '/reszletek'));
@@ -34,13 +33,6 @@ oldal(async () => {
   });
   document.body.append(lap);
 
-  // Egy változat ajánlatai ár szerint. A boltoldalról jövet annak a boltnak az ajánlata az elsődleges.
-  function ajanlatokSorban(v) {
-    return [...offersFor(v)].sort((a, b) => a.Ar - b.Ar);
-  }
-  function legjobbAjanlat(v) {
-    return (shop && offerFor(v, shop)) || ajanlatokSorban(v)[0];
-  }
   // Az aktuális szín változatai méret szerint sorban (méretenként egy).
   function szinMeretei() {
     const azonosSzin = variants.filter(v => v.Szin === t.Szin);
@@ -101,7 +93,7 @@ oldal(async () => {
     doboz.append(uj('h1', t.Cim));
     const utvonal = uj('nav', undefined, 'utvonal');
     utvonal.setAttribute('aria-label', tr('Útvonal'));
-    utvonal.append(link(shop || tr('Bolt'), shop ? '/bolt.html?shop=' + encodeURIComponent(shop) : '/bolt.html'));
+    utvonal.append(link(tr('Bolt'), '/bolt.html'));
     if (t.Marka) utvonal.append(link(t.Marka, '/bolt.html?marka=' + encodeURIComponent(t.Marka)));
     utvonal.append(link(tr(CSOPORT_NEVEK[ruhaCsoport(t)]), '/bolt.html?csoport=' + ruhaCsoport(t)));
     utvonal.append(uj('span', tr(t.Tipus) + ' · ' + tr(t.Szin)));
@@ -115,12 +107,11 @@ oldal(async () => {
     doboz.append(uj('small', tr('Válassz méretet')), meretGombok(lapNyit));
     return doboz;
   }
-  // Méretenként egy gomb, alatta a legjobb ár (vagy hogy elfogyott). A te méreted egy pöttyöt kap.
+  // Méretenként egy gomb, alatta az ár (vagy hogy elfogyott). A te méreted egy pöttyöt kap.
   function meretGombok(kattintas) {
     const sor = uj('div', undefined, 'meret-gombok');
     for (const v of szinMeretei()) {
-      const legjobb = legjobbAjanlat(v);
-      const ar = v.Keszleten < 1 ? tr('Elfogyott') : legjobb ? forint(legjobb.Ar) : '–';
+      const ar = v.Keszleten < 1 ? tr('Elfogyott') : forint(eladasiAr(v));
       const b = gomb('', () => kattintas(v));
       b.className = 'meret-gomb';
       b.append(uj('strong', v.Meret), uj('small', ar));
@@ -205,7 +196,7 @@ oldal(async () => {
     if (tipusa.length) elemek.push(korhinta(tr('Hasonló darabok'), tipusa));
     return elemek;
   }
-  // Más modellek a feltétellel: modellenként egy készleten lévő, megvehető darab, legfeljebb 12.
+  // Más modellek a feltétellel: modellenként egy készleten lévő darab, legfeljebb 12.
   // A keresés a termék helyéről indul körbe, így minden termékoldalon más darabok jönnek.
   function hasonlok(feltetel, kihagyott = []) {
     const latott = new Set([modelKey(t), ...kihagyott.map(modelKey)]);
@@ -214,7 +205,7 @@ oldal(async () => {
     const kezdet = termekek.indexOf(t);
     for (let i = 1; i < termekek.length && lista.length < 12; i++) {
       const v = termekek[(kezdet + i) % termekek.length];
-      if (latott.has(modelKey(v)) || v.Keszleten < 1 || !offersFor(v).length || !ajanlhato(v)) continue;
+      if (latott.has(modelKey(v)) || v.Keszleten < 1 || !ajanlhato(v)) continue;
       if (gyerek(v) !== gyerek(t) || (nem && termekNeme(v) && termekNeme(v) !== nem) || !feltetel(v)) continue;
       latott.add(modelKey(v));
       lista.push(v);
@@ -227,7 +218,7 @@ oldal(async () => {
     const sor = uj('div', undefined, 'korhinta-sor');
     for (const v of lista) {
       const a = link('', '/termek.html?id=' + v.TermekID);
-      a.append(safeImage(v), uj('span', v.Cim), uj('b', forint(legjobbAjanlat(v).Ar)));
+      a.append(safeImage(v), uj('span', v.Cim), uj('b', forint(eladasiAr(v))));
       sor.append(a);
     }
     doboz.append(uj('h3', cim), sor);
@@ -277,9 +268,9 @@ oldal(async () => {
   }
 
   // ---- Méretlap ----
-  // Megnyitás egy méretre: az oldal erre a változatra vált, a lap az „Új” füllel nyílik.
+  // Megnyitás egy méretre: az oldal erre a változatra vált, a lap a Vásárlás füllel nyílik.
   async function lapNyit(v) {
-    lapFul = 'uj';
+    lapFul = 'vasarlas';
     lapUzenet = '';
     await valt(v, false);
     lapRajz();
@@ -316,10 +307,10 @@ oldal(async () => {
     kovetkezo.setAttribute('aria-label', tr('Következő méret'));
     const sor = uj('div', undefined, 'meret-lap-sor');
     sor.append(elozo, meretGombok(v => lapMeret(v, '.meret-gombok [aria-pressed=true]')), kovetkezo);
-    // Fülek: Új (a boltok ajánlatai) és Ajánlatot teszek (árajánlat).
+    // Fülek: Vásárlás és Ajánlatot teszek (árajánlat).
     const fulek = uj('div', undefined, 'fulek');
     fulek.setAttribute('role', 'tablist');
-    for (const [kulcs, nev] of [['uj', 'Új'], ['licit', 'Ajánlatot teszek']]) {
+    for (const [kulcs, nev] of [['vasarlas', 'Vásárlás'], ['licit', 'Ajánlatot teszek']]) {
       const b = gomb(tr(nev), () => {
         lapFul = kulcs;
         lapUzenet = '';
@@ -332,7 +323,7 @@ oldal(async () => {
     const allapot = uj('p', lapUzenet, 'lap-allapot');
     allapot.setAttribute('role', 'status');
     const belso = uj('div', undefined, 'meret-lap-belso');
-    belso.append(fej, sor, fulek, lapFul === 'uj' ? ujAjanlatok() : licitResz(), allapot);
+    belso.append(fej, sor, fulek, lapFul === 'vasarlas' ? vasarlasResz() : licitResz(), allapot);
     lap.replaceChildren(belso);
     // Újrarajzolás után a fókusz visszakerül (a letiltott nyíl helyett a kijelölt méretre).
     if (fokusz) {
@@ -346,85 +337,68 @@ oldal(async () => {
     lap.querySelector('.lap-allapot').textContent = szoveg;
   }
 
-  // „Új”: a kiválasztott méret boltjai ár szerint; a Kiválaszt gomb ezzel a bolttal teszi a kosárba.
-  function ujAjanlatok() {
+  // „Vásárlás”: balra az ár és hogy melyik nap érkezne meg, jobbra a Kosárba gomb.
+  function vasarlasResz() {
     const doboz = uj('div', undefined, 'lap-tartalom');
-    const ajanlatok = ajanlatokSorban(t);
     if (t.Keszleten < 1) {
       const elfogyott = uj('div', undefined, 'keszlet-figyelmeztetes elfogyott');
       elfogyott.append(uj('span', tr('Ebből a méretből elfogyott. Jelöld kedvencnek ☆, és szólunk, ha újra kapható.')), listaGomb(t, 'kedvenc'));
       doboz.append(elfogyott);
       return doboz;
     }
-    if (!ajanlatok.length) {
-      doboz.append(uj('p', tr('Jelenleg nincs ajánlat.'), 'halvany'));
-      return doboz;
-    }
     if (t.Keszleten <= KEVES_KESZLET) {
       doboz.append(uj('p', tr('Siess! Ebből a méretből csak ' + t.Keszleten + ' darab maradt.'), 'keszlet-figyelmeztetes keves'));
     }
-    // Címkék: a legolcsóbb, a leggyorsabb és a legjobbra értékelt bolt (az utóbbi kettő csak több bolt között).
-    const legolcsobb = ajanlatok[0];
-    const leggyorsabb = ajanlatok.filter(a => a.Nap).sort((a, b) => a.Nap - b.Nap || a.Ar - b.Ar)[0];
-    const legjobb = ajanlatok.filter(a => a.Pont).sort((a, b) => b.Pont - a.Pont || a.Ar - b.Ar)[0];
-    const tobbBolt = ajanlatok.length > 1;
-    const kiemelt = legjobbAjanlat(t);
-    const lista = uj('ul', undefined, 'ajanlat-sorok');
-    for (const a of ajanlatok) {
-      const ar = uj('div', undefined, 'ajanlat-ar');
-      const cimkek = uj('div', undefined, 'chipek');
-      if (a === legolcsobb) cimkek.append(uj('span', tr('Legolcsóbb'), 'cimke olcso'));
-      if (a === leggyorsabb && tobbBolt) cimkek.append(uj('span', tr('Leggyorsabb'), 'cimke gyors'));
-      if (a === legjobb && tobbBolt) cimkek.append(uj('span', tr('Legjobb értékelés'), 'cimke pont'));
-      if (a.Minta && !ajanlatok.every(x => x.Minta)) cimkek.append(uj('span', tr('Mintaajánlat'), 'cimke minta'));
-      ar.append(uj('strong', forint(a.Ar)), cimkek);
-      // A bolt: logó, név, értékelés, szállítás és (ha van) a webshop linkje.
-      const nev = uj('div');
-      nev.append(uj('strong', a.Bolt), uj('small', (a.Pont ? '★ ' + a.Pont + ' · ' : '') + delivery(a)));
-      if (a.Url) {
-        const webshop = link(tr('Webshop') + ' ↗', a.Url);
-        webshop.target = '_blank';
-        webshop.rel = 'noopener';
-        nev.append(webshop);
-      }
-      const bolt = uj('div', undefined, 'ajanlat-bolt');
-      bolt.append(badge(a), nev);
-      const valaszt = gomb(tr('Kiválaszt'), vedett(async () => {
-        try {
-          addLine(t, a);
-        } catch (e) {
-          lapJelzes(e.message);
-          return;
-        }
-        kosarMentes();
-        lap.close();
-        await kosarNyit();
-        uzenet(t.Cim + ' ' + tr('a kosárba került.'));
-      }));
-      if (a !== kiemelt) valaszt.className = 'secondary';
-      const li = uj('li', undefined, 'ajanlat-sor');
-      li.append(ar, bolt, valaszt);
-      lista.append(li);
+    const ar = uj('div');
+    ar.append(uj('strong', forint(eladasiAr(t))));
+    const adat = reszletek.get(t.TermekID);
+    if (adat) {
+      const nap = datumSzoveg(adat.erkezes, { month: 'long', day: 'numeric', weekday: 'long' });
+      ar.append(uj('small', tr('Várható szállítás') + ': ' + nap));
     }
-    doboz.append(lista);
+    const kosarba = gomb(tr('Kosárba'), vedett(async () => {
+      try {
+        addLine(t);
+      } catch (e) {
+        lapJelzes(e.message);
+        return;
+      }
+      kosarMentes();
+      lap.close();
+      await kosarNyit();
+      uzenet(t.Cim + ' ' + tr('a kosárba került.'));
+    }));
+    const vasarlas = uj('div', undefined, 'vasarlas');
+    vasarlas.append(ar, kosarba);
+    doboz.append(vasarlas);
     return doboz;
   }
 
-  // „Ajánlatot teszek”: a legmagasabb ajánlat, az utolsó eladás és a mostani legjobb ár, alatta a saját árajánlatod.
+  // „Ajánlatot teszek”: balra nagyban az előző eladás, jobbra a mostani ár és a legmagasabb ajánlat,
+  // alattuk a saját árajánlatod.
   function licitResz() {
     const doboz = uj('div', undefined, 'lap-tartalom');
     const adat = reszletek.get(t.TermekID);
     if (!adat) return doboz;
-    const legjobb = t.Keszleten > 0 ? legjobbAjanlat(t) : null;
+    // Az előző eladás ára és napja. Ha a modell másik mérete vagy színe kelt el utoljára, azt is kiírjuk.
+    const e = adat.elozoEladas;
+    const elozo = uj('div', undefined, 'elozo-eladas');
+    elozo.append(uj('small', tr('Előző eladás')), uj('strong', e ? forint(e.ar) : '–'));
+    if (e) {
+      const masik = e.meret !== t.Meret || e.szin !== t.Szin;
+      elozo.append(uj('span', (masik ? e.meret + ' · ' + tr(e.szin) + ' · ' : '') + datumSzoveg(e.datum)));
+    } else {
+      elozo.append(uj('span', tr('Még nem volt eladás.')));
+    }
     const statok = uj('div', undefined, 'licit-statok');
-    const stat = (ertek, nev) => {
+    statok.append(elozo);
+    const stat = (nev, ertek) => {
       const d = uj('div');
-      d.append(uj('strong', ertek), uj('small', nev));
+      d.append(uj('small', nev), uj('strong', ertek));
       statok.append(d);
     };
-    stat(adat.legmagasabbLicit === null ? '–' : forint(adat.legmagasabbLicit), tr('Legmagasabb ajánlat'));
-    stat(adat.utolsoEladas ? forint(adat.utolsoEladas.ar) : '–', tr('Utolsó eladás') + (adat.utolsoEladas ? ' · ' + datumSzoveg(adat.utolsoEladas.datum) : ''));
-    stat(legjobb ? forint(legjobb.Ar) : '–', tr('Legjobb ár most'));
+    stat(tr('Mostani ár'), t.Keszleten > 0 ? forint(eladasiAr(t)) : tr('Elfogyott'));
+    stat(tr('Legmagasabb ajánlat'), adat.legmagasabbLicit === null ? '–' : forint(adat.legmagasabbLicit));
     // Az árajánlat egész forintban; ha már van ajánlatod, az a kezdőérték.
     const licitUrlap = uj('form', undefined, 'licit-urlap');
     const mezo = uj('input');
@@ -452,7 +426,7 @@ oldal(async () => {
         kuld.disabled = false;
       }
     });
-    doboz.append(statok, licitUrlap, uj('p', tr('Szólunk, ha valamelyik bolt ennyiért vagy olcsóbban adja.'), 'halvany'));
+    doboz.append(statok, licitUrlap, uj('p', tr('Szólunk, ha ennyiért vagy olcsóbban megveheted.'), 'halvany'));
     // A már leadott ajánlat visszavonható.
     if (adat.sajatLicit) {
       const vissza = gomb(tr('Visszavonás'), async () => {
@@ -481,7 +455,7 @@ oldal(async () => {
     if (v === t) return;
     if (!reszletek.has(v.TermekID)) await reszletBetoltes(v).catch(() => {});
     t = v;
-    history.replaceState(null, '', '?id=' + v.TermekID + (shop ? '&shop=' + encodeURIComponent(shop) : ''));
+    history.replaceState(null, '', '?id=' + v.TermekID);
     if (atmenettel) await simaValtas(rajz);
     else rajz();
   }
@@ -489,9 +463,9 @@ oldal(async () => {
   rajz();
 });
 
-// Dátum röviden a felület nyelvén (pl. 2026. dec. 12.).
-function datumSzoveg(d) {
-  return new Date(d).toLocaleDateString(nyelv === 'hu' ? 'hu-HU' : nyelv, { year: 'numeric', month: 'short', day: 'numeric' });
+// Dátum a felület nyelvén, alapból röviden (pl. 2026. dec. 12.); a mezok mást is kérhet (pl. a hét napját).
+function datumSzoveg(d, mezok = { year: 'numeric', month: 'short', day: 'numeric' }) {
+  return new Date(d).toLocaleDateString(nyelv === 'hu' ? 'hu-HU' : nyelv, mezok);
 }
 
 // Értékelések: átlag, saját értékelés (csak aki nálunk vásárolta a terméket) és a vélemények listája.

@@ -139,3 +139,8 @@ csináld meg a UI-t sokkal cleanebre, legyen olyan apple UI liquid glass type, k
 azt akarom hogy amikor rányomsz egy termékre akkor igy nézzen ki, search bar is ilyen féle, ha végeztél adjál innetől mindig egy parancs sort amivel megtudom nézni [+5 kép: egy sneakerbolt termékoldala, méretválasztója, ajánlattétele, használt kínálata és keresője]
 
 szedd le a legujabb verziót aztán ,nézd meg ezt a kettő videót majd aztán alkalmazd a projktben, ezek után EGYSZERÜSÍTS a kódon ugy hogy a funkciók ne legyenek roszabbak [+2 videó: 17 design-csiszolási tipp kiadás előtt, és 20 igényes átmenet/animáció, amit az AI magától nem csinál meg]
+
+most csináld meg a boltokat, ne legyen ennyi boltok hanem csak vásárlás
+ha offert akarsz rakni akkor legyen ki írva az előző eladás,
+
+találd fel magad hogyan nézhet ki

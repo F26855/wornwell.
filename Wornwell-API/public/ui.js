@@ -13,22 +13,11 @@ function link(nev, href) {
 const napKulcs = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 const MA = napKulcs(new Date());
 const urlId = () => new URLSearchParams(location.search).get('id');
-let ajanlatok = [];
 let listaim = [];
 
-// Termékek, bolti ajánlatok, a saját listáid és méreteid egyszerre.
+// Termékek, a saját listáid és méreteid egyszerre.
 async function adatok() {
-  [termekek, ajanlatok, listaim] = await Promise.all([api('termekek'), api('ajanlatok'), api('gardrob'), loadSizes()]);
-  offersById = new Map();
-  for (const offer of ajanlatok) {
-    for (const id of offer.ids) {
-      if (!offersById.has(id)) offersById.set(id, []);
-      offersById.get(id).push(offer);
-    }
-  }
-}
-function ajanlat(t) {
-  return offersFor(t)[0] || { Ar: eladasiAr(t), Bolt: 'Wornwell', Minta: 1 };
+  [termekek, listaim] = await Promise.all([api('termekek'), api('gardrob'), loadSizes()]);
 }
 function hely(t) { return ruhareteg(t.Tipus || t.Kategoria); }
 // Egy termékből a próbababán viselhető darab.
@@ -189,7 +178,7 @@ function kosarSzamlalo(animal) {
 kosarSzamlalo(false);
 
 async function kosarNyit() {
-  if (!offersById.size) await adatok();
+  if (!termekek.length) await adatok();
   kosarRajz();
   panelNyit('cartOpen', 'kosarPanel');
 }
@@ -198,11 +187,10 @@ function kosarRajz() {
   fej.append(uj('h2', tr('Kosár')), gomb(tr('Bezárás') + ' ×', panelZar));
   kosarPanel.replaceChildren(fej);
   if (!kosar.length) { kosarPanel.append(uj('p', tr('A kosarad üres.'))); return; }
-  let total = 0, ervenyes = true, utolsoBolt = null;
+  let total = 0, ervenyes = true;
   const tetelek = [], osszesito = [];
-  for (const sor of [...kosar].sort((a, b) => (a.bolt || '').localeCompare(b.bolt || ''))) {
+  for (const sor of kosar) {
     const t = termekek.find(t => t.TermekID === sor.id);
-    const offer = t && offerFor(t, sor.bolt);
     const row = uj('article', undefined, 'cartrow');
     const remove = gomb(tr('Törlés'), () => {
       kosar = kosar.filter(x => x !== sor);
@@ -210,20 +198,13 @@ function kosarRajz() {
       kosarRajz();
       uzenet(tr('Törölve a kosárból') + (t ? ': ' + t.Cim : '.'));
     });
-    if (!offer) { row.append(tr('Már nem elérhető'), remove); ervenyes = false; kosarPanel.append(row); continue; }
-    // Új bolt: szállítmányfejléc a bolt nevével és a várható szállítással.
-    if (offer.Bolt !== utolsoBolt) {
-      utolsoBolt = offer.Bolt;
-      const group = uj('h4', undefined, 'shipment');
-      group.append(sellerLink(offer), uj('small', delivery(offer)));
-      kosarPanel.append(group);
-    }
-    const ar = Number(offer.Ar);
+    if (!t) { row.append(tr('Már nem elérhető'), remove); ervenyes = false; kosarPanel.append(row); continue; }
+    const ar = eladasiAr(t);
     total += ar * sor.db;
-    tetelek.push({ id: t.TermekID, db: sor.db, ar, bolt: offer.Bolt });
-    osszesito.push({ nev: t.Cim, meret: t.Meret, bolt: offer.Bolt, db: sor.db, ar, kep: t.Kep });
+    tetelek.push({ id: t.TermekID, db: sor.db, ar });
+    osszesito.push({ nev: t.Cim, meret: t.Meret, db: sor.db, ar, kep: t.Kep });
     const info = uj('div');
-    info.append(uj('strong', t.Cim), uj('p', t.Meret + ' · ' + offer.Bolt), swatch(t.Szin), uj('small', forint(ar) + ' / ' + tr('db')));
+    info.append(uj('strong', t.Cim), uj('p', t.Meret), swatch(t.Szin), uj('small', forint(ar) + ' / ' + tr('db')));
     const qty = uj('input');
     qty.type = 'number'; qty.min = 1; qty.max = Math.min(99, t.Keszleten); qty.value = sor.db;
     qty.setAttribute('aria-label', t.Cim + ' · ' + tr('Mennyiség'));
@@ -237,7 +218,7 @@ function kosarRajz() {
       kosarMentes();
       kosarRajz();
     });
-    if (kosar.filter(x => x.id === t.TermekID).reduce((n, x) => n + x.db, 0) > t.Keszleten) {
+    if (sor.db > t.Keszleten) {
       ervenyes = false;
       info.append(uj('p', tr('Elérhető') + ': ' + t.Keszleten + ' ' + tr('db')));
     }
@@ -349,7 +330,7 @@ function keresoNemekRajz() {
 
 // Üres mező: kategóriák és márkák chipekben (a boltba visznek), alattuk a legutóbbi kereséseid.
 function keresoJavaslatok() {
-  const latszik = termekek.filter(t => offersFor(t).length && nemhezIllik(t, keresoNem));
+  const latszik = termekek.filter(t => nemhezIllik(t, keresoNem));
   const kategoriak = uj('div', undefined, 'chipek');
   kategoriak.append(link(tr('Teljes kínálat'), boltLink('')));
   const vanKategoria = new Set(latszik.map(boltKategoria));
@@ -422,7 +403,7 @@ function keresoKartya(t, szinek, i) {
   const pottyok = uj('span', undefined, 'kereso-termek-szinek');
   for (const szin of szinek.slice(0, 6)) pottyok.append(swatch(szin));
   if (szinek.length > 6) pottyok.append(uj('small', '+' + (szinek.length - 6)));
-  a.append(kep, uj('small', [t.Marka, tr(BOLT_KATEGORIA_NEVEK[boltKategoria(t)])].filter(Boolean).join(' · ')), uj('strong', t.Cim), uj('span', forint(ajanlat(t).Ar), 'kereso-termek-ar'), pottyok);
+  a.append(kep, uj('small', [t.Marka, tr(BOLT_KATEGORIA_NEVEK[boltKategoria(t)])].filter(Boolean).join(' · ')), uj('strong', t.Cim), uj('span', forint(eladasiAr(t)), 'kereso-termek-ar'), pottyok);
   return a;
 }
 
@@ -448,7 +429,7 @@ function keresoRajz() {
   const modellek = new Map();
   for (const t of termekek) {
     const k = modelKey(t);
-    if (!offersFor(t).length || !nemhezIllik(t, nem)) continue;
+    if (!nemhezIllik(t, nem)) continue;
     if (!modellek.has(k)) {
       const s = keresesiSzoveg(t);
       if (szavak.every(sz => s.includes(sz))) modellek.set(k, { t, szinek: [] });
@@ -531,7 +512,7 @@ async function keresoNyit() {
   keresoMezo.focus();
   if (keresoAdat) return;
   try {
-    if (!offersById.size) await adatok();
+    if (!termekek.length) await adatok();
     const [szettek, baratok] = await Promise.all([api('szettek'), api('baratok')]);
     keresoAdat = { szettek, baratok: baratok.filter(b => b.Elfogadva) };
   } catch {

@@ -55,7 +55,7 @@ setInterval(() => {
 }, 15000).unref();
 
 router.get('/api/rendelesek', belepve, async (req, res) => {
-  res.json(await sorok(`SELECT r.RendelesID, r.Datum, r.Vegosszeg, r.Statusz, t.Cim, t.Meret, rt.Mennyiseg, rt.Egysegar, rt.Bolt, rt.Erkezes
+  res.json(await sorok(`SELECT r.RendelesID, r.Datum, r.Vegosszeg, r.Statusz, t.Cim, t.Meret, rt.Mennyiseg, rt.Egysegar, rt.Erkezes
     FROM rendelesek r JOIN rendelestetelek rt ON rt.RendelesID = r.RendelesID JOIN termekek t ON t.TermekID = rt.TermekID
     WHERE r.FelhasznaloID = ? ORDER BY r.RendelesID DESC, rt.TetelID`, [req.session.user.id]));
 });

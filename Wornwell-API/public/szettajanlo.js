@@ -18,7 +18,7 @@ function szinPont(alap,jelolt,slot){
 function ajanlottDarabok(t,slot){
   const nem=termekNeme(t),gy=gyerek(t),latott=new Map();
   for(const c of termekek){
-    if(hely(c)!==slot||c.Keszleten<1||!offersFor(c).length||!ajanlhato(c)||gyerek(c)!==gy||NEM_UTCAI.test(c.Tipus||''))continue;
+    if(hely(c)!==slot||c.Keszleten<1||!ajanlhato(c)||gyerek(c)!==gy||NEM_UTCAI.test(c.Tipus||''))continue;
     const cn=termekNeme(c);if(nem&&cn&&nem!==cn)continue;
     let pont=szinPont(t,c,slot);
     if(t.StilusCsoport&&c.StilusCsoport===t.StilusCsoport)pont+=2;
@@ -54,17 +54,17 @@ function teljesSzett(t,doboz){
     for(const v of valasztott){
       const li=uj('li'),a=link('','/termek.html?id='+v.TermekID);
       const info=uj('span');info.append(uj('strong',v.Cim),uj('small',tr(v.Tipus)+' · '+tr(v.Szin)+' · '+v.Meret));
-      a.append(safeImage(v),info,uj('b',forint(ajanlat(v).Ar)));li.append(a);lista.append(li);
+      a.append(safeImage(v),info,uj('b',forint(eladasiAr(v))));li.append(a);lista.append(li);
     }
     // Az ár és a gomb csak a megvehető darabokkal számol (az elfogyott alapdarab nem kerül a kosárba).
     const kaphato=darabok.filter(x=>x.Keszleten>0);
-    const osszes=kaphato.reduce((n,x)=>n+Number(ajanlat(x).Ar),0);
+    const osszes=kaphato.reduce((n,x)=>n+eladasiAr(x),0);
     const gombok=uj('div',undefined,'gombsor');
     const masik=gomb(tr('Másik javaslat')+' ↻',()=>{index++;simaValtas(rajz);});masik.className='secondary';
     masik.disabled=javaslatok.every(l=>l.length<2);
     const kosarba=gomb(tr(kaphato.length<darabok.length?'Elérhető darabok a kosárba':'Teljes szett a kosárba')+' · '+forint(osszes),vedett(async()=>{
       const kovetkezo=kosar.map(x=>({...x}));
-      for(const x of kaphato)addLine(x,ajanlat(x),kovetkezo);
+      for(const x of kaphato)addLine(x,kovetkezo);
       kosar=kovetkezo;kosarMentes();await kosarNyit();uzenet(tr('A szett a kosárba került.'));
     }));
     gombok.append(kosarba,masik);

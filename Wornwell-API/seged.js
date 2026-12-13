@@ -40,27 +40,13 @@ const ALLAPOTOK = ['Feldolgozás alatt', 'Szállítás alatt', 'Kézbesítve', '
 // A próbababa helyei; egy szettben vagy naplóbejegyzésben mindegyikből legfeljebb egy darab lehet.
 const HELYEK = ['felso', 'also', 'cipo', 'kabat', 'dress', 'head', 'necklace', 'wrist', 'ring', 'bag', 'eyes', 'belt', 'ears'];
 
-// A mintaboltok: rövid jel, értékelés és szállítási idő napokban. (Az adatbázis is ezekkel a nevekkel tölti fel az ajánlatokat.)
-const BOLTOK = {
-  'Studio Store': { Jel: 'ST', Pont: '4.3', Nap: 3 },
-  'Street Market': { Jel: 'SM', Pont: '3.8', Nap: 4 },
-  'Nord Archive': { Jel: 'NA', Pont: '4.9', Nap: 2 },
-  'Tempo Goods': { Jel: 'TG', Pont: '4.4', Nap: 4 },
-  'Atlas Supply': { Jel: 'AS', Pont: '4.7', Nap: 3 },
-  'Forma House': { Jel: 'FH', Pont: '4.1', Nap: 5 },
-  'Mono Edit': { Jel: 'ME', Pont: '4.8', Nap: 2 },
-  'Orbit Store': { Jel: 'OS', Pont: '3.6', Nap: 6 },
-  'Local Thread': { Jel: 'LT', Pont: '4.6', Nap: 3 },
-  'Arc Outlet': { Jel: 'AO', Pont: '3.1', Nap: 7 }
-};
+// A rendelés ennyi nap múlva érkezik meg (a rendelt tételeknél ebből lesz az érkezés napja).
+const SZALLITAS_NAP = 3;
 
 // Egy termék darabként, ahogy a szettekben és a naplóban tároljuk.
 function darab(t, hely) {
   return { id: t.TermekID, hely, tipus: t.Tipus, meret: t.Meret, minta: t.MintaTipus, stilus: t.Stilus, nev: t.Cim, kep: t.Kep, szin: t.Szin };
 }
-
-// SQL-feltétel az ajánlatokra (a tábla álneve: a): a valódi ajánlatok, és ha egy terméknek nincs ilyenje, a mintaajánlatai.
-const ELERHETO_AJANLAT = '(a.Minta=0 OR NOT EXISTS (SELECT 1 FROM ww_ajanlat x WHERE x.TermekID=a.TermekID AND x.Minta=0))';
 
 // Rövid előnézet az értesítésekbe.
 function elonezet(s) {
@@ -72,4 +58,4 @@ function idovonal(json) {
   return JSON.parse(json || '[]').map(l => ({ statusz: l.statusz, datum: new Date(l.datum) }));
 }
 
-module.exports = { hiba, szoveg, egesz, jelszoEros, belepve, admin, ALLAPOTOK, HELYEK, BOLTOK, darab, ELERHETO_AJANLAT, elonezet, idovonal };
+module.exports = { hiba, szoveg, egesz, jelszoEros, belepve, admin, ALLAPOTOK, HELYEK, SZALLITAS_NAP, darab, elonezet, idovonal };

@@ -1,14 +1,14 @@
-// Bolt: termékek, ajánlatok, gardrób (saját ruhák és kedvencek), méretek és termékértékelések.
+// Bolt: termékek, gardrób (saját ruhák és kedvencek), méretek, termékértékelések és árajánlatok.
+// Minden terméknek egy ára van: az eladási ár az akciós ár (AkciosAr), ha van, különben a rendes ár (Ar).
 const router = require('express').Router();
 const { sorok, tranzakcio } = require('./adatbazis');
-const { hiba, szoveg, egesz, belepve, admin, ALLAPOTOK, BOLTOK, ELERHETO_AJANLAT } = require('./seged');
+const { hiba, szoveg, egesz, belepve, admin, ALLAPOTOK, SZALLITAS_NAP } = require('./seged');
 
-// A termék- és az ajánlatlistát minden oldal betölti, ezért csak egyszer kérdezzük le, és a memóriában tartjuk.
-// Ha egy termék, ár, ajánlat vagy készlet változik (admin, rendelés), a listaTorles() üríti, és a következő kérés újra lekérdezi.
-const tar = {};
+// A terméklistát minden oldal betölti, ezért csak egyszer kérdezzük le, és a memóriában tartjuk.
+// Ha egy termék, ár vagy készlet változik (admin, rendelés), a listaTorles() üríti, és a következő kérés újra lekérdezi.
+let termekLista = null;
 function listaTorles() {
-  delete tar.termekek;
-  delete tar.ajanlatok;
+  termekLista = null;
 }
 
 router.get('/api/kategoriak', async (req, res) => {
@@ -16,10 +16,10 @@ router.get('/api/kategoriak', async (req, res) => {
 });
 
 router.get('/api/termekek', async (req, res) => {
-  tar.termekek ??= JSON.stringify(await sorok(`SELECT t.TermekID, t.Cim, t.Szin, t.Tipus, t.Marka, t.Kep, t.Meret, t.Ar, t.AkciosAr,
+  termekLista ??= JSON.stringify(await sorok(`SELECT t.TermekID, t.Cim, t.Szin, t.Tipus, t.Marka, t.Kep, t.Meret, t.Ar, t.AkciosAr,
     t.Keszleten, t.KategoriaID, t.Stilus, t.MintaTipus, t.StilusCsoport, t.Nem, k.Nev AS Kategoria FROM termekek t
     JOIN kategoriak k ON t.KategoriaID = k.KategoriaID WHERE t.Aktiv = 1 ORDER BY t.TermekID`));
-  res.type('json').send(tar.termekek);
+  res.type('json').send(termekLista);
 });
 
 router.post('/api/termekek', admin, async (req, res) => {
@@ -48,10 +48,6 @@ router.patch('/api/termekek/:id', admin, async (req, res) => {
       return;
     }
     await conn.execute('UPDATE termekek SET Ar = ?, AkciosAr = NULL, Keszleten = ? WHERE TermekID = ?', [ar, keszlet, req.params.id]);
-    // A mintaajánlatok az eladási árból készültek, ezért arányosan követik az új árat (a valódi bolti ajánlatok maradnak).
-    if (regiAr > 0) {
-      await conn.execute('UPDATE ww_ajanlat SET Ar = GREATEST(1, ROUND(Ar * ? / ?)) WHERE TermekID = ? AND Minta = 1', [ar, regiAr, req.params.id]);
-    }
   });
   listaTorles();
   res.json({ message: 'Termék mentve.' });
@@ -62,35 +58,6 @@ router.delete('/api/termekek/:id', admin, async (req, res) => {
   if (!eredmeny.affectedRows) hiba(404, 'A termék nem található.');
   listaTorles();
   res.json({ message: 'Termék levéve a kínálatból.' });
-});
-
-// Ajánlatok a boltok adataival. Az azonos ajánlatok össze vannak vonva (ids: a termékek listája), így kisebb a válasz.
-router.get('/api/ajanlatok', async (req, res) => {
-  if (!tar.ajanlatok) {
-    const csoportok = new Map();
-    for (const { TermekID, ...a } of await sorok(`SELECT a.TermekID, a.Bolt, a.Ar, a.Minta, a.Url FROM ww_ajanlat a
-      JOIN termekek t ON t.TermekID = a.TermekID WHERE t.Aktiv = 1 AND ${ELERHETO_AJANLAT} ORDER BY a.Ar, a.Bolt`)) {
-      const bolt = BOLTOK[a.Bolt];
-      const ajanlat = { ...a, Jel: bolt?.Jel ?? null, Pont: bolt?.Pont ?? null, Nap: bolt?.Nap ?? null };
-      const kulcs = JSON.stringify(ajanlat);
-      if (!csoportok.has(kulcs)) csoportok.set(kulcs, { ...ajanlat, ids: [] });
-      csoportok.get(kulcs).ids.push(TermekID);
-    }
-    tar.ajanlatok = JSON.stringify([...csoportok.values()]);
-  }
-  res.type('json').send(tar.ajanlatok);
-});
-
-router.post('/api/admin/ajanlat', admin, async (req, res) => {
-  const { id, bolt, ar, url } = req.body;
-  if (!Number.isInteger(id) || !szoveg(bolt, 80) || !egesz(ar, 1, 99999999) ||
-      typeof url !== 'string' || !/^https:\/\//i.test(url) || url.length > 500) {
-    hiba(400, 'Adj meg terméket, boltnevet, árat és HTTPS terméklinket.');
-  }
-  await sorok(`INSERT INTO ww_ajanlat (TermekID, Bolt, Ar, Url, Minta) VALUES (?, ?, ?, ?, 0)
-    ON DUPLICATE KEY UPDATE Ar = VALUES(Ar), Url = VALUES(Url), Minta = 0`, [id, bolt.trim(), ar, url]);
-  listaTorles();
-  res.json({ ok: true });
 });
 
 router.get('/api/admin/felhasznalok', admin, async (req, res) => {
@@ -203,45 +170,47 @@ router.delete('/api/termekek/:id/ertekelesek', belepve, async (req, res) => {
   res.json({ message: 'Az értékelés törölve.' });
 });
 
-// A termékoldal kiegészítő adatai egy változathoz (egy szín, egy méret): leírás, cikkszám,
-// az utolsó eladás ára, a legmagasabb árajánlat és a saját árajánlatod.
+// A termékoldal kiegészítő adatai egy változathoz (egy szín, egy méret): leírás, cikkszám, az előző eladás,
+// a legmagasabb árajánlat, a saját árajánlatod, és hogy melyik nap érkezne meg, ha most rendelnéd meg.
 router.get('/api/termekek/:id/reszletek', belepve, async (req, res) => {
-  const id = Number(req.params.id);
-  if (!egesz(id, 1, 2147483647)) hiba(400, 'Érvénytelen termék.');
-  const [t] = await sorok('SELECT Leiras, SKU FROM termekek WHERE TermekID = ? AND Aktiv = 1', [id]);
-  if (!t) hiba(404, 'A termék nem található.');
-  // Az utolsó eladás: a legutóbbi kifizetett rendelés ára ebből a változatból.
-  const [eladas] = await sorok(`SELECT rt.Egysegar, r.Datum FROM rendelestetelek rt JOIN rendelesek r ON r.RendelesID = rt.RendelesID
-    WHERE rt.TermekID = ? AND r.Statusz IN (${ALLAPOTOK.map(() => '?').join(',')}) ORDER BY r.Datum DESC LIMIT 1`, [id, ...ALLAPOTOK]);
-  const [licit] = await sorok('SELECT MAX(Ar) AS Legmagasabb, COUNT(*) AS Db FROM ww_licit WHERE TermekID = ?', [id]);
+  const modell = await modellTermekei(req.params.id);
+  const id = modell.id;
+  const [t] = await sorok('SELECT Leiras, SKU FROM termekek WHERE TermekID = ?', [id]);
+  // Az előző eladás: a legutóbbi kifizetett rendelés ára ebből a változatból. Ha ebből még nem vettek,
+  // a modell (a többi szín és méret) legutóbbi eladása; a méret és a szín mutatja, melyik kelt el.
+  const [eladas] = await sorok(`SELECT rt.Egysegar, r.Datum, t.Meret, t.Szin FROM rendelestetelek rt
+    JOIN rendelesek r ON r.RendelesID = rt.RendelesID JOIN termekek t ON t.TermekID = rt.TermekID
+    WHERE rt.TermekID IN (${modell.helyek}) AND r.Statusz IN (${ALLAPOTOK.map(() => '?').join(',')})
+    ORDER BY rt.TermekID = ? DESC, r.Datum DESC LIMIT 1`, [...modell.ids, ...ALLAPOTOK, id]);
+  const [licit] = await sorok('SELECT MAX(Ar) AS Legmagasabb FROM ww_licit WHERE TermekID = ?', [id]);
   const [sajat] = await sorok('SELECT Ar FROM ww_licit WHERE FelhasznaloID = ? AND TermekID = ?', [req.session.user.id, id]);
+  // A rendelés is ennyi nappal számol (fizetes.js).
+  const erkezes = new Date();
+  erkezes.setDate(erkezes.getDate() + SZALLITAS_NAP);
   res.json({
     leiras: t.Leiras,
     sku: t.SKU,
-    utolsoEladas: eladas ? { ar: Number(eladas.Egysegar), datum: eladas.Datum } : null,
+    elozoEladas: eladas ? { ar: Number(eladas.Egysegar), datum: eladas.Datum, meret: eladas.Meret, szin: eladas.Szin } : null,
     legmagasabbLicit: licit.Legmagasabb === null ? null : Number(licit.Legmagasabb),
-    licitekSzama: Number(licit.Db),
-    sajatLicit: sajat ? Number(sajat.Ar) : null
+    sajatLicit: sajat ? Number(sajat.Ar) : null,
+    erkezes
   });
 });
 
-// Árajánlat (licit): mennyit adnál egy változatért. Ha egy bolt ennyiért vagy olcsóbban adja,
+// Árajánlat (licit): mennyit adnál egy változatért. Ha az ára ennyire vagy ez alá csökken (és van készleten),
 // értesítést kapsz (ertesites.js), az ajánlatod pedig teljesül, és törlődik.
 router.put('/api/termekek/:id/licit', belepve, async (req, res) => {
   const id = Number(req.params.id);
   const ar = req.body.ar;
   if (!egesz(id, 1, 2147483647)) hiba(400, 'Érvénytelen termék.');
   if (!egesz(ar, 1, 99999999)) hiba(400, 'Adj meg egy érvényes árat (egész forint).');
-  const [t] = await sorok(`SELECT t.Keszleten, (SELECT MIN(a.Ar) FROM ww_ajanlat a WHERE a.TermekID = t.TermekID AND ${ELERHETO_AJANLAT}) AS Legolcsobb
-    FROM termekek t WHERE t.TermekID = ? AND t.Aktiv = 1`, [id]);
+  const [t] = await sorok('SELECT Keszleten, COALESCE(AkciosAr, Ar) AS Ar FROM termekek WHERE TermekID = ? AND Aktiv = 1', [id]);
   if (!t) hiba(404, 'A termék nem található.');
-  // Ha már most kapható ennyiért, nincs mire várni: az „Új” fülön megveheted.
-  if (t.Keszleten > 0 && t.Legolcsobb !== null && ar >= Number(t.Legolcsobb)) {
-    hiba(400, 'Ennyiért már most megveheted: válaszd az Új fülön.');
-  }
+  // Ha már most kapható ennyiért, nincs mire várni: a Vásárlás fülön megveheted.
+  if (t.Keszleten > 0 && ar >= Number(t.Ar)) hiba(400, 'Ennyiért már most megveheted: válaszd a Vásárlás fület.');
   await sorok(`INSERT INTO ww_licit (FelhasznaloID, TermekID, Ar) VALUES (?, ?, ?)
     ON DUPLICATE KEY UPDATE Ar = VALUES(Ar), Datum = CURRENT_TIMESTAMP`, [req.session.user.id, id, ar]);
-  res.json({ message: 'Az ajánlatod mentve. Szólunk, ha valamelyik bolt ennyiért adja.' });
+  res.json({ message: 'Az ajánlatod mentve. Szólunk, ha ennyiért megveheted.' });
 });
 
 router.delete('/api/termekek/:id/licit', belepve, async (req, res) => {

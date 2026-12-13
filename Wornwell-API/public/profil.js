@@ -38,7 +38,7 @@ async function rendeleseim() {
     }
     // A várható szállítás csak a még úton lévő rendelésnél érdekes (a kézbesítettnél vagy lejártnál félrevezető lenne).
     const varhato = sor.Erkezes && !['Kézbesítve','Átvehető','Átvéve','Fizetés lejárt'].includes(sor.Statusz);
-    kartya.append(uj('p',tr(sor.Cim)+' ('+sor.Meret+') · '+sor.Mennyiseg+' × '+forint(sor.Egysegar)+(sor.Bolt ? ' · '+sor.Bolt : '')+(varhato ? ' · '+tr('Várható szállítás')+' '+new Date(sor.Erkezes).toLocaleDateString(document.documentElement.lang) : '')));
+    kartya.append(uj('p',tr(sor.Cim)+' ('+sor.Meret+') · '+sor.Mennyiseg+' × '+forint(sor.Egysegar)+(varhato ? ' · '+tr('Várható szállítás')+' '+new Date(sor.Erkezes).toLocaleDateString(document.documentElement.lang) : '')));
   }
   return rows;
 }

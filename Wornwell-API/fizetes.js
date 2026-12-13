@@ -2,26 +2,25 @@
 // és magától halad végig az állapotokon (lásd rendelesek.js).
 const router = require('express').Router();
 const { db, tranzakcio } = require('./adatbazis');
-const { hiba, belepve, BOLTOK, ELERHETO_AJANLAT } = require('./seged');
+const { hiba, belepve, SZALLITAS_NAP } = require('./seged');
 const { ertesit } = require('./ertesites');
 const { listaTorles } = require('./termekek');
 
-// A kosár tételei: termék, darabszám és bolt; egy termék egy boltból csak egyszer szerepelhet.
+// A kosár tételei: termék és darabszám; egy termék csak egyszer szerepelhet.
 function tetelek(lista) {
   if (!Array.isArray(lista) || !lista.length || lista.length > 50) hiba(400, 'Érvénytelen kosár.');
   const latott = new Set();
   for (const t of lista) {
-    if (!t || !Number.isInteger(t.id) || !Number.isInteger(t.db) || t.db < 1 || t.db > 99 ||
-        typeof t.bolt !== 'string' || latott.has(t.id + '|' + t.bolt)) {
+    if (!t || !Number.isInteger(t.id) || !Number.isInteger(t.db) || t.db < 1 || t.db > 99 || latott.has(t.id)) {
       hiba(400, 'Érvénytelen tétel.');
     }
-    latott.add(t.id + '|' + t.bolt);
+    latott.add(t.id);
   }
   return lista;
 }
 
-// A rendelés felvétele egy nyitott tranzakcióban: tételek a bolttal és az érkezéssel, készletcsökkentés.
-// A kosárban látott árnak egyeznie kell a mostani ajánlattal.
+// A rendelés felvétele egy nyitott tranzakcióban: tételek az érkezés napjával, készletcsökkentés.
+// A kosárban látott árnak egyeznie kell a termék mostani eladási árával.
 async function rendelesFelvetel(conn, felhasznaloId, lista) {
   const [uj] = await conn.execute('INSERT INTO rendelesek (FelhasznaloID, Vegosszeg) VALUES (?, 0)', [felhasznaloId]);
   let osszesFiller = 0;
@@ -29,13 +28,12 @@ async function rendelesFelvetel(conn, felhasznaloId, lista) {
   for (const t of [...lista].sort((a, b) => a.id - b.id)) {
     const [[termek]] = await conn.execute('SELECT * FROM termekek WHERE TermekID = ? AND Aktiv = 1 FOR UPDATE', [t.id]);
     if (!termek || termek.Keszleten < t.db) hiba(409, 'Megváltozott a készlet.');
-    const [[ajanlat]] = await conn.execute(`SELECT * FROM ww_ajanlat a WHERE a.TermekID = ? AND a.Bolt = ? AND ${ELERHETO_AJANLAT}`, [t.id, t.bolt]);
-    if (!ajanlat) hiba(409, 'Az ajánlat már nem elérhető.');
-    const ar = Number(ajanlat.Ar);
-    if (ar !== t.ar) hiba(409, 'Az ajánlat változott. Nyisd meg újra a kosarat.');
+    // Az eladási ár: az akciós ár, ha van, különben a rendes ár.
+    const ar = Number(termek.AkciosAr ?? termek.Ar);
+    if (ar !== t.ar) hiba(409, 'Az ár változott. Nyisd meg újra a kosarat.');
     osszesFiller += Math.round(ar * 100) * t.db;
-    await conn.execute(`INSERT INTO rendelestetelek (RendelesID, TermekID, Mennyiseg, Egysegar, Bolt, Szin, Erkezes)
-      VALUES (?, ?, ?, ?, ?, ?, CURRENT_DATE + INTERVAL ? DAY)`, [uj.insertId, t.id, t.db, ar, ajanlat.Bolt, termek.Szin, BOLTOK[ajanlat.Bolt]?.Nap ?? null]);
+    await conn.execute(`INSERT INTO rendelestetelek (RendelesID, TermekID, Mennyiseg, Egysegar, Szin, Erkezes)
+      VALUES (?, ?, ?, ?, ?, CURRENT_DATE + INTERVAL ? DAY)`, [uj.insertId, t.id, t.db, ar, termek.Szin, SZALLITAS_NAP]);
     await conn.execute('UPDATE termekek SET Keszleten = Keszleten - ? WHERE TermekID = ?', [t.db, t.id]);
   }
   await conn.execute('UPDATE rendelesek SET Vegosszeg = ? WHERE RendelesID = ?', [osszesFiller / 100, uj.insertId]);

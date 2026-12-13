@@ -79,7 +79,7 @@ oldal(async () => {
       // A darab kapható változatai ugyanabban a színben. Ha a termék megszűnt, a hasonló stílusúak közül.
       const eredeti = termekek.find(t => t.TermekID === d.id);
       const jeloltek = eredeti ? variantsOf(eredeti) : termekek.filter(t => d.stilus && t.Stilus === d.stilus);
-      const valtozatok = jeloltek.filter(t => t.Szin === d.szin && t.Keszleten > 0 && offersFor(t).length);
+      const valtozatok = jeloltek.filter(t => t.Szin === d.szin && t.Keszleten > 0);
       if (!valtozatok.length) {
         hianyos = true;
         cimke.append(uj('small', tr('Már nem elérhető')));
@@ -93,7 +93,7 @@ oldal(async () => {
       const meretenkent = valtozatok
         .filter((v, i) => valtozatok.findIndex(x => x.Meret === v.Meret) === i)
         .sort((a, b) => sizeOrder(a.Meret, b.Meret));
-      for (const v of meretenkent) valaszto.add(new Option(v.Meret + ' · ' + forint(ajanlat(v).Ar), v.TermekID));
+      for (const v of meretenkent) valaszto.add(new Option(v.Meret + ' · ' + forint(eladasiAr(v)), v.TermekID));
 
       // Előre kijelölve: a mentett méret, ha belefér a profilban megadott méreteidbe, különben az első, ami belefér.
       const illo = valtozatok.find(t => matchesSize(t) && t.Meret === d.meret) || valtozatok.find(matchesSize);
@@ -125,7 +125,7 @@ oldal(async () => {
           valaszto.focus();
           throw new Error(tr('Méret kiválasztása'));
         }
-        addLine(t, ajanlat(t), ujKosar);
+        addLine(t, ujKosar);
       }
       kosar = ujKosar;
       kosarMentes();
@@ -141,7 +141,7 @@ oldal(async () => {
       });
       babaHely.replaceChildren(baba(viselt));
       kosarGomb.disabled = !kivalasztott.length || kivalasztott.some(t => !t);
-      const ar = kivalasztott.reduce((sum, t) => sum + (t ? Number(ajanlat(t).Ar) : 0), 0);
+      const ar = kivalasztott.reduce((sum, t) => sum + (t ? eladasiAr(t) : 0), 0);
       osszeg.textContent = tr('Jelenlegi összár') + ' · ' + forint(ar);
     }
 

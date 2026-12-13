@@ -26,12 +26,12 @@ oldal(() => {
     elem('fizOsszeg').textContent = '–';
     elem('kuponForm').hidden = true;
   } else {
-    // Tételenként: kép, név, méret, bolt, darabszám és a sor ára.
+    // Tételenként: kép, név, méret, darabszám és a sor ára.
     for (const s of adat.osszesito) {
       const sor = uj('li');
       const kep = safeImage({ Kep: s.kep, Cim: s.nev });
       const info = uj('div');
-      info.append(uj('strong', s.nev), uj('small', s.meret + ' · ' + s.bolt + ' · ' + s.db + ' ' + tr('db')));
+      info.append(uj('strong', s.nev), uj('small', s.meret + ' · ' + s.db + ' ' + tr('db')));
       sor.append(kep, info, uj('span', forint(s.ar * s.db)));
       lista.append(sor);
     }

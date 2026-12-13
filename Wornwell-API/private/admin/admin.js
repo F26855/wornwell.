@@ -70,7 +70,6 @@ async function termekFrissites() {
   const valasztott = elem('adminTermek').value;
   termekek = await api('termekek');
   elem('adminTermek').replaceChildren(...termekek.map(t => new Option(t.Cim + ' · ' + t.Meret,t.TermekID)));
-  elem('offerProduct').replaceChildren(...termekek.map(t=>new Option(t.Cim+' · '+t.Szin+' · '+t.Meret,t.TermekID)));
   if (valasztott) elem('adminTermek').value = valasztott;
   adminMezok();
 }
@@ -93,5 +92,3 @@ oldal(async () => {
   await felhasznalok('');
   await adminRendelesek();
 });
-
-urlap('offerForm',async d=>{await api('admin/ajanlat','POST',{...d,id:Number(d.id),ar:Number(d.ar)});uzenet('Webshopajánlat mentve.');});

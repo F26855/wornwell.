@@ -87,20 +87,21 @@ CREATE TABLE IF NOT EXISTS rendelesek (
   CONSTRAINT rendeles_kupon FOREIGN KEY (KuponID) REFERENCES kuponok(KuponID)
 ) ENGINE=InnoDB;
 
--- Rendelt tételek. Bolt: melyik webshop ajánlatából; Szin: a rendeléskori szín; Erkezes: a várható érkezés napja.
+-- Rendelt tételek. Szin: a rendeléskori szín; Erkezes: a várható érkezés napja.
 CREATE TABLE IF NOT EXISTS rendelestetelek (
   TetelID int(11) NOT NULL auto_increment,
   RendelesID int(11) NOT NULL,
   TermekID int(11) NOT NULL,
   Mennyiseg int(11) NOT NULL,
   Egysegar decimal(10,2) NOT NULL,
-  Bolt varchar(80) DEFAULT NULL,
   Szin varchar(30) DEFAULT NULL,
   Erkezes date DEFAULT NULL,
   PRIMARY KEY (TetelID),
   FOREIGN KEY (RendelesID) REFERENCES rendelesek(RendelesID) ON DELETE RESTRICT ON UPDATE RESTRICT,
   FOREIGN KEY (TermekID) REFERENCES termekek(TermekID) ON DELETE RESTRICT ON UPDATE RESTRICT
 ) ENGINE=InnoDB;
+-- A régi adatbázisokban a tételnél a bolt neve is szerepelt; boltok már nincsenek, ezért az oszlop megszűnik.
+ALTER TABLE rendelestetelek DROP COLUMN IF EXISTS Bolt;
 
 -- Termékértékelések (egy modellre felhasználónként egy).
 CREATE TABLE IF NOT EXISTS ertekelesek (
@@ -129,16 +130,8 @@ CREATE TABLE IF NOT EXISTS gardrob (
   FOREIGN KEY (TermekID) REFERENCES termekek(TermekID)
 ) ENGINE=InnoDB;
 
--- Webshopajánlatok: egy termék több boltban, más-más áron. Minta=1: generált mintaajánlat, Minta=0: valódi ajánlat.
-CREATE TABLE IF NOT EXISTS ww_ajanlat (
-  TermekID int(11) NOT NULL,
-  Bolt varchar(80) NOT NULL,
-  Ar decimal(10,2) NOT NULL,
-  Url varchar(500) DEFAULT NULL,
-  Minta tinyint(4) NOT NULL DEFAULT 0,
-  PRIMARY KEY (TermekID, Bolt),
-  FOREIGN KEY (TermekID) REFERENCES termekek(TermekID)
-) ENGINE=InnoDB;
+-- A régi webshopajánlatok táblája: boltok már nincsenek, minden terméknek egy ára van (Ar, akcióban AkciosAr).
+DROP TABLE IF EXISTS ww_ajanlat;
 
 -- Szettek és a szettnapló. Darabok: a ruhák a próbababa helyeivel (JSON).
 -- Mentett szett: a Nap üres, a Kulcs a megosztási link azonosítója. Naplóbejegyzés: a Nap az a nap, amikor viselted
@@ -215,8 +208,8 @@ CREATE TABLE IF NOT EXISTS ww_ertesites (
   FOREIGN KEY (FelhasznaloID) REFERENCES felhasznalok(FelhasznaloID) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
--- Árajánlatok (licitek): mennyit adna a vásárló egy változatért (egy szín, egy méret). Ha egy bolt ennyiért
--- vagy olcsóbban kínálja (és van készleten), értesítést kap, az ajánlata pedig teljesül, és törlődik.
+-- Árajánlatok (licitek): mennyit adna a vásárló egy változatért (egy szín, egy méret). Ha az ára ennyire
+-- vagy ez alá csökken (és van készleten), értesítést kap, az ajánlata pedig teljesül, és törlődik.
 CREATE TABLE IF NOT EXISTS ww_licit (
   FelhasznaloID int(11) NOT NULL,
   TermekID int(11) NOT NULL,
@@ -265,11 +258,6 @@ INSERT INTO termekek (Cim,Szin,Tipus,Meret,Ar,Keszleten,KategoriaID,Kep)
 SELECT 'North kockás ing','Világos kockás','Ingek','M',11900,7,MIN(KategoriaID),'https://cdn.dummyjson.com/product-images/mens-shirts/men-check-shirt/1.webp'
 FROM kategoriak WHERE Nev='Ingek' HAVING COUNT(*)>0 AND NOT EXISTS (SELECT 1 FROM termekek WHERE Cim='North kockás ing' AND Szin='Világos kockás');
 
--- Mintaajánlatok a márka nélküli termékekhez (két boltból).
-INSERT IGNORE INTO ww_ajanlat (TermekID,Bolt,Ar,Minta)
-SELECT TermekID,'Studio Store',COALESCE(AkciosAr,Ar),1 FROM termekek WHERE Marka IS NULL OR Marka='Wornwell';
-INSERT IGNORE INTO ww_ajanlat (TermekID,Bolt,Ar,Minta)
-SELECT TermekID,'Street Market',ROUND(COALESCE(AkciosAr,Ar)*1.12),1 FROM termekek WHERE Marka IS NULL OR Marka='Wornwell';
 
 -- A H&M-archívum termékei egy ideiglenes táblán keresztül (színenként és méretenként egy sor).
 START TRANSACTION;
@@ -10693,15 +10681,6 @@ SELECT s.Cim,s.Szin,s.Tipus,'H&M',CONCAT('/kepek/',s.FotoID,'.webp'),s.Meret,s.A
 ALTER TABLE termekek ADD COLUMN IF NOT EXISTS Nem varchar(5) DEFAULT NULL AFTER Alapruha;
 UPDATE termekek SET Nem='ferfi' WHERE StilusCsoport='Menswear' OR Stilus IN ('HM-519975','HM-382127','HM-282832','HM-254303','HM-365439','HM-145872','HM-533406','HM-261606','HM-362997','HM-387348');
 UPDATE termekek SET Nem='noi' WHERE StilusCsoport IN ('Ladieswear','Ladies Accessories','Lingeries/Tights','Divided') OR Stilus IN ('HM-794321','HM-572955','HM-738815');
--- Mintaajánlatok a boltokból. A boltok jele, értékelése és szállítási ideje a seged.js BOLTOK listájában van.
-INSERT IGNORE INTO ww_ajanlat (TermekID,Bolt,Ar,Minta)
-SELECT t.TermekID,b.Bolt,ROUND(COALESCE(t.AkciosAr,t.Ar)*(0.91+MOD(CRC32(CONCAT(COALESCE(t.Stilus,t.Cim),b.Bolt)),25)/100)),1
- FROM termekek t CROSS JOIN (
-  SELECT 1 AS Sorszam,'Studio Store' AS Bolt UNION ALL SELECT 2,'Street Market' UNION ALL SELECT 3,'Nord Archive'
-  UNION ALL SELECT 4,'Tempo Goods' UNION ALL SELECT 5,'Atlas Supply' UNION ALL SELECT 6,'Forma House'
-  UNION ALL SELECT 7,'Mono Edit' UNION ALL SELECT 8,'Orbit Store' UNION ALL SELECT 9,'Local Thread' UNION ALL SELECT 10,'Arc Outlet'
- ) b WHERE t.Aktiv=1 AND (t.Stilus IS NOT NULL OR t.Kep LIKE 'https://cdn.dummyjson.com/%')
- AND (MOD(b.Sorszam+CRC32(COALESCE(t.Stilus,t.Cim)),10) >= MOD(CRC32(COALESCE(t.Stilus,t.Cim)),3));
 
 -- Alapruhák: minden új fiók ezekkel indul a saját ruhái között (nyolc típus első elérhető H&M-darabja).
 UPDATE termekek SET Alapruha = TermekID IN (SELECT id FROM (

@@ -170,12 +170,20 @@ document.addEventListener('click', e => {
 });
 
 // ---- Kosár ----
-// A kosár a böngészőben marad (localStorage), így bezárás után is megvan: [{ id, db, bolt }].
+// A kosár a böngészőben marad (localStorage), így bezárás után is megvan: [{ id, db }], termékenként egy sor.
 const KOSAR_KULCS = 'wornwell-kosar';
 function kosarBetoltes() {
   try {
     const mentett = JSON.parse(localStorage.getItem(KOSAR_KULCS));
-    return Array.isArray(mentett) ? mentett : [];
+    if (!Array.isArray(mentett)) return [];
+    // A régi kosarakban egy termék boltonként külön sorban is lehetett: ezeket egy sorba vonjuk össze.
+    const osszevont = [];
+    for (const x of mentett) {
+      const meglevo = osszevont.find(s => s.id === x.id);
+      if (meglevo) meglevo.db += x.db;
+      else osszevont.push({ id: x.id, db: x.db });
+    }
+    return osszevont;
   } catch {
     return [];
   }
@@ -195,7 +203,7 @@ function kosarTorles() {
 // ha nem tudjuk, mi lett kifizetve, az egész kosár ürül.
 function kosarbolKivesz(fizetett) {
   kosar = Array.isArray(fizetett)
-    ? kosarBetoltes().filter(x => !fizetett.some(t => t.id === x.id && (!x.bolt || x.bolt === t.bolt)))
+    ? kosarBetoltes().filter(x => !fizetett.some(t => t.id === x.id))
     : [];
   kosarMentes();
 }
