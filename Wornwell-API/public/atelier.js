@@ -60,9 +60,68 @@ function sizePanel(container,onChange){
 
 // Nem szerinti ajánlás: férfinak nem dobunk fel női darabot, nőnek férfit.
 function termekNeme(t) {
+  if (t.Nem==='ferfi' || t.Nem==='noi') return t.Nem; // az adatbázis Nem oszlopa (a sportruháknál is pontos)
   if (t.StilusCsoport==='Menswear' || /\/mens-/.test(t.Kep||'')) return 'ferfi';
   if (/Ladies|Lingeries|Divided/.test(t.StilusCsoport||'')) return 'noi';
   return '';
+}
+
+// ---- Bolt: választott nem (Nő / Férfi / Mind) ----
+// A bolt és a kereső ezt használja. A választás a böngészőben megmarad, így oldalváltás után is él;
+// ha még nincs, a profilban megadott nemből indul (nő → Nő, férfi → Férfi, egyébként Nő).
+const BOLT_NEMEK = [['noi','Nők'],['ferfi','Férfiak'],['mind','Mind']];
+const BOLT_NEM_KULCS = 'ww-bolt-nem';
+function boltNeme() {
+  try {
+    const mentett = localStorage.getItem(BOLT_NEM_KULCS);
+    if (BOLT_NEMEK.some(([k]) => k===mentett)) return mentett;
+  } catch {}
+  return fiok?.nem==='2' ? 'ferfi' : 'noi';
+}
+function boltNemeBeallit(nem) {
+  try { localStorage.setItem(BOLT_NEM_KULCS, nem); } catch {}
+}
+// A nem nélküli (uniszex) termékek mindkét oldalon látszanak.
+function nemhezIllik(t, nem) {
+  if (nem==='mind') return true;
+  const n = termekNeme(t);
+  return !n || n===nem;
+}
+
+// ---- Bolt: kategóriák ----
+// A bal oldali sáv kategóriái a típusból és a névből. A kért fő kategóriák vannak elöl, utánuk a többi.
+const BOLT_KATEGORIAK = [
+  ['polok','Pólók'], ['kapucnis','Kapucnis pulóverek'], ['melegitofelsok','Melegítőfelsők'], ['farmerek','Farmerek'],
+  ['nadragok','Nadrágok'], ['melegitonadragok','Melegítőnadrágok'], ['dzsekik','Dzsekik'], ['kabatok','Kabátok'], ['cipok','Cipők'],
+  ['ingek','Ingek és blúzok'], ['felsok','Topok és felsők'], ['puloverek','Pulóverek és kardigánok'], ['zakok','Zakók és mellények'],
+  ['ruhak','Ruhák'], ['szoknyak','Szoknyák'], ['rovidnadragok','Rövidnadrágok'], ['leggingsek','Leggingsek'],
+  ['fehernemu','Fehérnemű és zokni'], ['furdoruhak','Fürdőruhák'], ['haloruhak','Hálóruhák'], ['kiegeszitok','Kiegészítők']
+];
+const BOLT_KATEGORIA_NEVEK = Object.fromEntries(BOLT_KATEGORIAK);
+function boltKategoria(t) {
+  const tipus = t.Tipus || '', nev = (t.Cim || '').toLowerCase();
+  if (meretCsoport(tipus)==='cipo') return 'cipok';
+  if (/\bcoat\b|overcoat|parka|trench/.test(nev) || tipus==='Coat') return 'kabatok';
+  if (/jacket/.test(nev) || tipus==='Jacket') return 'dzsekik';
+  if (tipus==='Blazer' || tipus==='Tailored Waistcoat') return 'zakok';
+  if (tipus==='Hoodie') return 'kapucnis';
+  if (/sweatshirt/.test(nev)) return 'melegitofelsok';
+  if (tipus==='T-shirt' || tipus==='Polo shirt' || tipus==='Pólók') return 'polok';
+  if (tipus==='Sweater' || tipus==='Cardigan') return 'puloverek';
+  if (tipus==='Shirt' || tipus==='Blouse' || tipus==='Ingek') return 'ingek';
+  if (tipus==='Top' || tipus==='Vest top') return 'felsok';
+  if (tipus==='Trousers' || tipus==='Leggings/Tights') {
+    if (/jeans|denim|treggings/.test(nev)) return 'farmerek';
+    if (/sweatpants|tech jogger/.test(nev)) return 'melegitonadragok';
+    return tipus==='Trousers' ? 'nadragok' : 'leggingsek';
+  }
+  if (tipus==='Shorts') return 'rovidnadragok';
+  if (tipus==='Skirt') return 'szoknyak';
+  if (/^Pyjama|Night gown|Robe/.test(tipus)) return 'haloruhak';
+  if (/Bikini|Swim/.test(tipus)) return 'furdoruhak';
+  if (/Bra|Underwear|Socks/.test(tipus)) return 'fehernemu';
+  if (meretCsoport(tipus)==='ruha') return 'ruhak';
+  return 'kiegeszitok';
 }
 function ajanlhato(t) {
   const nem = fiok?.nem;

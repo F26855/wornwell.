@@ -576,6 +576,44 @@ Javaslatok|Suggestions|Vorschläge|Suggestions|Sugerencias
 Márkák|Brands|Marken|Marques|Marcas
 Legutóbbi kereséseid|Your recent searches|Deine letzten Suchen|Tes recherches récentes|Tus búsquedas recientes
 Összes találat a boltban|All results in the shop|Alle Treffer im Shop|Tous les résultats de la boutique|Todos los resultados de la tienda
+Nők|Women|Damen|Femme|Mujer
+Férfiak|Men|Herren|Homme|Hombre
+Mind|All|Alle|Tout|Todo
+Kínálat|Range|Sortiment|Collection|Colección
+Szűrők|Filters|Filter|Filtres|Filtros
+Összes törlése|Clear all|Alle löschen|Tout effacer|Borrar todo
+Mutasd a termékeket|Show products|Produkte anzeigen|Voir les produits|Ver productos
+Mutasd|Show|Anzeigen|Voir|Ver
+Kategóriák|Categories|Kategorien|Catégories|Categorías
+Ruhaméret|Clothing size|Kleidergröße|Taille de vêtement|Talla de ropa
+Cipőméret|Shoe size|Schuhgröße|Pointure|Talla de calzado
+Csak az én méreteim|Only my sizes|Nur meine Größen|Seulement mes tailles|Solo mis tallas
+Méreteim beállítása|Set my sizes|Meine Größen festlegen|Définir mes tailles|Configurar mis tallas
+Minimum (Ft)|Minimum (HUF)|Minimum (HUF)|Minimum (HUF)|Mínimo (HUF)
+Maximum (Ft)|Maximum (HUF)|Maximum (HUF)|Maximum (HUF)|Máximo (HUF)
+Továbbiak|More|Mehr|Plus|Más
+Nincs a szűrőknek megfelelő termék.|No products match your filters.|Keine Produkte entsprechen deinen Filtern.|Aucun produit ne correspond à tes filtres.|Ningún producto coincide con tus filtros.
+Összes szűrő törlése|Clear all filters|Alle Filter löschen|Effacer tous les filtres|Borrar todos los filtros
+Szűrő törlése|Remove filter|Filter entfernen|Retirer le filtre|Quitar filtro
+Keresés…|Search…|Suchen…|Rechercher…|Buscar…
+Termék, kategória, márka vagy szín…|Product, category, brand or colour…|Produkt, Kategorie, Marke oder Farbe…|Produit, catégorie, marque ou couleur…|Producto, categoría, marca o color…
+Termékek|Products|Produkte|Produits|Productos
+Bezárás (Esc)|Close (Esc)|Schließen (Esc)|Fermer (Échap)|Cerrar (Esc)
+Kapucnis pulóverek|Hoodies|Hoodies|Sweats à capuche|Sudaderas con capucha
+Melegítőfelsők|Sweatshirts|Sweatshirts|Sweat-shirts|Sudaderas
+Farmerek|Jeans|Jeans|Jeans|Vaqueros
+Melegítőnadrágok|Sweatpants|Jogginghosen|Pantalons de jogging|Pantalones de chándal
+Dzsekik|Jackets|Jacken|Vestes|Chaquetas
+Ingek és blúzok|Shirts & blouses|Hemden & Blusen|Chemises et blouses|Camisas y blusas
+Topok és felsők|Tops|Tops|Tops|Tops
+Pulóverek és kardigánok|Jumpers & cardigans|Pullover & Strickjacken|Pulls et cardigans|Jerséis y cárdigans
+Zakók és mellények|Blazers & waistcoats|Blazer & Westen|Blazers et gilets|Americanas y chalecos
+Szoknyák|Skirts|Röcke|Jupes|Faldas
+Rövidnadrágok|Shorts|Shorts|Shorts|Pantalones cortos
+Leggingsek|Leggings|Leggings|Leggings|Leggings
+Fehérnemű és zokni|Underwear & socks|Unterwäsche & Socken|Sous-vêtements et chaussettes|Ropa interior y calcetines
+Fürdőruhák|Swimwear|Bademode|Maillots de bain|Bañadores
+Hálóruhák|Nightwear|Nachtwäsche|Vêtements de nuit|Ropa de dormir
 `.split('\n')) {
   const cols = line.split('|');
   nyelviTabla.set(cols[0], cols);

@@ -17,7 +17,7 @@ router.get('/api/kategoriak', async (req, res) => {
 
 router.get('/api/termekek', async (req, res) => {
   tar.termekek ??= JSON.stringify(await sorok(`SELECT t.TermekID, t.Cim, t.Szin, t.Tipus, t.Marka, t.Kep, t.Meret, t.Ar, t.AkciosAr,
-    t.Keszleten, t.KategoriaID, t.Stilus, t.MintaTipus, t.StilusCsoport, k.Nev AS Kategoria FROM termekek t
+    t.Keszleten, t.KategoriaID, t.Stilus, t.MintaTipus, t.StilusCsoport, t.Nem, k.Nev AS Kategoria FROM termekek t
     JOIN kategoriak k ON t.KategoriaID = k.KategoriaID WHERE t.Aktiv = 1 ORDER BY t.TermekID`));
   res.type('json').send(tar.termekek);
 });

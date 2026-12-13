@@ -35,7 +35,8 @@ Node.js 22 vagy újabb kell. Az adatbázist nem kell kézzel importálni: a szer
 | Set Deck | Szett összeállítása a próbababán a saját ruháidból, mentés képként is. |
 | Barátok | Barátjelölés felhasználónévvel, üzenetek, szett megosztása. |
 | Hírfolyam | A barátok szettjei, kedvelés, hozzászólás. |
-| Bolt, Kedvencek | A kínálat szűrőkkel. A csillag kedvencnek jelöl, az „Ez megvan nekem” saját ruhának. |
+| Bolt, Kedvencek | Felül Nők / Férfiak / Mind választó (a választás megmarad), balra szűrősáv: kategóriák, méret, szín, ár, márka, ruhatípus és kollekció, mindegyik mellett a találatok számával. Telefonon a szűrők kihúzható fiókban vannak. A csillag kedvencnek jelöl, az „Ez megvan nekem” saját ruhának. |
+| Keresés | A fejléc keresősávja (vagy Ctrl+K, /) teljes képernyős keresőt nyit: gépelés közben termékek képpel, árral és színekkel; név, kategória, márka, szín és nem szerint is keres („black men hoodie”). Esc zárja be. |
 | Termékoldal | Nagy kép a színekkel, méretek a legjobb árral, panel (részletek, illeszkedés, értékelések, mentés). Egy méretre kattintva a méretlap: a webshopok ajánlatai és árajánlat („Ajánlatot teszek”). Alatta „Teljes szett” ajánló. |
 | Fizetés | Kupon (WELCOME10, WORNWELL15) és szimulált fizetés, valódi terhelés nélkül. |
 | Profil | Profilkép, méretek, nyelv és téma, adatok, jelszócsere, rendelések. |
@@ -62,6 +63,7 @@ A mezők leírása, a korábbi tervek és a felhasználói útmutató a `Trió D
 
 ## Jó tudni
 
+- A termékképek helyben vannak a `public/kepek` mappában (átlátszó hátterű WebP, 900×1200, középre igazítva). A kínálatban csak felnőtt termékek vannak, modellenként 3–5 színnel, és minden színnek saját képe van. A `ruhaaruhaz.sql` minden indításkor ennek megfelelően frissíti a meglévő adatbázist is; a kivezetett termékek csak inaktívak lesznek, így a régi rendelések megmaradnak.
 - Az árak, a készletek és a webshopok adatai mintaadatok. A fizetés szimulált, valódi terhelés nincs.
 - Árajánlat: ha egy bolt annyiért vagy olcsóbban adja a terméket (és van készleten), amennyit ajánlottál, értesítést kapsz, és az ajánlatod teljesül.
 - A rendelés állapota magától lép: Feldolgozás alatt, 1 perc múlva Szállítás alatt, újabb 2 perc múlva Kézbesítve.
