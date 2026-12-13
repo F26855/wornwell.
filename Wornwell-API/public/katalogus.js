@@ -109,15 +109,12 @@ function szamol() {
 
 // A nem választó számai: hány modell látszana Nő, Férfi és Mind állásban (a többi szűrővel együtt).
 function nemSzamolas() {
-  const mentett = szuro.nem, eredmeny = {};
-  const osszes = termekek.filter(t => offerFor(t, shop));
-  for (const [nem] of BOLT_NEMEK) {
-    const latott = new Set();
-    for (const t of osszes) if (nemhezIllik(t, nem) && !fennakad(t).length) latott.add(modelKey(t));
-    eredmeny[nem] = latott.size;
+  const latott = { noi: new Set(), ferfi: new Set(), mind: new Set() };
+  for (const t of termekek) {
+    if (!offerFor(t, shop) || fennakad(t).length) continue;
+    for (const nem in latott) if (nemhezIllik(t, nem)) latott[nem].add(modelKey(t));
   }
-  szuro.nem = mentett;
-  return eredmeny;
+  return { noi: latott.noi.size, ferfi: latott.ferfi.size, mind: latott.mind.size };
 }
 
 function kirajzol() {
@@ -155,7 +152,7 @@ function kirajzol() {
     cards.append(tobb);
   }
   const szam = groups.length + ' ' + tr('termék');
-  elem('talalatSzam').textContent = szam;
+  szamCsere(elem('talalatSzam'), szam);
   elem('szuroMutat').textContent = tr('Mutasd') + ': ' + szam;
   nemSzamok = kedvencek ? {} : nemSzamolas();
   nemValtoRajz();
@@ -182,26 +179,19 @@ function nemValtoRajz() {
   const doboz = elem('nemValto');
   doboz.hidden = kedvencek;
   if (kedvencek) return;
-  doboz.replaceChildren();
-  for (const [kulcs, nev] of BOLT_NEMEK) {
-    const b = gomb('', () => {
-      if (szuro.nem === kulcs) return;
-      szuro.nem = kulcs;
-      boltNemeBeallit(kulcs);
-      alapLista();
-      // A másik nemnél nem létező kategóriák, típusok és méretek kikerülnek a szűrőkből.
-      for (const [lap, , ertek, halmaz] of LAPOK) {
-        if (!halmaz) continue;
-        const van = new Set(alapTermekek.map(ertek));
-        for (const x of [...szuro[halmaz]]) if (!van.has(x)) szuro[halmaz].delete(x);
-      }
-      frissit();
-    });
-    b.append(uj('span', tr(nev)));
-    if (nemSzamok[kulcs] != null) b.append(uj('small', String(nemSzamok[kulcs])));
-    b.setAttribute('aria-pressed', String(szuro.nem === kulcs));
-    doboz.append(b);
-  }
+  nemValto(doboz, szuro.nem, kulcs => {
+    if (szuro.nem === kulcs) return;
+    szuro.nem = kulcs;
+    boltNemeBeallit(kulcs);
+    alapLista();
+    // A másik nemnél nem létező kategóriák, típusok és méretek kikerülnek a szűrőkből.
+    for (const [, , ertek, halmaz] of LAPOK) {
+      if (!halmaz) continue;
+      const van = new Set(alapTermekek.map(ertek));
+      for (const x of [...szuro[halmaz]]) if (!van.has(x)) szuro[halmaz].delete(x);
+    }
+    frissit();
+  }, nemSzamok);
 }
 
 // ---- Szűrősáv ----
@@ -229,7 +219,7 @@ function valtoSor(lap, halmaz, ertek, felirat, elotag) {
 function szurosavRajz() {
   const fokusz = document.activeElement?.dataset?.fokusz;
   const tartalom = elem('szuroTartalom');
-  for (const [lap, cim] of LAPOK) {
+  for (const [lap, cim, , halmaz] of LAPOK) {
     let d = lapElemek.get(lap);
     if (!d) {
       d = uj('details', undefined, 'szuro-lap');
@@ -240,7 +230,6 @@ function szurosavRajz() {
       lapElemek.set(lap, d);
       tartalom.append(d);
     }
-    const halmaz = LAPOK.find(x => x[0] === lap)[3];
     const db = halmaz ? szuro[halmaz].size : (szuro.min || szuro.max ? 1 : 0);
     d.querySelector('.szuro-lap-db').textContent = db ? String(db) : '';
     const doboz = d.querySelector('.szuro-lap-tartalom');
@@ -371,12 +360,14 @@ function lapTartalom(lap) {
 }
 
 // ---- Aktív szűrők ----
+// A jelölőnégyzetes szűrők halmazai (a lapok közül azok, amelyeknek van halmaza; az árnak nincs).
+const HALMAZOK = LAPOK.filter(l => l[3]).map(l => l[3]);
 function aktivDb() {
-  return ['kategoriak', 'meretek', 'szinek', 'markak', 'tipusok', 'kollekciok'].reduce((n, k) => n + szuro[k].size, 0)
+  return HALMAZOK.reduce((n, k) => n + szuro[k].size, 0)
     + (szuro.min ? 1 : 0) + (szuro.max ? 1 : 0) + (szuro.q ? 1 : 0) + (szuro.csoport ? 1 : 0);
 }
 function mindenTorlese() {
-  for (const k of ['kategoriak', 'meretek', 'szinek', 'markak', 'tipusok', 'kollekciok']) szuro[k].clear();
+  for (const k of HALMAZOK) szuro[k].clear();
   Object.assign(szuro, { min: '', max: '', q: '', csoport: '' });
   for (const i of document.querySelectorAll('.ar-sor input')) i.value = '';
 }
@@ -412,11 +403,10 @@ function cimFrissites() {
   const p = new URLSearchParams();
   if (shop) p.set('shop', shop);
   if (!kedvencek) p.set('nem', szuro.nem);
-  const lista = (kulcs, halmaz) => { if (szuro[halmaz].size) p.set(kulcs, [...szuro[halmaz]].join(',')); };
   if (szuro.q) p.set('q', szuro.q);
   if (szuro.csoport) p.set('csoport', szuro.csoport);
-  lista('kategoria', 'kategoriak'); lista('meret', 'meretek'); lista('szin', 'szinek'); lista('marka', 'markak');
-  lista('tipus', 'tipusok'); lista('kollekcio', 'kollekciok');
+  // A jelölt értékek lapkulccsal, vesszővel elválasztva (pl. szin=Black,Blue).
+  for (const [lap, , , halmaz] of LAPOK) if (halmaz && szuro[halmaz].size) p.set(lap, [...szuro[halmaz]].join(','));
   if (szuro.min) p.set('min', szuro.min);
   if (szuro.max) p.set('max', szuro.max);
   history.replaceState(null, '', location.pathname + (p.size ? '?' + p : '') + location.hash);
@@ -455,9 +445,10 @@ oldal(async () => {
   if (!kedvencek) boltNemeBeallit(szuro.nem);
   szuro.q = cim.get('q') || '';
   if (Object.hasOwn(CSOPORT_NEVEK, cim.get('csoport'))) szuro.csoport = cim.get('csoport');
-  const betolt = (kulcs, halmaz) => { for (const x of (cim.get(kulcs) || '').split(',')) if (x) szuro[halmaz].add(x); };
-  betolt('kategoria', 'kategoriak'); betolt('meret', 'meretek'); betolt('szin', 'szinek'); betolt('marka', 'markak');
-  betolt('tipus', 'tipusok'); betolt('kollekcio', 'kollekciok');
+  for (const [lap, , , halmaz] of LAPOK) {
+    if (!halmaz) continue;
+    for (const x of (cim.get(lap) || '').split(',')) if (x) szuro[halmaz].add(x);
+  }
   szuro.min = cim.get('min') || '';
   szuro.max = cim.get('max') || '';
   // Az „én méreteim” a boltban alapból be van kapcsolva, ha már megadtál méreteket. A kedvenceknél nem: ott

@@ -81,6 +81,17 @@ function boltNeme() {
 function boltNemeBeallit(nem) {
   try { localStorage.setItem(BOLT_NEM_KULCS, nem); } catch {}
 }
+// Nem választó gombjai (Nők / Férfiak / Mind) a bolt tetején és a keresőben; a számok (ha vannak) a gombokra kerülnek.
+function nemValto(doboz, aktualis, valaszt, szamok = {}) {
+  doboz.replaceChildren();
+  for (const [kulcs, nev] of BOLT_NEMEK) {
+    const b = gomb('', () => valaszt(kulcs));
+    b.append(uj('span', tr(nev)));
+    if (szamok[kulcs] != null) b.append(uj('small', String(szamok[kulcs])));
+    b.setAttribute('aria-pressed', String(kulcs === aktualis));
+    doboz.append(b);
+  }
+}
 // A nem nélküli (uniszex) termékek mindkét oldalon látszanak.
 function nemhezIllik(t, nem) {
   if (nem==='mind') return true;
@@ -164,8 +175,17 @@ function sellerLink(a) {
   x.className='seller-link';x.append(badge(a),uj('strong',a.Bolt));return x;
 }
 function delivery(a){return a.Nap?tr('Várható szállítás')+' · '+a.Nap+' '+tr('nap'):tr('Egyeztetés a bolttal');}
+// Termékkép. Amíg töltődik, a helyén csillogó váz látszik (a „toltodik” osztály, style.css: Apró mozgások),
+// utána a kép elmosódva érkezik és kiélesedik. A gyorsítótárból jövő kép rögtön, mozgás nélkül jelenik meg.
 function safeImage(t) {
   const img=foto(t.Kep,t.Cim);img.loading='lazy';img.decoding='async';
+  if(!img.complete){
+    img.classList.add('toltodik');
+    img.addEventListener('load',()=>{
+      img.classList.remove('toltodik');
+      if(!kevesMozgas.matches)img.animate({opacity:[0,1],filter:['blur(12px)','blur(0)']},{duration:500,easing:'ease-out'});
+    });
+  }
   let retry=0;
   img.onerror=()=>{
     if(!retry++ && img.src.includes('/einrafh/')){img.src=img.src.replace('/einrafh/','/yodaiscool/');return;}

@@ -37,7 +37,7 @@ oldal(async () => {
     const ki = uj('div');
     ki.append(uj('strong', kiNeve), uj('small', mikor(s.Letrehozva)));
     const nyit = link(tr('Megnyitás') + ' →', '/szettek.html?id=' + s.Kulcs);
-    nyit.className = 'feed-nyit';
+    nyit.classList.add('feed-nyit');
     fej.append(avatarKep(s.Tulaj, s.Felhasznalonev), ki, nyit);
     // A babát a figyelő csak akkor rajzolja ki, amikor a bejegyzés a képernyőre ér.
     const babaHely = uj('div', undefined, 'feed-baba');
@@ -56,24 +56,21 @@ oldal(async () => {
         const r = await api('szettek/' + s.Kulcs + '/kedveles', 'POST', { kedvelem: !s.Kedvelem });
         s.Kedvelem = r.kedvelem;
         s.Kedveles = r.kedveles;
-        likeRajz();
-        // Kedveléskor a szív egy rövid animációt kap. Az offsetWidth olvasása miatt az animáció újraindul.
-        if (r.kedvelem) {
-          like.classList.remove('pukk');
-          void like.offsetWidth;
-          like.classList.add('pukk');
-        }
+        likeRajz(true);
+        // Kedveléskor a szív kitelik, és kis szívszínű részecskék pattannak ki a gombból.
+        if (r.kedvelem) reszecskek(like, ['var(--sziv)']);
       } finally {
         like.disabled = false;
       }
     }));
     like.className = 'like-gomb';
-    const likeRajz = () => {
-      like.textContent = (s.Kedvelem ? '♥' : '♡') + ' ' + s.Kedveles;
+    const likeRajz = animal => {
+      const szoveg = (s.Kedvelem ? '♥' : '♡') + ' ' + s.Kedveles;
+      if (animal) szovegCsere(like, szoveg); else like.textContent = szoveg;
       like.setAttribute('aria-pressed', String(s.Kedvelem));
       like.setAttribute('aria-label', tr('Kedvelés') + ' (' + s.Kedveles + ')');
     };
-    likeRajz();
+    likeRajz(false);
     const kommentSzam = uj('span', '', 'halvany');
     const szamlalo = () => { kommentSzam.textContent = '💬 ' + s.kommentek.length; };
     szamlalo();

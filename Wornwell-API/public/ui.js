@@ -1,5 +1,14 @@
 // Közös felület a belső oldalakhoz: termékadatok, kis rajzoló segédek és a fejléc (fiók, kosár, keresés, értesítések).
-const link = (nev, href) => { const a = uj('a', nev); a.href = href; return a; };
+// Link. A „ →” végű feliratból „tovább” link lesz: a nyilat a CSS rajzolja, és rámutatáskor kinyúlik a szára.
+function link(nev, href) {
+  const a = uj('a', nev);
+  a.href = href;
+  if (nev.endsWith(' →')) {
+    a.textContent = nev.slice(0, -2);
+    a.className = 'nyil-link';
+  }
+  return a;
+}
 // Napok helyi idő szerint, ÉÉÉÉ-HH-NN alakban (ez a naptár és a napló kulcsa).
 const napKulcs = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 const MA = napKulcs(new Date());
@@ -64,7 +73,8 @@ function csillagok(aktualis, ertekel) {
   fest(aktualis);
   return sor;
 }
-// „Ez megvan nekem” és a kedvenc csillag a termékeken.
+// „Ez megvan nekem” és a kedvenc csillag a termékeken. Kattintás után a felirat (a csillag) lágy elmosással vált,
+// kedvencnek jelöléskor pedig kis szikrák pattannak ki a gombból.
 function listaGomb(t, lista) {
   const fav = lista === 'kedvenc';
   const van = () => listaim.some(s => s.Lista === lista && s.TermekID === t.TermekID);
@@ -75,19 +85,21 @@ function listaGomb(t, lista) {
       await api('gardrob', 'POST', { id: t.TermekID, lista, mentve });
       listaim = listaim.filter(s => s.Lista !== lista || s.TermekID !== t.TermekID);
       if (mentve) listaim.push({ Lista: lista, TermekID: t.TermekID });
-      rajz();
+      rajz(true);
+      if (fav && mentve) reszecskek(b, ['var(--star)']);
       if (location.pathname === '/kedvencek.html') kirajzol();
     } finally {
       b.disabled = false;
     }
   }));
-  function rajz() {
-    b.className = fav ? 'star' : 'secondary';
-    b.textContent = fav ? (van() ? '★' : '☆') : (van() ? '✓ ' + tr('Saját ruhám') : tr('Ez megvan nekem'));
+  b.className = fav ? 'star' : 'secondary';
+  function rajz(animal) {
+    const szoveg = fav ? (van() ? '★' : '☆') : (van() ? '✓ ' + tr('Saját ruhám') : tr('Ez megvan nekem'));
+    if (animal) szovegCsere(b, szoveg); else b.textContent = szoveg;
     b.setAttribute('aria-pressed', String(van()));
-    b.setAttribute('aria-label', fav ? tr('Kedvenc') + ': ' + tr(t.Cim) : b.textContent);
+    b.setAttribute('aria-label', fav ? tr('Kedvenc') + ': ' + tr(t.Cim) : szoveg);
   }
-  rajz();
+  rajz(false);
   return b;
 }
 
@@ -108,9 +120,17 @@ function panelZar() {
     elem(gombId).setAttribute('aria-expanded', 'false');
   }
 }
+// A panel a gombja felől „nő ki”: a nagyítás kezdőpontja a gomb közepe, bárhol is van a panel (telefonon a panel
+// a képernyő széléhez igazodik, nem a gombhoz). A mérés idejére a beúszás ki van kapcsolva, különben a panelt
+// már kicsinyítve mérnénk; utána a beúszás elölről indul.
 function panelNyit(gombId, panelId) {
   panelZar();
-  elem(panelId).hidden = false;
+  const panel = elem(panelId);
+  const g = elem(gombId).getBoundingClientRect();
+  panel.hidden = false;
+  panel.style.animation = 'none';
+  panel.style.transformOrigin = (g.left + g.width / 2 - panel.getBoundingClientRect().left) + 'px 0';
+  panel.style.animation = '';
   elem(gombId).setAttribute('aria-expanded', 'true');
 }
 document.addEventListener('pointerdown', e => {
@@ -160,16 +180,11 @@ elem('kilepNav').addEventListener('click', vedett(kijelentkezes));
 // ---- Fejléc: kosár ----
 // Lenyíló panel; a tételek boltonként csoportosítva, mert minden bolt külön szállít.
 const kosarPanel = elem('kosarPanel');
-// A számláló betöltéskor csak beíródik, változáskor egy kicsit meg is ugrik.
+// A számláló betöltéskor csak beíródik, változáskor a megváltozott számjegy alulról beugrik.
 function kosarSzamlalo(animal) {
   const szamlalo = elem('darab');
   const db = String(kosar.reduce((n, t) => n + t.db, 0));
-  if (szamlalo.textContent === db) return;
-  szamlalo.textContent = db;
-  if (!animal) return;
-  szamlalo.classList.remove('bump');
-  void szamlalo.offsetWidth;
-  szamlalo.classList.add('bump');
+  if (animal) szamCsere(szamlalo, db); else szamlalo.textContent = db;
 }
 kosarSzamlalo(false);
 
@@ -321,20 +336,15 @@ function keresesTorles(szoveg) {
 // A bolt linkje a kereső választott nemével (így a bolt is ugyanazt mutatja).
 const boltLink = param => '/bolt.html?nem=' + keresoNem + (param ? '&' + param : '');
 
-// Nem választó a kereső tetején: Mind / Nő / Férfi. Váltáskor azonnal újraszámol.
+// Nem választó a kereső tetején (ugyanaz, mint a boltban). Váltáskor azonnal újraszámol.
 function keresoNemekRajz() {
-  keresoNemek.replaceChildren();
-  for (const [kulcs, nev] of [['mind', 'Mind'], ['noi', 'Nők'], ['ferfi', 'Férfiak']]) {
-    const b = gomb(tr(nev), () => {
-      keresoNem = kulcs;
-      kijelolt = 0;
-      keresoNemekRajz();
-      keresoRajz();
-      keresoMezo.focus();
-    });
-    b.setAttribute('aria-pressed', String(kulcs === keresoNem));
-    keresoNemek.append(b);
-  }
+  nemValto(keresoNemek, keresoNem, kulcs => {
+    keresoNem = kulcs;
+    kijelolt = 0;
+    keresoNemekRajz();
+    keresoRajz();
+    keresoMezo.focus();
+  });
 }
 
 // Üres mező: kategóriák és márkák chipekben (a boltba visznek), alattuk a legutóbbi kereséseid.
@@ -510,6 +520,8 @@ function keresoJelol() {
 }
 async function keresoNyit() {
   if (kereso.open) return;
+  // A teljes képernyős kereső alatt az oldal nem görög.
+  document.documentElement.classList.add('kereso-nyitva');
   keresoMezo.value = '';
   kijelolt = 0;
   keresoNem = boltNeme();
@@ -554,16 +566,11 @@ keresoMezo.addEventListener('keydown', e => {
     location.href = talalatok[kijelolt]?.href || boltLink('q=' + encodeURIComponent(szoveg));
   }
 });
-// A teljes képernyős kereső alatt az oldal nem görög.
 kereso.addEventListener('close', () => document.documentElement.classList.remove('kereso-nyitva'));
-elem('keresoNyit').addEventListener('click', () => {
-  document.documentElement.classList.add('kereso-nyitva');
-  keresoNyit();
-});
+elem('keresoNyit').addEventListener('click', keresoNyit);
 document.addEventListener('keydown', e => {
   if ((e.key === 'k' && (e.ctrlKey || e.metaKey)) || (e.key === '/' && !e.target.closest('input,textarea,select,[contenteditable]'))) {
     e.preventDefault();
-    document.documentElement.classList.add('kereso-nyitva');
     keresoNyit();
   }
 });
@@ -639,10 +646,8 @@ async function ertesitesFrissit() {
   try {
     const friss = await api('ertesitesek');
     // Új értesítésnél a harang megrezzen.
-    if (friss.olvasatlan > ertesitesek.olvasatlan && ertesitesek.lista.length) {
-      harang.classList.remove('rezeg');
-      void harang.offsetWidth;
-      harang.classList.add('rezeg');
+    if (friss.olvasatlan > ertesitesek.olvasatlan && ertesitesek.lista.length && !kevesMozgas.matches) {
+      harang.querySelector('svg').animate({ rotate: ['0deg', '14deg', '-14deg', '14deg', '-14deg', '0deg'] }, { duration: 700, easing: 'ease-in-out' });
     }
     ertesitesek = friss;
     ertesitesSzamlalo();

@@ -16,6 +16,68 @@ function uzenet(szoveg, hiba = false) {
   uzenetId = setTimeout(() => p.hidden = true, 8000);
 }
 
+// ---- Apró mozgások ----
+// Mind a Web Animations API-val megy (elem.animate), így nem kell osztályokat ki-be kapcsolgatni.
+// Ha a rendszerben a „kevesebb mozgás” be van kapcsolva, egyik sem fut (a kevesMozgas a tema.js-ben van).
+
+// Hibánál a mező (vagy gomb) megrázkódik; minden kilengés kisebb az előzőnél, az utolsó a legkisebb.
+function razkod(el) {
+  if (kevesMozgas.matches) return;
+  el.animate({ translate: ['0', '-9px', '8px', '-6px', '4px', '-2px', '0'] }, { duration: 420, easing: 'ease-out' });
+}
+
+// Szövegcsere lágy elmosással: az új felirat elmosódva, kicsit kisebben érkezik, és kiélesedik.
+// A felirat egy <span>-be kerül; az osztály ezt kapja (pl. 'csillamlo' a „Feldolgozás…” csillogásához).
+function szovegCsere(el, szoveg, osztaly) {
+  const span = uj('span', szoveg, osztaly);
+  span.style.display = 'inline-block';
+  el.replaceChildren(span);
+  if (kevesMozgas.matches) return;
+  span.animate({ opacity: [0, 1], filter: ['blur(6px)', 'blur(0)'], scale: [0.85, 1] }, { duration: 320, easing: 'ease-out' });
+}
+
+// Számváltás: csak a megváltozott karakterek ugranak be alulról, egymás után (lépcsőzetesen).
+// A régi és az új szöveget jobbról igazítva hasonlítjuk össze, ahogy a számok helyiértékei állnak egymás alatt,
+// így a végén álló szó („termék”, „Ft”) és a változatlan számjegyek a helyükön maradnak.
+function szamCsere(el, szoveg) {
+  const regi = el.textContent;
+  if (regi === szoveg) return;
+  const eltolas = regi.length - szoveg.length;
+  el.replaceChildren();
+  [...szoveg].forEach((jel, i) => {
+    const span = uj('span', jel, 'szamjegy');
+    el.append(span);
+    if (kevesMozgas.matches || !regi || jel === regi[i + eltolas]) return;
+    span.animate({ translate: ['0 0.5em', '0 0'], opacity: [0, 1], filter: ['blur(3px)', 'blur(0)'] }, { duration: 380, delay: i * 35, easing: 'cubic-bezier(.34,1.56,.64,1)', fill: 'backwards' });
+  });
+}
+
+// Részecskék egy gomb közepéből (kedvelés, kedvenc, sikeres fizetés): szétrepülnek, lehullanak és elhalványulnak.
+// Sok részecske (konfetti) messzebbre repül, kevés (kedvelés) csak a gomb köré.
+const KONFETTI = ['#5b3df5', '#ff5fa2', '#2fb4ff', '#ffb340', '#30d158'];
+function reszecskek(el, szinek, db = 12) {
+  if (kevesMozgas.matches) return;
+  const r = el.getBoundingClientRect();
+  const tav = db > 20 ? 110 : 40;
+  for (let i = 0; i < db; i++) {
+    const p = uj('i', undefined, 'reszecske');
+    p.style.left = r.left + r.width / 2 + 'px';
+    p.style.top = r.top + r.height / 2 + 'px';
+    p.style.background = szinek[i % szinek.length];
+    document.body.append(p);
+    // Véletlen irány és távolság; a végén lejjebb esik, mint ahová repült (gravitáció).
+    const szog = Math.random() * 2 * Math.PI;
+    const x = Math.cos(szog) * tav * (0.6 + Math.random() * 0.8);
+    const y = Math.sin(szog) * tav * (0.6 + Math.random() * 0.8);
+    const anim = p.animate({
+      translate: ['0 0', x + 'px ' + y + 'px', x + 'px ' + (y + 30) + 'px'],
+      rotate: ['0deg', x * 5 + 'deg'],
+      opacity: [1, 1, 0]
+    }, { duration: 900, easing: 'cubic-bezier(.2,.8,.4,1)' });
+    anim.onfinish = () => p.remove();
+  }
+}
+
 // Hívás a szerver felé; hibánál a szerver üzenete kerül a kivételbe.
 async function api(url, method = 'GET', adat) {
   const options = { method };
@@ -43,7 +105,7 @@ function gomb(szoveg, muvelet) {
   return button;
 }
 
-// Űrlap beküldése: a mezők egy objektumba kerülnek; amíg fut, a gomb nem nyomható újra.
+// Űrlap beküldése: a mezők egy objektumba kerülnek; amíg fut, a gomb nem nyomható újra. Hibánál az űrlap megrázkódik.
 function urlap(id, muvelet) {
   const form = elem(id);
   form.addEventListener('submit', async event => {
@@ -54,11 +116,14 @@ function urlap(id, muvelet) {
       await muvelet(Object.fromEntries(new FormData(form)));
     } catch (err) {
       uzenet(err.message, true);
+      razkod(form);
     } finally {
       button.disabled = false;
     }
   });
 }
+// A böngésző saját ellenőrzése (üres kötelező mező, hibás e-mail-cím) is megrázza a hibás mezőt.
+document.addEventListener('invalid', e => razkod(e.target), true);
 
 // ---- Jelszó ----
 // Erős jelszó: legalább 8 karakter, kisbetű, nagybetű és szám (a szerver ugyanezt ellenőrzi).

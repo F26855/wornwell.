@@ -188,8 +188,8 @@ oldal(async () => {
     const elemek = [uj('h2', tr('Részletek'))];
     if (adat.leiras) elemek.push(uj('p', adat.leiras, 'termek-leiras'));
     const lista = uj('dl', undefined, 'termek-adatok');
-    const sor = (nev, ertek) => {
-      if (ertek) lista.append(uj('dt', tr(nev)), uj('dd', ertek));
+    const sor = (nev, ertek, osztaly) => {
+      if (ertek) lista.append(uj('dt', tr(nev)), uj('dd', ertek, osztaly));
     };
     sor('Márka', t.Marka);
     sor('Típus', tr(t.Tipus));
@@ -197,7 +197,7 @@ oldal(async () => {
     sor('Minta', tr(t.MintaTipus));
     sor('Kollekció', tr(t.StilusCsoport));
     sor('Méret', t.Meret);
-    sor('Cikkszám', adat.sku);
+    sor('Cikkszám', adat.sku, 'kod');
     elemek.push(lista);
     const markaja = t.Marka ? hasonlok(v => v.Marka === t.Marka && v.StilusCsoport === t.StilusCsoport) : [];
     if (markaja.length) elemek.push(korhinta(tr('Ugyanettől a márkától') + ': ' + t.Marka, markaja));

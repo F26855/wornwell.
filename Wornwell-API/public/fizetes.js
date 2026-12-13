@@ -14,10 +14,10 @@ oldal(() => {
     const kedvezmeny = kupon ? Math.round(adat.total * kupon.szazalek / 100) : 0;
     elem('fizKedvezmeny').hidden = !kupon;
     if (kupon) {
-      elem('fizKedvezmenyNev').textContent = tr('Kupon') + ' ' + kupon.kod + ' (−' + kupon.szazalek + '%)';
+      elem('fizKedvezmenyNev').replaceChildren(tr('Kupon') + ' ', uj('span', kupon.kod, 'kod'), ' (−' + kupon.szazalek + '%)');
       elem('fizKedvezmenyOsszeg').textContent = '−' + forint(kedvezmeny);
     }
-    elem('fizOsszeg').textContent = forint(adat.total - kedvezmeny);
+    szamCsere(elem('fizOsszeg'), forint(adat.total - kedvezmeny));
   }
 
   if (ures) {
@@ -47,7 +47,7 @@ oldal(() => {
     if (kupon) {
       kupon = null;
       kuponMezo.disabled = false;
-      kuponGomb.textContent = tr('Beváltás');
+      szovegCsere(kuponGomb, tr('Beváltás'));
       kuponInfo.textContent = '';
       kuponInfo.className = '';
       osszegRajz();
@@ -59,12 +59,13 @@ oldal(() => {
       kupon = await api('kupon', 'POST', { kod: kuponMezo.value });
       kuponMezo.value = kupon.kod;
       kuponMezo.disabled = true;
-      kuponGomb.textContent = tr('Eltávolítás');
+      szovegCsere(kuponGomb, tr('Eltávolítás'));
       kuponInfo.textContent = '✓ ' + kupon.szazalek + '% ' + tr('kedvezmény beváltva.');
       kuponInfo.className = 'jo';
     } catch (err) {
       kuponInfo.textContent = err.message;
       kuponInfo.className = 'rossz';
+      razkod(kuponMezo);
     } finally {
       kuponGomb.disabled = false;
       osszegRajz();
@@ -75,17 +76,22 @@ oldal(() => {
   jovahagy.onclick = async () => {
     jovahagy.disabled = true;
     hibaSor.textContent = '';
-    jovahagy.textContent = 'Feldolgozás…';
+    // Amíg a szerver dolgozik, a felirat csillog; siker után a gomb zöld pipára vált, és konfetti pattan ki belőle.
+    szovegCsere(jovahagy, tr('Feldolgozás…'), 'csillamlo');
     try {
       const r = await api('fizetes/szimulalt', 'POST', { tetelek: adat.tetelek, ...(kupon ? { kupon: kupon.kod } : {}) });
       sessionStorage.removeItem('ww-fizetes');
       kosarbolKivesz(adat.tetelek);
+      jovahagy.classList.add('siker');
+      szovegCsere(jovahagy, '✓ ' + tr('Sikeres fizetés!'));
+      reszecskek(jovahagy, KONFETTI, 36);
       uzenet(tr('Sikeres fizetés!') + ' ' + tr('Rendelés') + ' #' + r.id);
-      setTimeout(() => location.assign('/profil.html#rendelesek'), 900);
+      setTimeout(() => location.assign('/profil.html#rendelesek'), 1400);
     } catch (e) {
       hibaSor.textContent = e.message;
       jovahagy.disabled = false;
-      jovahagy.textContent = 'Fizetés jóváhagyása';
+      szovegCsere(jovahagy, tr('Fizetés jóváhagyása'));
+      razkod(jovahagy);
     }
   };
 

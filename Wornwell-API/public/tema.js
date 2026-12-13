@@ -25,11 +25,14 @@ function initTheme() {
 initTheme();
 rendszerSotet.addEventListener('change', initTheme);
 
+// Ha a rendszerben a „kevesebb mozgás” be van kapcsolva, a JavaScriptből indított animációk is elmaradnak.
+const kevesMozgas = matchMedia('(prefers-reduced-motion: reduce)');
+
 // Sima átmenet (View Transitions API), ahol a böngésző tudja; máshol azonnali váltás.
 function simaValtas(fn) {
   // Betöltés közben nem indítunk saját átmenetet: az megszakítaná az oldalváltás animációját.
   const betoltes = document.documentElement.classList.contains('toltes') || document.activeViewTransition;
-  if (betoltes || !document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  if (betoltes || !document.startViewTransition || kevesMozgas.matches) {
     return Promise.resolve().then(fn);
   }
   const atmenet = document.startViewTransition(fn);

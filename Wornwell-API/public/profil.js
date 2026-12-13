@@ -29,7 +29,11 @@ async function rendeleseim() {
         kartya.append(idovonal(a));
         if (a.kovetkezoPerc) kartya.append(uj('p',tr('Szimuláció: a következő lépés kb.')+' '+a.kovetkezoPerc+' '+tr('perc múlva jön.'),'halvany idovonal-tipp'));
       }
-      if (a?.Kod) kartya.append(uj('p',tr('Kupon')+' '+a.Kod+' · −'+forint(a.Kedvezmeny),'kupon-sor'));
+      if (a?.Kod) {
+        const kuponSor = uj('p',tr('Kupon')+' ','kupon-sor');
+        kuponSor.append(uj('span',a.Kod,'kod'),' · −'+forint(a.Kedvezmeny));
+        kartya.append(kuponSor);
+      }
       lista.append(kartya);
     }
     // A várható szállítás csak a még úton lévő rendelésnél érdekes (a kézbesítettnél vagy lejártnál félrevezető lenne).
