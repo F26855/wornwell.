@@ -221,6 +221,17 @@ CREATE TABLE IF NOT EXISTS ww_licit (
   FOREIGN KEY (TermekID) REFERENCES termekek(TermekID)
 ) ENGINE=InnoDB;
 
+-- Minta-eladások (kitalált adatok): egy korábbi eladás egy változathoz, hogy az ajánlattételnél
+-- látsszon az „Előző eladás”. A valódi eladások a rendelésekből jönnek; a termékoldal a kettő közül
+-- a legutóbbit mutatja (termekek.js). A tábla a fájl végén töltődik fel, amikor már minden termék megvan.
+CREATE TABLE IF NOT EXISTS ww_mintaeladas (
+  TermekID int(11) NOT NULL,
+  Ar decimal(10,2) NOT NULL,
+  Datum timestamp NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (TermekID),
+  FOREIGN KEY (TermekID) REFERENCES termekek(TermekID)
+) ENGINE=InnoDB;
+
 -- Mintaadatok: kategóriák és az első termékek.
 INSERT INTO kategoriak (Nev) SELECT 'Ingek' WHERE NOT EXISTS (SELECT 1 FROM kategoriak WHERE Nev='Ingek');
 INSERT INTO kategoriak (Nev) SELECT 'Cipők' WHERE NOT EXISTS (SELECT 1 FROM kategoriak WHERE Nev='Cipők');
@@ -10690,4 +10701,12 @@ UPDATE termekek SET Alapruha = TermekID IN (SELECT id FROM (
 
 -- Kuponok: felhasználónként egyszer válthatók be.
 INSERT IGNORE INTO kuponok (Kod,Kedvezmeny,Lejarat,Aktiv) VALUES ('WELCOME10',10,'2030-12-31',1),('WORNWELL15',15,'2030-12-31',1);
+
+-- Minta-eladások: a kapható termékek kb. kétharmada kap egy kitalált előző eladást az elmúlt 60 napból,
+-- a mostani ár 85–115%-áért, százasra kerekítve. Csak egyszer fut le, amikor a tábla még üres
+-- (különben minden indításkor újabb termékek kapnának eladást).
+INSERT INTO ww_mintaeladas (TermekID, Ar, Datum)
+SELECT TermekID, ROUND(COALESCE(AkciosAr, Ar) * (0.85 + RAND() * 0.3), -2), NOW() - INTERVAL FLOOR(1 + RAND() * 60) DAY
+FROM termekek
+WHERE Aktiv = 1 AND RAND() < 0.7 AND NOT EXISTS (SELECT 1 FROM ww_mintaeladas);
 COMMIT;

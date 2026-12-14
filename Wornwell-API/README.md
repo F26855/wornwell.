@@ -44,9 +44,9 @@ Node.js 22 vagy újabb kell. Az adatbázist nem kell kézzel importálni: a szer
 
 A felület öt nyelven érhető el (magyar, angol, német, francia, spanyol), világos és sötét témával. A választott nyelv frissítés után is megmarad.
 
-## Adatbázis (14 tábla)
+## Adatbázis (15 tábla)
 
-`felhasznalok`, `kategoriak`, `termekek`, `kuponok`, `rendelesek`, `rendelestetelek`, `gardrob`, `ww_szettek`, `ww_szavazat`, `ertekelesek`, `ww_barat`, `ww_uzenet`, `ww_ertesites`, `ww_licit`
+`felhasznalok`, `kategoriak`, `termekek`, `kuponok`, `rendelesek`, `rendelestetelek`, `gardrob`, `ww_szettek`, `ww_szavazat`, `ertekelesek`, `ww_barat`, `ww_uzenet`, `ww_ertesites`, `ww_licit`, `ww_mintaeladas`
 
 A mezők leírása, a korábbi tervek és a felhasználói útmutató a `Trió Dokumentáció.docx` fájlban van.
 
@@ -65,6 +65,7 @@ A mezők leírása, a korábbi tervek és a felhasználói útmutató a `Trió D
 
 - A termékképek helyben vannak a `public/kepek` mappában (átlátszó hátterű WebP, 900×1200, középre igazítva). A kínálatban csak felnőtt termékek vannak, modellenként 3–5 színnel, és minden színnek saját képe van. A `ruhaaruhaz.sql` minden indításkor ennek megfelelően frissíti a meglévő adatbázist is; a kivezetett termékek csak inaktívak lesznek, így a régi rendelések megmaradnak.
 - Az árak és a készletek mintaadatok. Minden terméknek egy ára van: az akciós ár (`AkciosAr`), ha van, különben a rendes ár (`Ar`). A fizetés szimulált, valódi terhelés nincs.
-- Árajánlat: ha a termék ára annyira vagy az alá csökken (és van készleten), amennyit ajánlottál, értesítést kapsz, és az ajánlatod teljesül. Az „Előző eladás” a valódi rendelésekből jön: ha az adott méretből még nem vettek, a modell legutóbb eladott mérete vagy színe látszik.
+- Árajánlat: ha a termék ára annyira vagy az alá csökken (és van készleten), amennyit ajánlottál, értesítést kapsz, és az ajánlatod teljesül. Az „Előző eladás” a legutóbbi eladás: egy valódi rendelés vagy egy minta-eladás. Ha az adott méretből még nem vettek, a modell legutóbb eladott mérete vagy színe látszik.
+- Minta-eladások (`ww_mintaeladas`): kitalált adatok, hogy a legtöbb terméknél legyen „Előző eladás”. Az első indításkor a kapható termékek kb. kétharmada kap egyet az elmúlt 60 napból, a mostani ár 85–115%-áért. Csak egyszer töltődik fel; ha újra akarod sorsolni, ürítsd ki a táblát (`DELETE FROM ww_mintaeladas`), és indítsd újra a szervert.
 - A rendelés állapota magától lép: Feldolgozás alatt, 1 perc múlva Szállítás alatt, újabb 2 perc múlva Kézbesítve.
 - A belépések a szerver memóriájában vannak, ezért a szerver újraindítása után újra be kell lépni.

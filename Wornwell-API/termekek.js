@@ -176,12 +176,17 @@ router.get('/api/termekek/:id/reszletek', belepve, async (req, res) => {
   const modell = await modellTermekei(req.params.id);
   const id = modell.id;
   const [t] = await sorok('SELECT Leiras, SKU FROM termekek WHERE TermekID = ?', [id]);
-  // Az előző eladás: a legutóbbi kifizetett rendelés ára ebből a változatból. Ha ebből még nem vettek,
-  // a modell (a többi szín és méret) legutóbbi eladása; a méret és a szín mutatja, melyik kelt el.
-  const [eladas] = await sorok(`SELECT rt.Egysegar, r.Datum, t.Meret, t.Szin FROM rendelestetelek rt
-    JOIN rendelesek r ON r.RendelesID = rt.RendelesID JOIN termekek t ON t.TermekID = rt.TermekID
-    WHERE rt.TermekID IN (${modell.helyek}) AND r.Statusz IN (${ALLAPOTOK.map(() => '?').join(',')})
-    ORDER BY rt.TermekID = ? DESC, r.Datum DESC LIMIT 1`, [...modell.ids, ...ALLAPOTOK, id]);
+  // Az előző eladás: a legutóbbi eladás ára ebből a változatból. Ha ebből még nem vettek, a modell
+  // (a többi szín és méret) legutóbbi eladása; a méret és a szín mutatja, melyik kelt el.
+  // Eladás: egy kifizetett rendelés tétele vagy egy minta-eladás (ww_mintaeladas).
+  const [eladas] = await sorok(`SELECT e.Ar, e.Datum, t.Meret, t.Szin FROM (
+      SELECT rt.TermekID, rt.Egysegar AS Ar, r.Datum FROM rendelestetelek rt
+      JOIN rendelesek r ON r.RendelesID = rt.RendelesID WHERE r.Statusz IN (${ALLAPOTOK.map(() => '?').join(',')})
+      UNION ALL
+      SELECT TermekID, Ar, Datum FROM ww_mintaeladas
+    ) e JOIN termekek t ON t.TermekID = e.TermekID
+    WHERE e.TermekID IN (${modell.helyek})
+    ORDER BY e.TermekID = ? DESC, e.Datum DESC LIMIT 1`, [...ALLAPOTOK, ...modell.ids, id]);
   const [licit] = await sorok('SELECT MAX(Ar) AS Legmagasabb FROM ww_licit WHERE TermekID = ?', [id]);
   const [sajat] = await sorok('SELECT Ar FROM ww_licit WHERE FelhasznaloID = ? AND TermekID = ?', [req.session.user.id, id]);
   // A rendelés is ennyi nappal számol (fizetes.js).
@@ -190,7 +195,7 @@ router.get('/api/termekek/:id/reszletek', belepve, async (req, res) => {
   res.json({
     leiras: t.Leiras,
     sku: t.SKU,
-    elozoEladas: eladas ? { ar: Number(eladas.Egysegar), datum: eladas.Datum, meret: eladas.Meret, szin: eladas.Szin } : null,
+    elozoEladas: eladas ? { ar: Number(eladas.Ar), datum: eladas.Datum, meret: eladas.Meret, szin: eladas.Szin } : null,
     legmagasabbLicit: licit.Legmagasabb === null ? null : Number(licit.Legmagasabb),
     sajatLicit: sajat ? Number(sajat.Ar) : null,
     erkezes

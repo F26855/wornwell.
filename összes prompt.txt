@@ -144,3 +144,5 @@ most csináld meg a boltokat, ne legyen ennyi boltok hanem csak vásárlás
 ha offert akarsz rakni akkor legyen ki írva az előző eladás,
 
 találd fel magad hogyan nézhet ki
+
+Igen, tegyél be
