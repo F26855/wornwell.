@@ -178,7 +178,6 @@ Jelölj meg néhány saját ruhát a boltban!|Mark some of your own clothes in t
 Mit viselsz ma?|What are you wearing today?|Was trägst du heute?|Que portes-tu aujourd’hui ?|¿Qué llevas hoy?
 Jegyezd fel, hogy később lásd, mit mikor hordtál – a barátaid pedig értékelhetik.|Log it to see later what you wore when – and let your friends rate it.|Halte es fest, um später zu sehen, was du wann getragen hast – deine Freunde können es bewerten.|Note-la pour retrouver ce que tu as porté et quand – tes amis pourront la noter.|Apúntalo para ver luego qué llevaste y cuándo; tus amigos podrán valorarlo.
 Ma ezt viselem|I’m wearing this today|Heute trage ich das|Je porte ça aujourd’hui|Hoy llevo esto
-Mai szett|Today’s outfit|Heutiges Outfit|Tenue du jour|Conjunto de hoy
 értékelés a barátaidtól|ratings from friends|Bewertungen von Freunden|notes de tes amis|valoraciones de tus amigos
 A barátaid még nem értékelték.|Your friends haven’t rated it yet.|Deine Freunde haben es noch nicht bewertet.|Tes amis ne l’ont pas encore notée.|Tus amigos aún no lo han valorado.
 Ezt a szettet már viselted:|You already wore this outfit on:|Dieses Outfit hast du schon getragen am:|Tu as déjà porté cette tenue le :|Ya llevaste este conjunto el:
@@ -401,12 +400,11 @@ Szűk|Tight|Eng|Serré|Ajustado
 Bő|Loose|Weit|Ample|Holgado
 A szett a kosárba került.|The outfit was added to the cart.|Das Outfit liegt im Warenkorb.|La tenue a été ajoutée au panier.|El conjunto se añadió a la cesta.
 Ez a termék már nem elérhető.|This product is no longer available.|Dieses Produkt ist nicht mehr verfügbar.|Ce produit n’est plus disponible.|Este producto ya no está disponible.
-Ebből a méretből elfogyott. Jelöld kedvencnek ☆, és szólunk, ha újra kapható.|This size is sold out. Mark it as a favourite ☆ and we’ll tell you when it’s back.|Diese Größe ist ausverkauft. Markiere sie als Favorit ☆, dann sagen wir Bescheid, sobald sie wieder da ist.|Cette taille est épuisée. Ajoute-la aux favoris ☆ et nous te préviendrons de son retour.|Esta talla está agotada. Márcala como favorita ☆ y te avisaremos cuando vuelva.
+Ebből a méretből elfogyott. Jelöld kedvencnek, és szólunk, ha újra kapható.|This size is sold out. Mark it as a favourite and we’ll tell you when it’s back.|Diese Größe ist ausverkauft. Markiere sie als Favorit, dann sagen wir Bescheid, sobald sie wieder da ist.|Cette taille est épuisée. Ajoute-la aux favoris et nous te préviendrons de son retour.|Esta talla está agotada. Márcala como favorita y te avisaremos cuando vuelva.
 Elfogyott|Sold out|Ausverkauft|Épuisé|Agotado
 Kedvenc|Favourite|Favorit|Favori|Favorito
 Saját ruhám|Owned|In meinem Besitz|Dans ma garde-robe|En mi armario
 Mennyiség|Quantity|Menge|Quantité|Cantidad
-Szettnapló · Gardrób · Barátok|Outfit diary · Wardrobe · Friends|Outfit-Tagebuch · Kleiderschrank · Freunde|Journal de tenues · Garde-robe · Amis|Diario de conjuntos · Armario · Amigos
 Jegyezd fel, mit viselsz ma, tervezd meg a heted, és nézd meg, mit hordanak a barátaid. A bolt csak a hiányzó darabokhoz kell.|Log what you wear today, plan your week and see what your friends are wearing. The shop is only for the missing pieces.|Notiere, was du heute trägst, plane deine Woche und sieh dir an, was deine Freunde tragen. Der Shop ist nur für die fehlenden Teile da.|Note ce que tu portes aujourd’hui, planifie ta semaine et regarde ce que portent tes amis. La boutique ne sert qu’aux pièces manquantes.|Registra lo que llevas hoy, planifica tu semana y mira lo que llevan tus amigos. La tienda solo es para las prendas que faltan.
 Szettnapló és naptár|Outfit diary and calendar|Outfit-Tagebuch und Kalender|Journal de tenues et calendrier|Diario de conjuntos y calendario
 Egy kattintás, és megvan, mit viseltél ma. A hetedet előre is megtervezheted.|One click logs what you wore today. You can plan your week ahead too.|Ein Klick, und dein heutiges Outfit ist notiert. Du kannst auch deine Woche im Voraus planen.|Un clic suffit pour noter ta tenue du jour. Tu peux aussi planifier ta semaine.|Con un clic registras lo que llevas hoy. También puedes planificar tu semana.

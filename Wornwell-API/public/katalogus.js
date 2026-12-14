@@ -375,7 +375,8 @@ function aktivRajz() {
   const box = elem('aktiv');
   box.replaceChildren();
   const pirula = (szoveg, torol) => {
-    const b = gomb(szoveg + ' ×', () => { torol(); frissit(); });
+    const b = gomb(szoveg + ' ', () => { torol(); frissit(); });
+    b.append(ikon('zar'));
     b.className = 'chip on';
     b.setAttribute('aria-label', tr('Szűrő törlése') + ': ' + szoveg);
     box.append(b);

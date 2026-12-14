@@ -34,7 +34,10 @@ function baratSzett(b) {
   c.append(fej,miniSzett(darabjai(b)));
   if (b.Megjegyzes) c.append(uj('p','„'+b.Megjegyzes+'”','megjegyzes'));
   const atlag = uj('small');
-  const atlagIras = () => atlag.textContent = b.Szavazat ? '★ '+Number(b.Atlag).toFixed(1)+' · '+b.Szavazat+' '+tr('értékelés') : tr('Még nincs értékelés.');
+  const atlagIras = () => {
+    if (b.Szavazat) atlag.replaceChildren(ikon('csillag-tele'),' '+Number(b.Atlag).toFixed(1)+' · '+b.Szavazat+' '+tr('értékelés'));
+    else atlag.textContent = tr('Még nincs értékelés.');
+  };
   atlagIras(); c.append(atlag);
   if (b.Nap<=MA) c.append(csillagok(Number(b.SajatPont)||0, async pont => {
     await api('naplo/'+b.ID+'/pont','POST',{pont});
@@ -62,8 +65,7 @@ async function napDialog(nap,{bejegyzes,baratok=[],kesz,elore}) {
   let valasztas = elore || (bejegyzes ? darabjai(bejegyzes) : []);
   let alkalom = bejegyzes?.Alkalom || '';
   const d = uj('dialog',undefined,'nap-dialog');
-  const fej = uj('div',undefined,'heading'), zar = gomb('×',()=>d.close());
-  zar.className='icon-btn'; zar.setAttribute('aria-label',tr('Bezárás'));
+  const fej = uj('div',undefined,'heading'), zar = ikonGomb('zar',tr('Bezárás'),()=>d.close());
   fej.append(uj('h2',napFelirat(nap)),zar);
 
   const elonezet = uj('div',undefined,'nap-baba');
@@ -97,7 +99,7 @@ async function napDialog(nap,{bejegyzes,baratok=[],kesz,elore}) {
     szettek.append(b);
   }
   if (!mentettSzettek.length) szettek.append(uj('p',tr('Még nincs mentett szetted.'),'ures'));
-  const dob = gomb('🎲 '+tr('Dobj egy szettet'),()=>{
+  const dob = gomb(' '+tr('Dobj egy szettet'),()=>{
     const uj_ = veletlenSzett();
     if (!uj_.length) {
       uzenet(tr('Jelölj meg néhány saját ruhát a boltban!'),true);
@@ -109,6 +111,7 @@ async function napDialog(nap,{bejegyzes,baratok=[],kesz,elore}) {
     });
   });
   dob.className='secondary';
+  dob.prepend(ikon('kocka'));
   const muveletek = uj('div',undefined,'gombsor');
   muveletek.append(dob,link(tr('Összerakom a Set Deckben')+' →','/deck.html?nap='+nap));
 

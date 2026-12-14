@@ -69,3 +69,9 @@ A mezők leírása, a korábbi tervek és a felhasználói útmutató a `Trió D
 - Minta-eladások (`ww_mintaeladas`): kitalált adatok, hogy a legtöbb terméknél legyen „Előző eladás”. Az első indításkor a kapható termékek kb. kétharmada kap egyet az elmúlt 60 napból, a mostani ár 85–115%-áért. Csak egyszer töltődik fel; ha újra akarod sorsolni, ürítsd ki a táblát (`DELETE FROM ww_mintaeladas`), és indítsd újra a szervert.
 - A rendelés állapota magától lép: Feldolgozás alatt, 1 perc múlva Szállítás alatt, újabb 2 perc múlva Kézbesítve.
 - A belépések a szerver memóriájában vannak, ezért a szerver újraindítása után újra be kell lépni.
+- Ikonok: mindegyik egy SVG-rajz a `style.css` Ikonok részében (`.ikon-zar`, `.ikon-csillag` …). Maszkként van használva, ezért a körülötte lévő szöveg színét veszi fel. HTML-ben így kell: `<span class="ikon ikon-zar" aria-hidden="true"></span>`. JavaScriptben `ikon('zar')`, ikonos gombhoz pedig `ikonGomb('zar', 'Bezárás', muvelet)` (`script.js`). Ikonnak ne használj betűjelet (× ★ ☀) vagy emojit.
+- Olvashatóság (a design-audit szabályai):
+  - A halvány szöveg (`--muted`) üvegen és szürke kitöltésen is legalább 4,5:1 kontrasztú.
+  - A kattintható elemek legalább 24 px magasak.
+  - A cím fölé nem kerül kis nagybetűs felirat; ami fontos, az a cím alá kerül.
+  - A „kevesebb mozgás” rendszerbeállításnál nincs csúszás és nagyítás, csak áttűnés és színváltás.

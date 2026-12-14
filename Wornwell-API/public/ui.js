@@ -7,6 +7,12 @@ function link(nev, href) {
     a.textContent = nev.slice(0, -2);
     a.className = 'nyil-link';
   }
+  // A „ ↗” végű felirat külső oldalra visz: a szöveg után egy kis ferde nyíl (ikon) áll.
+  if (nev.endsWith(' ↗')) {
+    a.textContent = nev.slice(0, -2);
+    a.className = 'kulso-link';
+    a.append(ikon('kifele'));
+  }
   return a;
 }
 // Napok helyi idő szerint, ÉÉÉÉ-HH-NN alakban (ez a naptár és a napló kulcsa).
@@ -48,10 +54,18 @@ function mikor(d) {
 // Öt csillagos értékelés: az egér vagy a fókusz alatti csillagig világít, kattintásra menti a pontot.
 function csillagok(aktualis, ertekel) {
   const sor = uj('div', undefined, 'rating'), gombok = [];
-  const fest = n => gombok.forEach((b, i) => { b.classList.toggle('on', i < n); b.textContent = i < n ? '★' : '☆'; });
+  const fest = n => gombok.forEach((b, i) => {
+    b.classList.toggle('on', i < n);
+    b.replaceChildren(ikon(i < n ? 'csillag-tele' : 'csillag'));
+  });
   const jelol = () => gombok.forEach((b, i) => b.setAttribute('aria-pressed', String(i + 1 === aktualis)));
   for (let i = 1; i <= 5; i++) {
-    const b = gomb('☆', vedett(async () => { await ertekel(i); aktualis = i; jelol(); fest(i); }));
+    const b = gomb('', vedett(async () => {
+      await ertekel(i);
+      aktualis = i;
+      jelol();
+      fest(i);
+    }));
     b.setAttribute('aria-label', i + ' / 5');
     b.onmouseenter = b.onfocus = () => fest(i);
     gombok.push(b);
@@ -83,10 +97,14 @@ function listaGomb(t, lista) {
   }));
   b.className = fav ? 'star' : 'secondary';
   function rajz(animal) {
-    const szoveg = fav ? (van() ? '★' : '☆') : (van() ? '✓ ' + tr('Saját ruhám') : tr('Ez megvan nekem'));
-    if (animal) szovegCsere(b, szoveg); else b.textContent = szoveg;
+    // A kedvenc gomb csak egy csillag (üres vagy teli); a másik gomb felirat, mentve egy pipával előtte.
+    let tartalom = [tr('Ez megvan nekem')];
+    if (fav) tartalom = [ikon(van() ? 'csillag-tele' : 'csillag')];
+    else if (van()) tartalom = [ikon('pipa'), ' ' + tr('Saját ruhám')];
+    if (animal) szovegCsere(b, tartalom);
+    else b.replaceChildren(...tartalom);
     b.setAttribute('aria-pressed', String(van()));
-    b.setAttribute('aria-label', fav ? tr('Kedvenc') + ': ' + tr(t.Cim) : szoveg);
+    b.setAttribute('aria-label', fav ? tr('Kedvenc') + ': ' + tr(t.Cim) : b.textContent.trim());
   }
   rajz(false);
   return b;
@@ -184,7 +202,7 @@ async function kosarNyit() {
 }
 function kosarRajz() {
   const fej = uj('div', undefined, 'heading');
-  fej.append(uj('h2', tr('Kosár')), gomb(tr('Bezárás') + ' ×', panelZar));
+  fej.append(uj('h2', tr('Kosár')), ikonGomb('zar', tr('Bezárás'), panelZar));
   kosarPanel.replaceChildren(fej);
   if (!kosar.length) { kosarPanel.append(uj('p', tr('A kosarad üres.'))); return; }
   let total = 0, ervenyes = true;
@@ -269,7 +287,7 @@ const kereso = uj('dialog', undefined, 'kereso');
 const keresoBelso = uj('div', undefined, 'kereso-belso');
 const keresoFej = uj('div', undefined, 'kereso-fej');
 const keresoMezo = uj('input');
-const keresoZar = gomb('×', () => kereso.close());
+const keresoZar = ikonGomb('zar', 'Bezárás', () => kereso.close());
 const keresoNemek = uj('div', undefined, 'nem-valto kereso-nemek');
 const keresoUres = uj('div', undefined, 'kereso-ures');
 const keresoEredmeny = uj('div', undefined, 'kereso-eredmeny');
@@ -281,7 +299,6 @@ keresoMezo.enterKeyHint = 'search';
 keresoMezo.placeholder = 'Termék, kategória, márka vagy szín…';
 keresoMezo.setAttribute('aria-label', 'Keresés');
 keresoZar.className = 'icon-btn kereso-zar';
-keresoZar.setAttribute('aria-label', 'Bezárás');
 keresoZar.title = 'Bezárás (Esc)';
 keresoLista.setAttribute('role', 'listbox');
 keresoFej.append(keresoMezo);
@@ -355,7 +372,7 @@ function keresoJavaslatok() {
   if (korabbiak.length) {
     const lista = uj('ul', undefined, 'kereso-elozmenyek');
     for (const szoveg of korabbiak) {
-      // A keresésre kattintva újra lefut, a × törli a listából.
+      // A keresésre kattintva újra lefut, az X gomb törli a listából.
       const ujra = gomb(szoveg, () => {
         keresoMezo.value = szoveg;
         kijelolt = 0;
@@ -363,13 +380,11 @@ function keresoJavaslatok() {
         keresoMezo.focus();
       });
       ujra.className = 'kereso-elozmeny';
-      const torol = gomb('×', () => {
+      const torol = ikonGomb('zar', tr('Törlés') + ': ' + szoveg, () => {
         keresesTorles(szoveg);
         keresoRajz();
         keresoMezo.focus();
       });
-      torol.className = 'icon-btn';
-      torol.setAttribute('aria-label', tr('Törlés') + ': ' + szoveg);
       const li = uj('li');
       li.append(ujra, torol);
       lista.append(li);
@@ -558,7 +573,8 @@ document.addEventListener('keydown', e => {
 
 // ---- Fejléc: értesítések ----
 // Harang a fejlécben, olvasatlan-számláló és lenyíló lista. Félpercenként frissül.
-const ERTESITES_IKON = { barat: '👋', uzenet: '💬', ertekeles: '★', rendeles: '📦', naplo: '📅', udv: '✨', kedvenc: '🏷️', licit: '🤝', kedveles: '♥', komment: '💬' };
+// Értesítéstípusonként egy ikon neve (a rajzok a style.css Ikonok részében vannak).
+const ERTESITES_IKON = { barat: 'barat', uzenet: 'uzenet', ertekeles: 'csillag', rendeles: 'csomag', naplo: 'naptar', udv: 'szikra', kedvenc: 'cimke', licit: 'csere', kedveles: 'sziv', komment: 'uzenet' };
 const harang = elem('ertesitesNyit'), ertesitesPanel = elem('ertesitesPanel');
 let ertesitesek = { lista: [], olvasatlan: Number(sessionStorage.getItem('ww-olvasatlan')) || 0 };
 // Az olvasatlanok száma az előző oldalról azonnal látszik; a friss adat félpercenként jön.
@@ -589,7 +605,9 @@ function ertesitesRajz() {
     const li = uj('li');
     const a = link('', x.Link || '#');
     a.className = 'ertesites' + (x.Olvasva ? '' : ' uj');
-    a.append(uj('span', ERTESITES_IKON[x.Tipus] || '•', 'ertesites-ikon'));
+    const kor = uj('span', undefined, 'ertesites-ikon');
+    kor.append(ikon(ERTESITES_IKON[x.Tipus] || 'harang'));
+    a.append(kor);
     const t = uj('span', undefined, 'ertesites-szoveg');
     t.append(uj('span', tr(x.Szoveg)), uj('small', mikor(x.Datum)));
     a.append(t);

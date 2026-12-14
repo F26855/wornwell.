@@ -60,7 +60,7 @@ oldal(() => {
       kuponMezo.value = kupon.kod;
       kuponMezo.disabled = true;
       szovegCsere(kuponGomb, tr('Eltávolítás'));
-      kuponInfo.textContent = '✓ ' + kupon.szazalek + '% ' + tr('kedvezmény beváltva.');
+      kuponInfo.replaceChildren(ikon('pipa'), ' ' + kupon.szazalek + '% ' + tr('kedvezmény beváltva.'));
       kuponInfo.className = 'jo';
     } catch (err) {
       kuponInfo.textContent = err.message;
@@ -83,7 +83,7 @@ oldal(() => {
       sessionStorage.removeItem('ww-fizetes');
       kosarbolKivesz(adat.tetelek);
       jovahagy.classList.add('siker');
-      szovegCsere(jovahagy, '✓ ' + tr('Sikeres fizetés!'));
+      szovegCsere(jovahagy, [ikon('pipa'), ' ' + tr('Sikeres fizetés!')]);
       reszecskek(jovahagy, KONFETTI, 36);
       uzenet(tr('Sikeres fizetés!') + ' ' + tr('Rendelés') + ' #' + r.id);
       setTimeout(() => location.assign('/profil.html#rendelesek'), 1400);

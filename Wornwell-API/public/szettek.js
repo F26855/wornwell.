@@ -30,10 +30,9 @@ oldal(async () => {
     const szinek = uj('div', undefined, 'choices');
     for (const szin of new Set(darabok.map(d => d.szin))) szinek.append(swatch(szin));
     const nevek = darabok.map(d => tr(d.nev)).join(' · ');
-    const ertekeles = s.Szavazat
-      ? '★ ' + Number(s.Atlag).toFixed(1) + ' / 5 · ' + s.Szavazat + ' ' + tr('értékelés')
-      : 'Még nincs értékelés.';
-    info.append(szinek, uj('p', nevek), uj('p', ertekeles));
+    const ertekeles = uj('p', 'Még nincs értékelés.');
+    if (s.Szavazat) ertekeles.replaceChildren(ikon('csillag-tele'), ' ' + Number(s.Atlag).toFixed(1) + ' / 5 · ' + s.Szavazat + ' ' + tr('értékelés'));
+    info.append(szinek, uj('p', nevek), ertekeles);
 
     // Gombok: a saját szettnél „Ma ezt viselem” és naptár, mindenkinél linkmásolás.
     const muveletek = uj('div', undefined, 'look-actions');

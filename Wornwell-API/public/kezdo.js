@@ -19,23 +19,27 @@ function maKartya(sajat,baratok,frissit) {
   if (!ma) {
     const kerdes = uj('div',undefined,'ma-ures');
     const valaszt = gomb(tr('Kiválasztom a mai szettem'),nyit());
-    const dob = gomb('🎲 '+tr('Dobj egy szettet'),() => {
+    const dob = gomb(' '+tr('Dobj egy szettet'),() => {
       const r = veletlenSzett();
       if (!r.length) uzenet(tr('Jelölj meg néhány saját ruhát a boltban!'),true); else nyit(r)();
     });
     dob.className = 'secondary';
+    dob.prepend(ikon('kocka'));
     const gombok = uj('div',undefined,'gombsor'); gombok.append(valaszt,dob);
-    kerdes.append(uj('p',tr('Ma'),'kicker'),uj('h2',tr('Mit viselsz ma?')),uj('p',tr('Jegyezd fel, hogy később lásd, mit mikor hordtál – a barátaid pedig értékelhetik.')),gombok);
+    kerdes.append(uj('h2',tr('Mit viselsz ma?')),uj('p',tr('Jegyezd fel, hogy később lásd, mit mikor hordtál – a barátaid pedig értékelhetik.')),gombok);
     box.append(kerdes); return;
   }
   const ds = darabjai(ma);
   const info = uj('div',undefined,'ma-info');
-  info.append(uj('p',tr('Ma ezt viselem'),'kicker'),uj('h2',ma.Alkalom ? tr(ma.Alkalom) : tr('Mai szett')));
+  info.append(uj('h2',tr('Ma ezt viselem')));
+  if (ma.Alkalom) info.append(uj('span',tr(ma.Alkalom),'alkalom'));
   if (ma.Megjegyzes) info.append(uj('p','„'+ma.Megjegyzes+'”','megjegyzes'));
   const lista = uj('ul',undefined,'darablista');
   for (const d of ds) { const li = uj('li'); li.append(swatch(d.szin||''),uj('span',d.nev)); lista.append(li); }
   info.append(lista);
-  info.append(uj('p',ma.Szavazat ? '★ '+Number(ma.Atlag).toFixed(1)+' · '+ma.Szavazat+' '+tr('értékelés a barátaidtól') : tr('A barátaid még nem értékelték.'),'ertekeles'));
+  const ertekelesSor = uj('p',tr('A barátaid még nem értékelték.'),'ertekeles');
+  if (ma.Szavazat) ertekelesSor.replaceChildren(ikon('csillag-tele'),' '+Number(ma.Atlag).toFixed(1)+' · '+ma.Szavazat+' '+tr('értékelés a barátaidtól'));
+  info.append(ertekelesSor);
   // Ismétlésfigyelő: ugyanez a szett az elmúlt 30 napban.
   const kulcs = szettKulcs(ds);
   const korabbi = [...sajat.values()].filter(b => b.Nap<MA && b.Nap>=napPlusz(MA,-30) && szettKulcs(darabjai(b))===kulcs);
@@ -117,7 +121,8 @@ oldal(async () => {
     const [{sajat,baratok},szettek] = await Promise.all([naploLetolt(napPlusz(MA,-60),napPlusz(MA,14)),api('szettek')]);
     mentettSzettek = szettek;
     const n = sorozat(sajat);
-    elem('sorozat').hidden = n<2; elem('sorozat').textContent = '🔥 '+n+' '+tr('napos sorozat');
+    elem('sorozat').hidden = n<2;
+    elem('sorozat').replaceChildren(ikon('lang'),' '+n+' '+tr('napos sorozat'));
     simaValtas(() => { maKartya(sajat,baratok,frissit); het(sajat,baratok,frissit); });
     baratokRajz(baratok); szettSor(szettek,frissit); otletek(sajat);
   }

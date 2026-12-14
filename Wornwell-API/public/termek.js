@@ -82,18 +82,14 @@ oldal(async () => {
     return doboz;
   }
 
-  // Bal oldalt: a kollekció, a név és az útvonal (bolt / márka / ruhacsoport / típus és szín).
+  // Bal oldalt: a név és alatta az útvonal (bolt / kollekció / márka / ruhacsoport / típus és szín).
   function nevResz() {
     const doboz = uj('div', undefined, 'termek-nev');
-    if (t.StilusCsoport) {
-      const kollekcio = link(tr(t.StilusCsoport), '/bolt.html?kollekcio=' + encodeURIComponent(t.StilusCsoport));
-      kollekcio.className = 'termek-kollekcio';
-      doboz.append(kollekcio);
-    }
     doboz.append(uj('h1', t.Cim));
     const utvonal = uj('nav', undefined, 'utvonal');
     utvonal.setAttribute('aria-label', tr('Útvonal'));
     utvonal.append(link(tr('Bolt'), '/bolt.html'));
+    if (t.StilusCsoport) utvonal.append(link(tr(t.StilusCsoport), '/bolt.html?kollekcio=' + encodeURIComponent(t.StilusCsoport)));
     if (t.Marka) utvonal.append(link(t.Marka, '/bolt.html?marka=' + encodeURIComponent(t.Marka)));
     utvonal.append(link(tr(CSOPORT_NEVEK[ruhaCsoport(t)]), '/bolt.html?csoport=' + ruhaCsoport(t)));
     utvonal.append(uj('span', tr(t.Tipus) + ' · ' + tr(t.Szin)));
@@ -286,25 +282,21 @@ oldal(async () => {
   }
 
   function lapRajz(fokusz) {
-    // Fejléc: a ruhacsoport és a szín, a termék neve és a bezáró gomb.
+    // Fejléc: a termék neve, alatta a ruhacsoport és a szín, mellette a bezáró gomb.
     const fej = uj('div', undefined, 'meret-lap-fej');
     const cim = uj('div');
-    cim.append(uj('small', tr(CSOPORT_NEVEK[ruhaCsoport(t)]) + ' · ' + tr(t.Szin)), uj('h2', t.Cim));
-    const zar = gomb('×', () => lap.close());
-    zar.className = 'icon-btn';
-    zar.setAttribute('aria-label', tr('Bezárás'));
+    cim.append(uj('h2', t.Cim), uj('small', tr(CSOPORT_NEVEK[ruhaCsoport(t)]) + ' · ' + tr(t.Szin)));
+    const zar = ikonGomb('zar', tr('Bezárás'), () => lap.close());
     fej.append(cim, zar);
     // A méretek a két nyíllal: az előző és a következő méretre lépnek.
     const meretLista = szinMeretei();
     const hol = meretLista.indexOf(t);
-    const elozo = gomb('‹', () => lapMeret(meretLista[hol - 1], '.lap-elozo'));
+    const elozo = ikonGomb('balra', tr('Előző méret'), () => lapMeret(meretLista[hol - 1], '.lap-elozo'));
     elozo.className = 'icon-btn lap-elozo';
     elozo.disabled = hol <= 0;
-    elozo.setAttribute('aria-label', tr('Előző méret'));
-    const kovetkezo = gomb('›', () => lapMeret(meretLista[hol + 1], '.lap-kovetkezo'));
+    const kovetkezo = ikonGomb('jobbra', tr('Következő méret'), () => lapMeret(meretLista[hol + 1], '.lap-kovetkezo'));
     kovetkezo.className = 'icon-btn lap-kovetkezo';
     kovetkezo.disabled = hol >= meretLista.length - 1;
-    kovetkezo.setAttribute('aria-label', tr('Következő méret'));
     const sor = uj('div', undefined, 'meret-lap-sor');
     sor.append(elozo, meretGombok(v => lapMeret(v, '.meret-gombok [aria-pressed=true]')), kovetkezo);
     // Fülek: Vásárlás és Ajánlatot teszek (árajánlat).
@@ -342,7 +334,7 @@ oldal(async () => {
     const doboz = uj('div', undefined, 'lap-tartalom');
     if (t.Keszleten < 1) {
       const elfogyott = uj('div', undefined, 'keszlet-figyelmeztetes elfogyott');
-      elfogyott.append(uj('span', tr('Ebből a méretből elfogyott. Jelöld kedvencnek ☆, és szólunk, ha újra kapható.')), listaGomb(t, 'kedvenc'));
+      elfogyott.append(uj('span', tr('Ebből a méretből elfogyott. Jelöld kedvencnek, és szólunk, ha újra kapható.')), listaGomb(t, 'kedvenc'));
       doboz.append(elfogyott);
       return doboz;
     }
@@ -481,7 +473,8 @@ function reviewsSection(getT) {
   const list = uj('div', undefined, 'reviews-list');
   box.append(title, summary, formBox, list);
   const url = () => 'termekek/' + getT().TermekID + '/ertekelesek';
-  const stars = n => '★'.repeat(n) + '☆'.repeat(5 - n);
+  // n teli és 5 − n üres csillag (ikonok); a pontszámot a képernyőolvasónak az aria-label mondja meg.
+  const stars = n => [1, 2, 3, 4, 5].map(i => ikon(i <= n ? 'csillag-tele' : 'csillag'));
 
   // Az értékelő űrlap: 1–5 csillag és nem kötelező szöveg.
   function drawForm(own, vasarolt) {
@@ -498,14 +491,15 @@ function reviewsSection(getT) {
     const paint = () => buttons.forEach((b, i) => {
       b.classList.toggle('on', i < pont);
       b.setAttribute('aria-checked', String(i + 1 === pont));
+      b.replaceChildren(ikon(i < pont ? 'csillag-tele' : 'csillag'));
     });
     for (let i = 1; i <= 5; i++) {
-      const b = gomb('★', () => {
+      const b = gomb('', () => {
         pont = i;
         paint();
       });
       b.setAttribute('role', 'radio');
-      b.setAttribute('aria-label', i + ' ★');
+      b.setAttribute('aria-label', i + ' / 5');
       buttons.push(b);
       picker.append(b);
     }
@@ -559,7 +553,8 @@ function reviewsSection(getT) {
       summary.append(uj('span', tr('Még nincs értékelés.'), 'reviews-empty'));
     } else {
       const sum = uj('span', String(d.atlag).replace('.', nyelv === 'hu' ? ',' : '.'), 'reviews-avg');
-      const st = uj('span', stars(Math.round(d.atlag)), 'reviews-stars');
+      const st = uj('span', undefined, 'reviews-stars');
+      st.append(...stars(Math.round(d.atlag)));
       st.setAttribute('aria-hidden', 'true');
       summary.append(sum, st, uj('small', '(' + d.db + ' ' + tr('értékelés') + ')'));
       summary.setAttribute('aria-label', d.atlag + ' / 5, ' + d.db);
@@ -569,7 +564,8 @@ function reviewsSection(getT) {
       const a = uj('article');
       const head = uj('div', undefined, 'reviews-head');
       head.append(uj('strong', r.nev + (r.sajat ? ' (' + tr('Te') + ')' : '')), uj('small', datumSzoveg(r.datum)));
-      const st = uj('div', stars(r.pont), 'reviews-stars');
+      const st = uj('div', undefined, 'reviews-stars');
+      st.append(...stars(r.pont));
       st.setAttribute('role', 'img');
       st.setAttribute('aria-label', r.pont + ' / 5');
       a.append(head, st);

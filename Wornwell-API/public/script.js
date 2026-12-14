@@ -29,7 +29,10 @@ function razkod(el) {
 // Szövegcsere lágy elmosással: az új felirat elmosódva, kicsit kisebben érkezik, és kiélesedik.
 // A felirat egy <span>-be kerül; az osztály ezt kapja (pl. 'csillamlo' a „Feldolgozás…” csillogásához).
 function szovegCsere(el, szoveg, osztaly) {
-  const span = uj('span', szoveg, osztaly);
+  const span = uj('span', undefined, osztaly);
+  // Szöveg helyett tömb is jöhet, ha ikon is kell a felirat elé: [ikon('pipa'), ' Kész'].
+  if (Array.isArray(szoveg)) span.append(...szoveg);
+  else span.textContent = szoveg;
   span.style.display = 'inline-block';
   el.replaceChildren(span);
   if (kevesMozgas.matches) return;
@@ -102,6 +105,22 @@ function gomb(szoveg, muvelet) {
   const button = uj('button', szoveg);
   button.type = 'button';
   button.addEventListener('click', muvelet);
+  return button;
+}
+
+// Ikon: üres <span>, a rajzát a style.css .ikon-<név> szabálya adja. A képernyőolvasó átugorja.
+function ikon(nev) {
+  const span = uj('span', undefined, 'ikon ikon-' + nev);
+  span.setAttribute('aria-hidden', 'true');
+  return span;
+}
+
+// Ikonos gomb: csak az ikon látszik; a felirat (aria-label) a gomb neve, ezt mondja fel a képernyőolvasó.
+function ikonGomb(nev, felirat, muvelet) {
+  const button = gomb('', muvelet);
+  button.className = 'icon-btn';
+  button.setAttribute('aria-label', felirat);
+  button.append(ikon(nev));
   return button;
 }
 

@@ -18,12 +18,13 @@ oldal(async () => {
     szoveg.append(uj('strong', c.Felhasznalonev), uj('span', c.Szoveg), uj('small', mikor(c.Datum)));
     li.append(avatarKep(c.Ki, c.Felhasznalonev), szoveg);
     if (c.Ki === fiok.id || s.Tulaj === fiok.id) {
-      const torol = gomb('×', vedett(async () => {
+      const torol = ikonGomb('zar', tr('Hozzászólás törlése'), vedett(async () => {
         await api('kommentek/' + c.ID, 'DELETE');
         s.kommentek = s.kommentek.filter(x => x !== c);
         li.remove(); szamlalo();
       }));
-      torol.className = 'chip-remove'; torol.setAttribute('aria-label', tr('Hozzászólás törlése')); li.append(torol);
+      torol.className = 'icon-btn komment-torol';
+      li.append(torol);
     }
     ul.append(li);
   }
@@ -65,14 +66,15 @@ oldal(async () => {
     }));
     like.className = 'like-gomb';
     const likeRajz = animal => {
-      const szoveg = (s.Kedvelem ? '♥' : '♡') + ' ' + s.Kedveles;
-      if (animal) szovegCsere(like, szoveg); else like.textContent = szoveg;
+      const tartalom = [ikon(s.Kedvelem ? 'sziv-tele' : 'sziv'), ' ' + s.Kedveles];
+      if (animal) szovegCsere(like, tartalom);
+      else like.replaceChildren(...tartalom);
       like.setAttribute('aria-pressed', String(s.Kedvelem));
       like.setAttribute('aria-label', tr('Kedvelés') + ' (' + s.Kedveles + ')');
     };
     likeRajz(false);
     const kommentSzam = uj('span', '', 'halvany');
-    const szamlalo = () => { kommentSzam.textContent = '💬 ' + s.kommentek.length; };
+    const szamlalo = () => kommentSzam.replaceChildren(ikon('uzenet'), ' ' + s.kommentek.length);
     szamlalo();
     muvelet.append(like, kommentSzam);
 

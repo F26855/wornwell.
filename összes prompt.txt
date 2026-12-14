@@ -146,3 +146,5 @@ ha offert akarsz rakni akkor legyen ki írva az előző eladás,
 találd fel magad hogyan nézhet ki
 
 Igen, tegyél be
+
+Alkalmazud ezeket a skilleket : playwright-mcp by microsoft, impeccable
