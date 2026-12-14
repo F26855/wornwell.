@@ -148,3 +148,7 @@ találd fel magad hogyan nézhet ki
 Igen, tegyél be
 
 Alkalmazud ezeket a skilleket : playwright-mcp by microsoft, impeccable
+
+túlságosan részletesen commitolsz, innentől pár szavas commitot csinálj
+
+ha tudod az előző commitokat is írd át rövidebbre
