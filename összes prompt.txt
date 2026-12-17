@@ -152,3 +152,7 @@ Alkalmazud ezeket a skilleket : playwright-mcp by microsoft, impeccable
 túlságosan részletesen commitolsz, innentől pár szavas commitot csinálj
 
 ha tudod az előző commitokat is írd át rövidebbre
+
+írj egy összegzést erről a projektről amit át adnál egy másik AI-nak hogy onnan folytassa ahol most vagy, ird bele amiket mindig követsz pl. hogy a végén commit meg ilyenek
+
+ne ne írd ezt sehova, csak egy összegző szöveget írj nekem
